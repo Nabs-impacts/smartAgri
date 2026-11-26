@@ -1686,4 +1686,40 @@ class AppLocalizationsDje extends AppLocalizations {
 
   @override
   String get feedbackApplied => 'Appliqué';
+
+  @override
+  String get month01 => 'janvier';
+
+  @override
+  String get month02 => 'février';
+
+  @override
+  String get month03 => 'mars';
+
+  @override
+  String get month04 => 'avril';
+
+  @override
+  String get month05 => 'mai';
+
+  @override
+  String get month06 => 'juin';
+
+  @override
+  String get month07 => 'juillet';
+
+  @override
+  String get month08 => 'août';
+
+  @override
+  String get month09 => 'septembre';
+
+  @override
+  String get month10 => 'octobre';
+
+  @override
+  String get month11 => 'novembre';
+
+  @override
+  String get month12 => 'décembre';
 }

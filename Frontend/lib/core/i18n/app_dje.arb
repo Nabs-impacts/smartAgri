@@ -757,5 +757,17 @@
   "tipsLoadMore": "Charger plus",
   "tipsDetailTitle": "Conseil",
   "tipsSeeDiagnostic": "Voir le diagnostic",
-  "feedbackApplied": "Appliqué"
+  "feedbackApplied": "Appliqué",
+  "month01": "janvier",
+  "month02": "février",
+  "month03": "mars",
+  "month04": "avril",
+  "month05": "mai",
+  "month06": "juin",
+  "month07": "juillet",
+  "month08": "août",
+  "month09": "septembre",
+  "month10": "octobre",
+  "month11": "novembre",
+  "month12": "décembre"
 }

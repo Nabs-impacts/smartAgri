@@ -1282,7 +1282,7 @@ class _ActivityRow extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             Text(
-              formatLongDate(activity.performedOn),
+              formatLongDate(strings, activity.performedOn),
               style: AppTextStyles.caption.copyWith(
                 color: context.palette.muted,
               ),

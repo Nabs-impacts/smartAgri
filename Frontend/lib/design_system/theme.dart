@@ -91,6 +91,7 @@ abstract final class AppTheme {
       brightness: palette.brightness,
       colorScheme: colors,
       fontFamily: AppTypography.fontFamily,
+      fontFamilyFallback: AppTypography.fallback,
       scaffoldBackgroundColor: palette.background,
       canvasColor: palette.background,
       cardColor: palette.surfaceRaised,

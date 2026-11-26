@@ -113,7 +113,7 @@ class _TimelineList extends StatelessWidget {
                 bottom: AppSpacing.sm,
               ),
               child: Text(
-                formatMonthYear(entry.date),
+                formatMonthYear(strings, entry.date),
                 key: Key('timeline_month_${currentYear}_$currentMonth'),
                 style: AppTextStyles.title,
               ),
@@ -200,7 +200,7 @@ class _TimelineRow extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    formatLongDate(entry.date),
+                    formatLongDate(strings, entry.date),
                     style: AppTextStyles.caption.copyWith(
                       color: context.palette.muted,
                     ),

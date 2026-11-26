@@ -1,19 +1,6 @@
-const String _narrowNoBreakSpace = '\u202F';
+import '../../../core/i18n/app_localizations.dart';
 
-const List<String> _frenchMonths = <String>[
-  'janvier',
-  'février',
-  'mars',
-  'avril',
-  'mai',
-  'juin',
-  'juillet',
-  'août',
-  'septembre',
-  'octobre',
-  'novembre',
-  'décembre',
-];
+const String _narrowNoBreakSpace = '\u202F';
 
 String formatXof(num value) {
   final int rounded = value.round();
@@ -37,8 +24,8 @@ String formatKgPerHa(double value) {
   return '${_decimal(value)} kg/ha';
 }
 
-String formatLongDate(DateTime value) {
-  return '${value.day} ${monthName(value.month)} ${value.year}';
+String formatLongDate(AppLocalizations strings, DateTime value) {
+  return '${value.day} ${monthName(strings, value.month)} ${value.year}';
 }
 
 String formatShortDate(DateTime value) {
@@ -47,15 +34,39 @@ String formatShortDate(DateTime value) {
   return '$day/$month/${value.year}';
 }
 
-String formatMonthYear(DateTime value) {
-  return '${monthName(value.month)} ${value.year}';
+String formatMonthYear(AppLocalizations strings, DateTime value) {
+  return '${monthName(strings, value.month)} ${value.year}';
 }
 
-String monthName(int month) {
-  if (month < 1 || month > 12) {
-    return '';
+String monthName(AppLocalizations strings, int month) {
+  switch (month) {
+    case 1:
+      return strings.month01;
+    case 2:
+      return strings.month02;
+    case 3:
+      return strings.month03;
+    case 4:
+      return strings.month04;
+    case 5:
+      return strings.month05;
+    case 6:
+      return strings.month06;
+    case 7:
+      return strings.month07;
+    case 8:
+      return strings.month08;
+    case 9:
+      return strings.month09;
+    case 10:
+      return strings.month10;
+    case 11:
+      return strings.month11;
+    case 12:
+      return strings.month12;
+    default:
+      return '';
   }
-  return _frenchMonths[month - 1];
 }
 
 String formatDecimalInput(double value) {

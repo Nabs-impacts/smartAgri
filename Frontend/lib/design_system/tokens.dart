@@ -122,7 +122,12 @@ abstract final class AppElevation {
 abstract final class AppTypography {
   static const String fontFamily = 'PlusJakartaSans';
   static const String accentFamily = 'Anton';
-  static const List<String> accentFallback = <String>[fontFamily];
+  static const String fallbackFamily = 'NotoSans';
+  static const List<String> fallback = <String>[fallbackFamily];
+  static const List<String> accentFallback = <String>[
+    fontFamily,
+    fallbackFamily,
+  ];
 }
 
 abstract final class AppTextStyles {
@@ -136,42 +141,49 @@ abstract final class AppTextStyles {
   );
   static const TextStyle display = TextStyle(
     fontFamily: AppTypography.fontFamily,
+    fontFamilyFallback: AppTypography.fallback,
     fontSize: 36,
     fontWeight: FontWeight.w800,
     height: 1.1,
   );
   static const TextStyle headline = TextStyle(
     fontFamily: AppTypography.fontFamily,
+    fontFamilyFallback: AppTypography.fallback,
     fontSize: 24,
     fontWeight: FontWeight.w800,
     height: 1.2,
   );
   static const TextStyle title = TextStyle(
     fontFamily: AppTypography.fontFamily,
+    fontFamilyFallback: AppTypography.fallback,
     fontSize: 20,
     fontWeight: FontWeight.w700,
     height: 1.25,
   );
   static const TextStyle subtitle = TextStyle(
     fontFamily: AppTypography.fontFamily,
+    fontFamilyFallback: AppTypography.fallback,
     fontSize: 18,
     fontWeight: FontWeight.w700,
     height: 1.3,
   );
   static const TextStyle body = TextStyle(
     fontFamily: AppTypography.fontFamily,
+    fontFamilyFallback: AppTypography.fallback,
     fontSize: 16,
     fontWeight: FontWeight.w400,
     height: 1.4,
   );
   static const TextStyle label = TextStyle(
     fontFamily: AppTypography.fontFamily,
+    fontFamilyFallback: AppTypography.fallback,
     fontSize: 14,
     fontWeight: FontWeight.w600,
     height: 1.3,
   );
   static const TextStyle caption = TextStyle(
     fontFamily: AppTypography.fontFamily,
+    fontFamilyFallback: AppTypography.fallback,
     fontSize: 12,
     fontWeight: FontWeight.w500,
     height: 1.3,

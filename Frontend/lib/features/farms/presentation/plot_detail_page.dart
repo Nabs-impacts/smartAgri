@@ -309,7 +309,7 @@ class _CycleTile extends ConsumerWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 '${strings.cycleSowingDate} : '
-                '${formatLongDate(cycle.sowingDate!)}',
+                '${formatLongDate(strings, cycle.sowingDate!)}',
                 style: AppTextStyles.caption.copyWith(
                   color: context.palette.muted,
                 ),
@@ -319,7 +319,7 @@ class _CycleTile extends ConsumerWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 '${strings.cycleExpectedHarvestDate} : '
-                '${formatLongDate(cycle.expectedHarvestDate!)}',
+                '${formatLongDate(strings, cycle.expectedHarvestDate!)}',
                 style: AppTextStyles.caption.copyWith(
                   color: context.palette.muted,
                 ),

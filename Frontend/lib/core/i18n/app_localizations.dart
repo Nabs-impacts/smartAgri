@@ -2967,6 +2967,78 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Appliqué'**
   String get feedbackApplied;
+
+  /// No description provided for @month01.
+  ///
+  /// In fr, this message translates to:
+  /// **'janvier'**
+  String get month01;
+
+  /// No description provided for @month02.
+  ///
+  /// In fr, this message translates to:
+  /// **'février'**
+  String get month02;
+
+  /// No description provided for @month03.
+  ///
+  /// In fr, this message translates to:
+  /// **'mars'**
+  String get month03;
+
+  /// No description provided for @month04.
+  ///
+  /// In fr, this message translates to:
+  /// **'avril'**
+  String get month04;
+
+  /// No description provided for @month05.
+  ///
+  /// In fr, this message translates to:
+  /// **'mai'**
+  String get month05;
+
+  /// No description provided for @month06.
+  ///
+  /// In fr, this message translates to:
+  /// **'juin'**
+  String get month06;
+
+  /// No description provided for @month07.
+  ///
+  /// In fr, this message translates to:
+  /// **'juillet'**
+  String get month07;
+
+  /// No description provided for @month08.
+  ///
+  /// In fr, this message translates to:
+  /// **'août'**
+  String get month08;
+
+  /// No description provided for @month09.
+  ///
+  /// In fr, this message translates to:
+  /// **'septembre'**
+  String get month09;
+
+  /// No description provided for @month10.
+  ///
+  /// In fr, this message translates to:
+  /// **'octobre'**
+  String get month10;
+
+  /// No description provided for @month11.
+  ///
+  /// In fr, this message translates to:
+  /// **'novembre'**
+  String get month11;
+
+  /// No description provided for @month12.
+  ///
+  /// In fr, this message translates to:
+  /// **'décembre'**
+  String get month12;
 }
 
 class _AppLocalizationsDelegate

@@ -452,7 +452,8 @@ class _CycleHeader extends StatelessWidget {
           if (cycle.sowingDate != null) ...<Widget>[
             const SizedBox(height: AppSpacing.xs),
             Text(
-              '${strings.cycleSowingDate} : ${formatLongDate(cycle.sowingDate!)}',
+              '${strings.cycleSowingDate} : '
+              '${formatLongDate(strings, cycle.sowingDate!)}',
               style: AppTextStyles.body,
             ),
           ],
@@ -460,7 +461,7 @@ class _CycleHeader extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               '${strings.cycleExpectedHarvestDate} : '
-              '${formatLongDate(cycle.expectedHarvestDate!)}',
+              '${formatLongDate(strings, cycle.expectedHarvestDate!)}',
               style: AppTextStyles.body,
             ),
           ],
@@ -468,7 +469,7 @@ class _CycleHeader extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               '${strings.cycleHarvestDate} : '
-              '${formatLongDate(cycle.harvestDate!)}',
+              '${formatLongDate(strings, cycle.harvestDate!)}',
               style: AppTextStyles.body,
             ),
           ],
@@ -635,7 +636,7 @@ class _JournalTile extends StatelessWidget {
                   Text(content.title, style: AppTextStyles.label),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    formatLongDate(entry.date),
+                    formatLongDate(strings, entry.date),
                     style: AppTextStyles.caption.copyWith(
                       color: context.palette.muted,
                     ),
