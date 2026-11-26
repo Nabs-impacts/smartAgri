@@ -6,9 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:smartagri/core/i18n/app_language.dart';
+import 'package:smartagri/core/i18n/language_controller.dart';
+import 'package:smartagri/core/i18n/strings_provider.dart';
 import 'package:smartagri/core/network/api_exception.dart';
 import 'package:smartagri/design_system/components/app_progress_bar.dart';
 import 'package:smartagri/design_system/tokens.dart';
+import 'package:smartagri/features/cycles/presentation/cycle_format.dart';
 import 'package:smartagri/features/privacy/data/data_exporter.dart';
 import 'package:smartagri/features/privacy/data/privacy_repository.dart';
 import 'package:smartagri/features/profile/data/me_repository.dart';
@@ -43,7 +47,7 @@ Color? quotaColor(WidgetTester tester, String metric) {
   return tester.widget<AppProgressBar>(bar).color;
 }
 
-Future<void> pumpProfile(
+Future<ProviderContainer> pumpProfile(
   WidgetTester tester,
   FakeMeRepository repository, {
   RecordingAuthRepository? authRepository,
@@ -60,6 +64,7 @@ Future<void> pumpProfile(
   );
   await tester.pumpWidget(testApp(container, const ProfilePage()));
   await tester.pumpAndSettle();
+  return container;
 }
 
 void main() {
@@ -85,6 +90,27 @@ void main() {
     expect(find.text('99 / 100'), findsOneWidget);
     expect(find.text('100 / 100'), findsOneWidget);
     expect(find.text('Illimité'), findsOneWidget);
+  });
+
+  testWidgets('changes the language to English and the dates follow', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await pumpProfile(
+      tester,
+      FakeMeRepository(sampleMeData()),
+    );
+
+    expect(find.text('Langue'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('language_en')));
+    await tester.pumpAndSettle();
+
+    expect(container.read(languageControllerProvider), AppLanguage.en);
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('Langue'), findsNothing);
+    expect(
+      formatLongDate(container.read(stringsProvider), DateTime(2026, 3, 3)),
+      '3 March 2026',
+    );
   });
 
   testWidgets('uses the quota colour thresholds', (WidgetTester tester) async {

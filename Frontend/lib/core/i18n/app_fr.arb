@@ -758,6 +758,8 @@
   "tipsDetailTitle": "Conseil",
   "tipsSeeDiagnostic": "Voir le diagnostic",
   "feedbackApplied": "Appliqué",
+  "selectEmptyLabel": "Aucune",
+  "searchHint": "Rechercher",
   "month01": "janvier",
   "month02": "février",
   "month03": "mars",

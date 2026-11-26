@@ -32,7 +32,7 @@ class Harness {
 
 Future<Harness> buildHarness(RecordingAdapter adapter) async {
   SharedPreferences.setMockInitialValues(<String, Object>{
-    LanguageController.storageKey: 'ha',
+    LanguageController.storageKey: 'en',
     MeCache.storageKey: 'cache',
     'personal_cache': 'value',
   });
@@ -167,7 +167,7 @@ void main() {
     expect(await harness.pending.read(), isNull);
     expect(harness.preferences.getString(MeCache.storageKey), isNull);
     expect(harness.preferences.getString('personal_cache'), isNull);
-    expect(harness.preferences.getString(LanguageController.storageKey), 'ha');
+    expect(harness.preferences.getString(LanguageController.storageKey), 'en');
     expect(harness.signedOut, hasLength(1));
   });
 

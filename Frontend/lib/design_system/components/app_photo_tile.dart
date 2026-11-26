@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../core/haptics/app_haptics.dart';
+import '../../core/i18n/app_localizations.dart';
 import '../app_icons.dart';
 import '../app_palette.dart';
 import '../tokens.dart';
@@ -38,12 +39,18 @@ class AppPhotoTile extends StatelessWidget {
     return null;
   }
 
+  AppLocalizations _strings(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+        lookupAppLocalizations(const Locale('fr'));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations strings = _strings(context);
     if (_isAdd) {
       return Semantics(
         button: true,
-        label: 'Ajouter une photo',
+        label: strings.diagnosticPhotoAdd,
         child: SizedBox(
           key: const Key('photo_tile_add'),
           width: size,
@@ -56,7 +63,7 @@ class AppPhotoTile extends StatelessWidget {
               onTap: onAdd,
               borderRadius: AppRadii.cardBorder,
               haptics: AppHapticType.tap,
-              semanticLabel: 'Ajouter une photo',
+              semanticLabel: strings.diagnosticPhotoAdd,
               child: CustomPaint(
                 painter: _DashedBorderPainter(color: context.palette.line),
                 child: Center(
@@ -139,7 +146,7 @@ class AppPhotoTile extends StatelessWidget {
                   key: const Key('photo_tile_delete'),
                   customBorder: const CircleBorder(),
                   haptics: AppHapticType.tap,
-                  semanticLabel: 'Supprimer la photo',
+                  semanticLabel: strings.diagnosticPhotoDelete,
                   onTap: onDelete,
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.xs),

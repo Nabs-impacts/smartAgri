@@ -172,7 +172,7 @@ void main() {
     );
     await harness.container
         .read(languageControllerProvider.notifier)
-        .set(AppLanguage.ha);
+        .set(AppLanguage.en);
     await tester.pump();
     await acceptMandatory(tester);
     await fillRegister(tester);
@@ -184,7 +184,7 @@ void main() {
     expect(harness.repository.lastFullName, 'Amina Diallo');
     expect(harness.repository.lastPhone, '90 20 30 40');
     expect(harness.repository.lastPassword, 'secret123');
-    expect(harness.repository.lastLanguage, 'ha');
+    expect(harness.repository.lastLanguage, 'en');
     expect(harness.router.state.uri.path, '/otp');
     final OtpArgs args = harness.router.state.extra! as OtpArgs;
     expect(args.phone, '+22790203040');

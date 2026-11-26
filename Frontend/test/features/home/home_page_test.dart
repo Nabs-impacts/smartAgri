@@ -657,11 +657,11 @@ void main() {
   ) async {
     final HomeHarness harness = await pumpHome(tester);
 
-    await tester.tap(find.byKey(const Key('language_ha')));
+    await tester.tap(find.byKey(const Key('language_en')));
     await tester.pumpAndSettle();
 
-    expect(harness.container.read(languageControllerProvider), AppLanguage.ha);
-    expect(harness.me.languages, contains(AppLanguage.ha));
+    expect(harness.container.read(languageControllerProvider), AppLanguage.en);
+    expect(harness.me.languages, contains(AppLanguage.en));
   });
 
   for (final ThemeData theme in <ThemeData>[AppTheme.light, AppTheme.dark]) {

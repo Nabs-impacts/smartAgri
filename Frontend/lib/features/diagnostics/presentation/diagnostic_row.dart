@@ -16,8 +16,8 @@ import '../domain/diagnostic_summary.dart';
 import '../domain/severity.dart';
 import '../../../design_system/app_icons.dart';
 
-String formatDiagnosticDate(DateTime value) {
-  return DateFormat('d MMM y, HH:mm', 'fr').format(value);
+String formatDiagnosticDate(DateTime value, String localeName) {
+  return DateFormat('d MMM y, HH:mm', localeName).format(value);
 }
 
 class DiagnosticRow extends ConsumerWidget {
@@ -57,7 +57,10 @@ class DiagnosticRow extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    formatDiagnosticDate(summary.createdAt),
+                    formatDiagnosticDate(
+                      summary.createdAt,
+                      Localizations.localeOf(context).languageCode,
+                    ),
                     key: Key('diagnostic_row_date_${summary.id}'),
                     style: AppTextStyles.caption.copyWith(
                       color: context.palette.muted,

@@ -90,10 +90,10 @@ void main() {
 
     await container
         .read(languageControllerProvider.notifier)
-        .set(AppLanguage.dje);
+        .set(AppLanguage.en);
     await Future<void>.delayed(Duration.zero);
 
-    expect(repository.languages, contains(AppLanguage.dje));
+    expect(repository.languages, contains(AppLanguage.en));
   });
 
   test('a language update failure stays silent', () async {
@@ -106,7 +106,7 @@ void main() {
 
     await container
         .read(languageControllerProvider.notifier)
-        .set(AppLanguage.ha);
+        .set(AppLanguage.en);
     await Future<void>.delayed(Duration.zero);
 
     expect(repository.updateLanguageCalls, 1);

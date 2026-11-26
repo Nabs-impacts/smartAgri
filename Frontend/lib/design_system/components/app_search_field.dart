@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/i18n/app_localizations.dart';
 import '../app_icons.dart';
 import '../app_palette.dart';
 import '../tokens.dart';
@@ -7,19 +8,22 @@ import '../tokens.dart';
 class AppSearchField extends StatelessWidget {
   const AppSearchField({
     this.controller,
-    this.hintText = 'Rechercher',
+    this.hintText,
     this.onChanged,
     this.onSubmitted,
     super.key,
   });
 
   final TextEditingController? controller;
-  final String hintText;
+  final String? hintText;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations strings =
+        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+        lookupAppLocalizations(const Locale('fr'));
     return TextField(
       controller: controller,
       onChanged: onChanged,
@@ -30,7 +34,7 @@ class AppSearchField extends StatelessWidget {
       decoration: InputDecoration(
         filled: true,
         fillColor: context.palette.inputFill,
-        hintText: hintText,
+        hintText: hintText ?? strings.searchHint,
         hintStyle: AppTextStyles.body.copyWith(color: context.palette.muted),
         prefixIcon: Icon(
           AppIcons.search,

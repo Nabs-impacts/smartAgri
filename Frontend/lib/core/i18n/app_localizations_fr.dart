@@ -1688,6 +1688,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get feedbackApplied => 'Appliqué';
 
   @override
+  String get selectEmptyLabel => 'Aucune';
+
+  @override
+  String get searchHint => 'Rechercher';
+
+  @override
   String get month01 => 'janvier';
 
   @override

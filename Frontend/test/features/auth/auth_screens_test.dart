@@ -14,11 +14,9 @@ const OtpArgs otpArgs = OtpArgs(
 
 void expectLanguageSwitcher() {
   expect(find.byKey(const ValueKey<String>('language_fr')), findsOneWidget);
-  expect(find.byKey(const ValueKey<String>('language_ha')), findsOneWidget);
-  expect(find.byKey(const ValueKey<String>('language_dje')), findsOneWidget);
+  expect(find.byKey(const ValueKey<String>('language_en')), findsOneWidget);
   expect(find.text('FR'), findsOneWidget);
-  expect(find.text('HA'), findsOneWidget);
-  expect(find.text('ZA'), findsOneWidget);
+  expect(find.text('EN'), findsOneWidget);
 }
 
 void expectNoEmailMention() {

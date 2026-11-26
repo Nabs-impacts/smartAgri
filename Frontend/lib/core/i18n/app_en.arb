@@ -1,0 +1,775 @@
+{
+  "@@locale": "en",
+  "appName": "GonaTa",
+  "loginTitle": "Log in",
+  "phoneLabel": "Phone number",
+  "passwordLabel": "Password",
+  "rememberMe": "Remember me",
+  "forgotPassword": "Forgot password",
+  "signIn": "Log in",
+  "createAccount": "Create an account",
+  "phoneInvalid": "Please enter a valid phone number.",
+  "passwordRequired": "Please enter your password.",
+  "forgotPasswordTitle": "Forgot password",
+  "forgotPasswordInstructions": "Enter your phone number to receive a verification code.",
+  "sendCode": "Send code",
+  "otpCodeLabel": "Verification code",
+  "otpCodeHint": "6-digit code",
+  "newPasswordLabel": "New password",
+  "confirmPasswordLabel": "Confirm password",
+  "changePassword": "Change password",
+  "resendCode": "Resend code",
+  "codeRequired": "Please enter the code you received.",
+  "codeInvalidLength": "The code must contain 6 digits.",
+  "passwordMinLength": "The password must contain at least 8 characters.",
+  "passwordMismatch": "Passwords do not match.",
+  "resetSuccess": "Your password has been changed. You can now log in.",
+  "codeSent": "A verification code has been sent.",
+  "backToLogin": "Back to login",
+  "authErrorInvalidCredentials": "Incorrect credentials.",
+  "authErrorPhoneNotVerified": "Your phone number is not verified yet.",
+  "authErrorOtpInvalid": "The verification code is invalid or expired.",
+  "authErrorRateLimited": "Too many attempts. Please wait before trying again.",
+  "authErrorPhoneAlreadyUsed": "This phone number is already in use.",
+  "authErrorNetwork": "Unable to reach the server. Check your internet connection.",
+  "authErrorTimeout": "The server is taking too long to respond. Try again.",
+  "authErrorGeneric": "Something went wrong. Please try again.",
+  "authErrorInvalidPhone": "Please enter a valid phone number.",
+  "authErrorAccountDisabled": "Your account is disabled. Contact support.",
+  "errorNetwork": "Unable to reach the server. Check your internet connection.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "retry": "Try again",
+  "navHome": "Home",
+  "navFarms": "Fields",
+  "navScan": "Scan",
+  "navTips": "Tips",
+  "navMore": "More",
+  "navProfile": "Profile",
+  "homeGreeting": "Hello",
+  "homeGreetingSemantic": "Hello, {name}",
+  "@homeGreetingSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNameFallback": "Farmer",
+  "homeProfileSemantic": "My profile",
+  "homeSyncUpToDate": "Up to date · {lastSync}",
+  "@homeSyncUpToDate": {
+    "placeholders": {
+      "lastSync": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSyncSyncing": "Syncing…",
+  "homeWeatherCondition": "Rain likely: {percent}%",
+  "@homeWeatherCondition": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeatherWind": "Wind {speed} km/h",
+  "@homeWeatherWind": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeatherSoilGood": "Good soil",
+  "homeWeatherSoilDry": "Dry soil",
+  "homeWeatherSoilWet": "Wet soil",
+  "homeDemoData": "Demo data",
+  "homeDiagnosticCardTitle": "Plant health diagnosis",
+  "homeDiagnosticCardBody": "Identify diseases and pests from a photo.",
+  "homeDiagnosticAction": "Analyze a plant",
+  "homeDiagnosticRemaining": "{count, plural, =0{You have no diagnoses left this month} =1{You have 1 diagnosis left this month} other{You have {count} diagnoses left this month}}",
+  "@homeDiagnosticRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDiagnosticRemainingPrefix": "You have",
+  "homeDiagnosticRemainingSuffix": "{count, plural, =1{diagnosis left this month} other{diagnoses left this month}}",
+  "@homeDiagnosticRemainingSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDiagnosticUnlimited": "Unlimited diagnoses this month",
+  "homeActiveCyclesTitle": "My current crops",
+  "homeActiveCyclesEmpty": "No crops in progress. Add a cycle to one of your plots.",
+  "homeActiveCyclesSeeFarms": "See my fields",
+  "homeCycleSownAgo": "{count, plural, =1{Sown 1 day ago} other{Sown {count} days ago}}",
+  "@homeCycleSownAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCycleSownToday": "Sown today",
+  "homeCycleSowingIn": "{count, plural, =1{Sowing planned in 1 day} other{Sowing planned in {count} days}}",
+  "@homeCycleSowingIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCycleSowingToday": "Sowing planned today",
+  "homeCycleHarvestIn": "{count, plural, =1{Harvest in 1 day} other{Harvest in {count} days}}",
+  "@homeCycleHarvestIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCycleHarvestToday": "Harvest planned today",
+  "homeCycleHarvestLate": "{count, plural, =1{Harvest 1 day late} other{Harvest {count} days late}}",
+  "@homeCycleHarvestLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCycleDatesMissing": "Dates to fill in",
+  "homeRecentActivitiesTitle": "Recent activities",
+  "homeActivityCropPlot": "{crop} · {plot}",
+  "@homeActivityCropPlot": {
+    "placeholders": {
+      "crop": {
+        "type": "String"
+      },
+      "plot": {
+        "type": "String"
+      }
+    }
+  },
+  "homeStartTitle": "Welcome to GonaTa",
+  "homeStartBody": "Start by creating your first farm.",
+  "homeStartAction": "Create my farm",
+  "homeShortcutAddActivity": "Add an activity",
+  "homeShortcutAddHarvest": "Record a harvest",
+  "homeShortcutNewFarm": "New farm",
+  "homeShortcutNoCycleTitle": "No cycle in progress",
+  "homeShortcutNoCycleBody": "Add a cycle to one of your plots to record an activity or a harvest.",
+  "homeShortcutGoFarms": "See my fields",
+  "homeShortcutChooseCycle": "Choose a cycle",
+  "diagnosticComingSoon": "Diagnosis is coming in the next step",
+  "profileLanguage": "Language",
+  "profileUsage": "My usage",
+  "profileQuotaPlots": "plots",
+  "profileQuotaDiagnostics": "diagnoses this month",
+  "profileQuotaStorage": "storage in MB",
+  "profileQuotaLlm": "assistant messages",
+  "profileQuotaVideo": "video analyses",
+  "profileQuotaUnknown": "Usage ({metric})",
+  "@profileQuotaUnknown": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "profileUnlimited": "Unlimited",
+  "profileLogout": "Log out",
+  "profileLogoutMessage": "Do you really want to log out?",
+  "profileLogoutCancel": "Cancel",
+  "profileCachedData": "Cached data",
+  "farmsTitle": "My farms",
+  "farmsEmpty": "No farms yet.",
+  "farmAdd": "Add a farm",
+  "farmCreateTitle": "New farm",
+  "farmEditTitle": "Edit farm",
+  "farmNameLabel": "Farm name",
+  "farmVillageLabel": "Village",
+  "farmRegionLabel": "Region",
+  "farmRegionNone": "No region",
+  "farmNameLength": "The name must contain between 2 and 120 characters.",
+  "farmSave": "Save",
+  "farmEdit": "Edit",
+  "farmDelete": "Delete",
+  "farmDeleteTitle": "Delete this farm?",
+  "farmDeleteMessage": "This action will also delete all related plots.",
+  "farmDetailsTitle": "Farm",
+  "farmNotFound": "Farm not found.",
+  "plotAdd": "Add a plot",
+  "plotsTitle": "Plots",
+  "plotsEmpty": "No plots yet.",
+  "plotCreateTitle": "New plot",
+  "plotEditTitle": "Edit plot",
+  "plotNameLabel": "Plot name",
+  "plotNameLength": "The name must contain between 2 and 120 characters.",
+  "plotAreaLabel": "Area (hectares)",
+  "plotAreaHint": "E.g. 2.5",
+  "plotAreaInvalid": "The area must be greater than 0 and at most 10000.",
+  "plotSoilLabel": "Soil type",
+  "plotIrrigationLabel": "Irrigation",
+  "plotDeleteTitle": "Delete this plot?",
+  "plotDeleteMessage": "Do you really want to delete this plot?",
+  "plotDetailsTitle": "Plot",
+  "plotNotFound": "Plot not found.",
+  "plotCyclesTitle": "Crop cycles",
+  "plotDiagnosticsTitle": "Diagnoses",
+  "comingSoon": "Available soon",
+  "cancel": "Cancel",
+  "errorTimeout": "The server is taking too long to respond. Try again.",
+  "errorNotFound": "The requested item was not found.",
+  "errorConflict": "This action conflicts with existing data.",
+  "errorQuotaExceeded": "You have reached your plan limit ({limit} plots).",
+  "@errorQuotaExceeded": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "diagnosticNewTitle": "New diagnosis",
+  "diagnosticTipsTitle": "Tips for a good photo",
+  "diagnosticTipClose": "Take a close-up photo of an affected leaf or fruit",
+  "diagnosticTipLight": "Use daylight, without shadows",
+  "diagnosticTipOnePlant": "One plant per photo, up to 3 photos",
+  "diagnosticCropLabel": "Crop (optional)",
+  "diagnosticPlotLabel": "Plot (optional)",
+  "diagnosticPlotNotSynced": "This plot is not synced yet. Connect to the internet and try again.",
+  "diagnosticPhotosTitle": "Photos",
+  "diagnosticTakePhoto": "Take a photo",
+  "diagnosticChooseGallery": "Choose from gallery",
+  "diagnosticAnalyze": "Analyze",
+  "diagnosticPhotoUnsupported": "Image format not supported.",
+  "diagnosticPhotoError": "Unable to process this photo.",
+  "diagnosticPhotoDelete": "Delete photo",
+  "diagnosticPhotoAdd": "Add a photo",
+  "diagnosticQuotaReached": "You have reached this month's diagnosis limit",
+  "diagnosticUploading": "Uploading photos…",
+  "diagnosticExitTitle": "Leave upload?",
+  "diagnosticExitMessage": "Upload is in progress. Do you really want to leave?",
+  "diagnosticExitConfirm": "Leave",
+  "diagnosticResultTitle": "Diagnosis result",
+  "diagnosticDemoBanner": "Demo result: the analysis is simulated.",
+  "diagnosticProcessing": "Analyzing…",
+  "diagnosticProcessingHint": "This takes a few seconds",
+  "diagnosticOtherPossibilities": "Other possibilities",
+  "diagnosticAdvice": "Advice",
+  "diagnosticTechnician": "Consult an agricultural technician before any treatment.",
+  "diagnosticHealthy": "Healthy crop",
+  "diagnosticExpertReview": "An expert is reviewing this result",
+  "diagnosticProvisional": "Provisional predictions",
+  "diagnosticFailed": "The analysis failed.",
+  "diagnosticNewDiagnostic": "New diagnosis",
+  "diagnosticTimeout": "The analysis is taking longer than expected",
+  "diagnosticRefresh": "Refresh",
+  "diagnosticFeedbackQuestion": "Was this advice helpful?",
+  "diagnosticFeedbackYes": "Yes",
+  "diagnosticFeedbackNo": "No",
+  "diagnosticFeedbackThanks": "Thank you for your feedback.",
+  "diagnosticDelete": "Delete this diagnosis",
+  "diagnosticDeleteTitle": "Delete this diagnosis?",
+  "diagnosticDeleteMessage": "Do you really want to delete this diagnosis?",
+  "diagnosticSeverityLow": "Low",
+  "diagnosticSeverityMedium": "Medium",
+  "diagnosticSeverityHigh": "High",
+  "diagnosticConfidence": "Confidence {percent}%",
+  "diagnosticStepCultural": "Farming practices",
+  "diagnosticStepBiological": "Biological control",
+  "diagnosticStepChemical": "Treatment",
+  "diagnosticStepPrevention": "Prevention",
+  "diagnosticsHistoryTitle": "My diagnoses",
+  "diagnosticsHistorySeeAll": "See all",
+  "diagnosticsHistoryEmpty": "No diagnoses yet",
+  "diagnosticsHistoryNew": "Do a diagnosis",
+  "diagnosticsHistoryUntitled": "Analyzing…",
+  "diagnosticsLatestTitle": "Latest diagnoses",
+  "diagnosticsHistoryDelete": "Delete",
+  "diagnosticStatusDone": "Done",
+  "diagnosticStatusNeedsReview": "To check",
+  "diagnosticStatusFailed": "Failed",
+  "diagnosticStatusInProgress": "In progress",
+  "profileDiagnostics": "My diagnoses",
+  "@diagnosticConfidence": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNavOverview": "Dashboard",
+  "adminNavYields": "Yields",
+  "adminOverviewTitle": "Dashboard",
+  "adminActiveUsers": "Active users (30 days)",
+  "adminDiagnostics": "Diagnoses (30 days)",
+  "adminTrackedArea": "Tracked area",
+  "adminHectares": "{value} ha",
+  "@adminHectares": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "adminAdoption": "Adoption by region",
+  "adminUsersPlots": "{users} users · {plots} plots",
+  "@adminUsersPlots": {
+    "placeholders": {
+      "users": {
+        "type": "String"
+      },
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
+  "adminMaskedRegion": "Data hidden (fewer than 5 users)",
+  "adminPrivacyTitle": "Data protection",
+  "adminPrivacyBody": "Values covering fewer than 5 cycles or fewer than 3 farmers are hidden automatically. No individual data is ever shown.",
+  "adminAccessDenied": "Admin access only.",
+  "adminYieldsTitle": "Yields",
+  "adminFilterCrop": "Crop",
+  "adminFilterRegion": "Region",
+  "adminFilterSeason": "Season",
+  "adminFilterYear": "Year",
+  "adminFilterAll": "All",
+  "adminSeasonRainy": "Rainy season",
+  "adminSeasonDry": "Dry season",
+  "adminYieldTitle": "{crop} · {region}",
+  "@adminYieldTitle": {
+    "placeholders": {
+      "crop": {
+        "type": "String"
+      },
+      "region": {
+        "type": "String"
+      }
+    }
+  },
+  "adminYieldSeason": "{season} {year}",
+  "@adminYieldSeason": {
+    "placeholders": {
+      "season": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "adminYieldUnit": "{value} kg/ha",
+  "@adminYieldUnit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "adminYieldMinMax": "min {min} · max {max} kg/ha",
+  "@adminYieldMinMax": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "adminYieldCyclesFarmers": "{cycles} cycles · {farmers} farmers",
+  "@adminYieldCyclesFarmers": {
+    "placeholders": {
+      "cycles": {
+        "type": "String"
+      },
+      "farmers": {
+        "type": "String"
+      }
+    }
+  },
+  "adminYieldMasked": "Data hidden: sample too small to protect farmers",
+  "adminYieldEmpty": "No data for these filters",
+  "registerTitle": "Create an account",
+  "fullNameLabel": "Full name",
+  "fullNameLength": "The full name must contain between 2 and 120 characters.",
+  "lastNameLabel": "Last name",
+  "firstNameLabel": "First name",
+  "lastNameLength": "The last name must contain between 1 and 60 characters.",
+  "firstNameLength": "The first name must contain between 1 and 60 characters.",
+  "passwordLength": "The password must contain between 8 and 128 characters.",
+  "passwordRules": "At least 8 characters and at most 128.",
+  "registerTermsConsent": "I accept the terms of use",
+  "registerPrivacyConsent": "I accept the privacy policy",
+  "registerDataSharingConsent": "I agree to share my anonymized agricultural data with the administration to guide agricultural policies",
+  "registerResearchConsent": "I allow the use of my photos to improve artificial intelligence",
+  "readAction": "Read",
+  "registerSubmit": "Create my account",
+  "registerAlreadyAccount": "Already have an account?",
+  "legalTermsTitle": "Terms of use",
+  "legalPrivacyTitle": "Privacy policy",
+  "legalProvisionalBanner": "Provisional text: the final legal document will be published before launch.",
+  "legalTermsParagraph1": "These terms describe the rules for using GonaTa. The final document will specify the rights and obligations of each user.",
+  "legalTermsParagraph2": "By using the application, you agree to provide accurate information and to respect the intended uses of the service.",
+  "legalPrivacyParagraph1": "This policy explains what data is collected and how it is protected. The final document will detail the purposes and retention periods.",
+  "legalPrivacyParagraph2": "Your personal data is never sold. You can exercise your rights of access, correction and deletion with support.",
+  "otpVerifyPhoneTitle": "Verify your number",
+  "otpLoginTitle": "Log in by SMS",
+  "otpInstructions": "Enter the 6-digit code sent to {phone}.",
+  "@otpInstructions": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "otpValidate": "Validate",
+  "otpChangePhone": "Correct the number",
+  "noAccountYet": "No account yet?",
+  "back": "Back",
+  "loginVerifyPhone": "Verify my number",
+  "loginReceiveSmsCode": "Receive a code by SMS",
+  "loginPhoneNotVerifiedHint": "Phone number not verified yet?",
+  "profilePrivacyTitle": "Privacy and data",
+  "profilePrivacyConsents": "My consents",
+  "profilePrivacyExport": "Export my data",
+  "profilePrivacyDelete": "Delete my account",
+  "privacyExportSuccess": "Your data has been exported.",
+  "privacyExportError": "Unable to export your data. Please try again.",
+  "privacyConsentsLoadError": "Unable to load your consents.",
+  "privacyConsentUpdateError": "Unable to update this consent.",
+  "privacyAccepted": "Accepted",
+  "privacyNotAccepted": "Not accepted",
+  "privacyDataSharingLabel": "Sharing anonymized data with the administration",
+  "privacyResearchLabel": "Use of my photos for research",
+  "privacyDeleteTitle": "Delete my account",
+  "privacyDeleteErasedTitle": "What will be erased",
+  "privacyDeleteErasedIdentity": "Your name, phone number and notes are anonymized",
+  "privacyDeleteErasedMedia": "Your photos and videos are deleted",
+  "privacyDeleteErasedFinal": "This action is permanent",
+  "privacyDeleteKeptTitle": "What is kept anonymously",
+  "privacyDeleteKeptStats": "Aggregated yield statistics, without any personal data",
+  "privacyDeleteFieldLabel": "Type DELETE MY ACCOUNT to confirm",
+  "privacyDeleteConfirm": "Delete permanently",
+  "privacyDeleteSuccess": "Your account has been deleted",
+  "privacyDeleteError": "Unable to delete your account. Please try again.",
+  "privacyOwnerConflict": "You are the sole owner of an organization that has other members. Transfer or delete it before deleting your account.",
+  "syncBannerFailed": "{count, plural, =0{No change rejected by the server} =1{1 change rejected by the server} other{{count} changes rejected by the server}}",
+  "@syncBannerFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncOffline": "Offline",
+  "syncPendingBanner": "{count, plural, =0{No change waiting to be sent} =1{1 change waiting to be sent} other{{count} changes waiting to be sent}}",
+  "@syncPendingBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncErrorBanner": "Sync encountered an error.",
+  "syncInProgress": "Syncing…",
+  "syncSectionTitle": "Sync",
+  "syncLastTitle": "Last sync",
+  "syncNever": "never",
+  "syncJustNow": "just now",
+  "syncMinutesAgo": "{count} min ago",
+  "@syncMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncHoursAgo": "{count} h ago",
+  "@syncHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncYesterday": "yesterday",
+  "syncDaysAgo": "{count} days ago",
+  "@syncDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncPendingCount": "{count, plural, =0{No changes pending} =1{1 change pending} other{{count} changes pending}}",
+  "@syncPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncFailedCount": "{count, plural, =0{No failed changes} =1{1 failed change} other{{count} failed changes}}",
+  "@syncFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNowButton": "Sync now",
+  "syncFailedTitle": "Failed changes",
+  "syncFailedEmpty": "No failed changes.",
+  "syncRetryAll": "Retry all",
+  "syncEntityFarm": "Farm",
+  "syncEntityPlot": "Plot",
+  "syncOperationUpsert": "Change",
+  "syncOperationDelete": "Deletion",
+  "syncDeletedItem": "Deleted item",
+  "syncDiscard": "Discard",
+  "syncDiscardTitle": "Discard this change?",
+  "syncDiscardConfirmed": "The change will be lost and the server version will replace the local version.",
+  "syncDiscardUnconfirmed": "The item will be permanently deleted from this device.",
+  "syncDiscardDelete": "The item will be restored from the server.",
+  "syncDiscardConfirm": "Discard",
+  "syncUnknownError": "Rejected by the server.",
+  "cycleAdd": "Add a cycle",
+  "plotCyclesEmpty": "No cycle for this plot. Add your first crop.",
+  "plotTimelineLink": "View plot history",
+  "cycleStatusPlanned": "Planned",
+  "cycleStatusGrowing": "In progress",
+  "cycleStatusHarvested": "Harvested",
+  "cycleStatusFailed": "Failed",
+  "cycleSowingDate": "Sowing",
+  "cycleExpectedHarvestDate": "Expected harvest",
+  "cycleHarvestDate": "Harvest",
+  "cycleVarietyLabel": "Variety",
+  "cycleSeasonLabel": "Season",
+  "cycleNotesLabel": "Notes",
+  "cycleCreateTitle": "New cycle",
+  "cycleEditTitle": "Edit cycle",
+  "cycleCropLabel": "Crop",
+  "cycleCropRequired": "Choose a crop.",
+  "cycleSowingDateLabel": "Sowing date",
+  "cycleExpectedHarvestDateLabel": "Expected harvest date",
+  "cycleExpectedHarvestHelp": "Leave empty for an automatic calculation based on the crop",
+  "cycleDateHint": "Choose a date",
+  "cycleDateClear": "Clear date",
+  "cycleDateInvalid": "The expected harvest date cannot be before sowing.",
+  "cycleDateImplausible": "This date is not plausible.",
+  "cycleInitialStatusLabel": "Initial status",
+  "cycleSave": "Save",
+  "cycleNotFound": "Cycle not found.",
+  "cycleBack": "Back",
+  "cycleDeleteTitle": "Delete this cycle?",
+  "cycleDeleteMessage": "The activities and harvests of this cycle will also be deleted.",
+  "cycleStart": "Start cycle",
+  "cycleFail": "Report a failure",
+  "cycleFailTitle": "Report a failure?",
+  "cycleFailMessage": "The cycle will be marked as failed. This action is permanent.",
+  "cycleAddHarvest": "Record a harvest",
+  "cycleAddActivity": "Add an activity",
+  "cycleJournalTitle": "Cycle journal",
+  "cycleJournalEmpty": "No activity or harvest for this cycle.",
+  "cycleJournalDeleteTitle": "Delete this item?",
+  "cycleJournalDeleteMessage": "This item will be deleted from the cycle journal.",
+  "cycleSummaryTitle": "Summary",
+  "cycleSummaryArea": "Area",
+  "cycleSummaryTotalHarvest": "Total harvest",
+  "cycleSummaryYield": "Yield",
+  "cycleSummaryCosts": "Costs",
+  "cycleSummaryRevenue": "Revenue",
+  "cycleSummaryMargin": "Margin",
+  "cycleSummaryLocal": "Calculated on your phone",
+  "cycleSummaryNoValue": "—",
+  "cycleQuality": "Quality",
+  "cycleSold": "Sold",
+  "cycleComparison": "Average of other farmers: {value} ({count} cycles)",
+  "@cycleComparison": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityCreateTitle": "New activity",
+  "activityEditTitle": "Edit activity",
+  "activityTypeLabel": "Type",
+  "activityDateLabel": "Date",
+  "activityProductLabel": "Product",
+  "activityQuantityLabel": "Quantity",
+  "activityUnitLabel": "Unit",
+  "activityCostLabel": "Cost (FCFA)",
+  "activityNotesLabel": "Notes",
+  "activityQuantityInvalid": "The quantity must be positive or zero.",
+  "activityCostInvalid": "The cost must be positive or zero.",
+  "activityNotFound": "Activity not found.",
+  "activitySave": "Save",
+  "activityTypeSowing": "Sowing",
+  "activityTypeFertilizing": "Fertilizing",
+  "activityTypeIrrigation": "Irrigation",
+  "activityTypeWeeding": "Weeding",
+  "activityTypePesticide": "Treatment",
+  "activityTypeHarvest": "Harvest",
+  "activityTypeOther": "Other",
+  "harvestCreateTitle": "New harvest",
+  "harvestEditTitle": "Edit harvest",
+  "harvestDateLabel": "Harvest date",
+  "harvestQuantityLabel": "Harvested quantity (kg)",
+  "harvestQualityLabel": "Quality",
+  "harvestSoldLabel": "Sold quantity (kg)",
+  "harvestPriceLabel": "Average price (FCFA/kg)",
+  "harvestEstimatedRevenue": "Estimated revenue: {amount}",
+  "@harvestEstimatedRevenue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "harvestCloseCycle": "Close cycle (harvest finished)",
+  "harvestQuantityInvalid": "The harvested quantity must be greater than 0.",
+  "harvestSoldInvalid": "The sold quantity cannot exceed the harvested quantity.",
+  "harvestPriceInvalid": "The price must be positive or zero.",
+  "harvestNotFound": "Harvest not found.",
+  "harvestSave": "Save",
+  "plotTimelineTitle": "Plot history",
+  "plotTimelineEmpty": "No event for this plot.",
+  "plotTimelineDiagnosticsHint": "Diagnoses are in the Diagnoses tab.",
+  "plotBoundaryTitle": "Draw the plot",
+  "plotBoundaryEditTitle": "Edit boundary",
+  "plotBoundaryHint": "Tap the map to add the boundary vertices.",
+  "plotBoundaryAddPosition": "Add my location",
+  "plotBoundaryCenterPosition": "Center on my location",
+  "plotBoundaryFinish": "Finish",
+  "plotBoundaryDelete": "Delete boundary",
+  "plotBoundaryUndo": "Undo last vertex",
+  "plotBoundaryClear": "Clear all",
+  "plotBoundaryVertexCount": "{count, plural, =0{No vertex} =1{1 vertex} other{{count} vertices}}",
+  "@plotBoundaryVertexCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plotBoundaryArea": "≈ {area} ha",
+  "@plotBoundaryArea": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "plotBoundaryValid": "Valid boundary.",
+  "plotBoundaryTooFew": "Add at least 3 distinct vertices.",
+  "plotBoundarySelfIntersection": "The boundary crosses itself. Fix the boundary.",
+  "plotBoundaryTooMany": "The boundary must not exceed 500 vertices.",
+  "plotBoundaryZeroArea": "The boundary area is zero.",
+  "plotBoundaryAreaTooLarge": "The area must not exceed 10,000 ha.",
+  "plotBoundaryOutOfBounds": "The boundary contains out-of-range coordinates.",
+  "plotBoundaryComplexLimit": "This boundary is complex: it cannot be edited in the application.",
+  "plotBoundaryOpen": "Draw the plot",
+  "plotBoundaryModify": "Edit boundary",
+  "plotAreaCalculated": "Calculated area: {area} (estimate, confirmed after sync)",
+  "@plotAreaCalculated": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "mapAttribution": "© OpenStreetMap contributors",
+  "mapOffline": "Map background unavailable offline",
+  "locationExplanation": "GonaTa uses your location only to record the boundaries of your plot.",
+  "locationContinue": "Continue",
+  "locationDenied": "Access to your location was denied.",
+  "locationDeniedForever": "Access to your location is permanently denied. Open the application settings to allow it.",
+  "locationServiceDisabled": "Location service is disabled. Enable it to use your location.",
+  "locationUnsupported": "Geolocation is not supported on this device.",
+  "locationTimeout": "Your location could not be obtained in time. Try again.",
+  "locationError": "Unable to get your location. Try again.",
+  "locationAccuracy": "Accuracy: {meters} m",
+  "@locationAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "locationAccuracyWarning": "Accuracy is low (more than 30 m). Move to an open area.",
+  "locationOpenSettings": "Open settings",
+  "locationSettingsUnavailable": "Unable to open application settings.",
+  "farmLocationLabel": "Farm location",
+  "farmLocationUseCurrent": "Use my current location",
+  "farmLocationClear": "Clear location",
+  "farmLocationRegistered": "Location saved",
+  "farmLocationHelp": "Optional location, used to locate the farm.",
+  "appearanceTitle": "Appearance",
+  "appearanceSystem": "Automatic",
+  "appearanceLight": "Light",
+  "appearanceDark": "Dark",
+  "hapticsTitle": "Vibration",
+  "hapticsDescription": "Haptic feedback on actions",
+  "moreTitle": "More",
+  "moreDiagnostics": "Diagnosis history",
+  "moreSync": "Sync",
+  "moreSyncUpToDate": "Up to date",
+  "moreSyncOffline": "Offline",
+  "moreSyncPending": "{count, plural, =0{No change waiting} =1{1 change waiting} other{{count} changes waiting}}",
+  "@moreSyncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreSyncFailed": "{count, plural, =0{None rejected} =1{1 rejected} other{{count} rejected}}",
+  "@moreSyncFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "morePrivacy": "Privacy and data",
+  "moreTerms": "Terms of use",
+  "morePrivacyPolicy": "Privacy policy",
+  "tipsTitle": "Tips",
+  "tipsSoonTitle": "GonaTa AI Advisor",
+  "tipsSoonBadge": "Soon",
+  "tipsSoonBody": "Soon, ask an assistant your farming questions.",
+  "tipsRecommendationsTitle": "Your recommendations",
+  "tipsEmpty": "No tips yet. Analyze a plant to receive recommendations.",
+  "tipsAnalyze": "Analyze a plant",
+  "tipsOffline": "Tips require an internet connection.",
+  "tipsLoadMore": "Load more",
+  "tipsDetailTitle": "Tip",
+  "tipsSeeDiagnostic": "View diagnosis",
+  "feedbackApplied": "Applied",
+  "selectEmptyLabel": "None",
+  "searchHint": "Search",
+  "month01": "January",
+  "month02": "February",
+  "month03": "March",
+  "month04": "April",
+  "month05": "May",
+  "month06": "June",
+  "month07": "July",
+  "month08": "August",
+  "month09": "September",
+  "month10": "October",
+  "month11": "November",
+  "month12": "December"
+}

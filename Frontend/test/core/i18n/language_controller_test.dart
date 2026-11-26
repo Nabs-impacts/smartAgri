@@ -22,30 +22,49 @@ void main() {
 
     await container
         .read(languageControllerProvider.notifier)
-        .set(AppLanguage.ha);
+        .set(AppLanguage.en);
 
-    expect(container.read(languageControllerProvider), AppLanguage.ha);
+    expect(container.read(languageControllerProvider), AppLanguage.en);
     final SharedPreferences preferences = container.read(
       sharedPreferencesProvider,
     );
-    expect(preferences.getString('app_language'), 'ha');
+    expect(preferences.getString('app_language'), 'en');
   });
 
   test('reads the persisted language', () async {
-    SharedPreferences.setMockInitialValues(<String, Object>{
-      'app_language': 'dje',
-    });
-    final ProviderContainer container = await buildContainer();
-
-    expect(container.read(languageControllerProvider), AppLanguage.dje);
-  });
-
-  test('falls back to French for an unknown value', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'app_language': 'en',
     });
     final ProviderContainer container = await buildContainer();
 
+    expect(container.read(languageControllerProvider), AppLanguage.en);
+  });
+
+  test('falls back to French for the former Hausa and Zarma values', () async {
+    for (final String stored in <String>['ha', 'dje']) {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'app_language': stored,
+      });
+      final ProviderContainer container = await buildContainer();
+
+      expect(container.read(languageControllerProvider), AppLanguage.fr);
+    }
+  });
+
+  test('falls back to French for an unknown value', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'app_language': 'de',
+    });
+    final ProviderContainer container = await buildContainer();
+
     expect(container.read(languageControllerProvider), AppLanguage.fr);
+  });
+
+  test('maps the server language codes to French or English', () {
+    expect(AppLanguage.fromApiCode('fr'), AppLanguage.fr);
+    expect(AppLanguage.fromApiCode('en'), AppLanguage.en);
+    expect(AppLanguage.fromApiCode('ha'), AppLanguage.fr);
+    expect(AppLanguage.fromApiCode('dje'), AppLanguage.fr);
+    expect(AppLanguage.fromApiCode(null), AppLanguage.fr);
   });
 }

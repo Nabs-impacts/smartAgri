@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/i18n/app_localizations.dart';
 import '../app_palette.dart';
 import '../tokens.dart';
 
@@ -10,7 +11,7 @@ class AppOtpField extends StatefulWidget {
     this.onChanged,
     this.onCompleted,
     this.error = false,
-    this.semanticLabel = 'Code de vérification',
+    this.semanticLabel,
     this.autofocus = false,
     super.key,
   });
@@ -19,7 +20,7 @@ class AppOtpField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onCompleted;
   final bool error;
-  final String semanticLabel;
+  final String? semanticLabel;
   final bool autofocus;
 
   @override
@@ -192,9 +193,12 @@ class AppOtpFieldState extends State<AppOtpField> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations strings =
+        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+        lookupAppLocalizations(const Locale('fr'));
     return Semantics(
       container: true,
-      label: widget.semanticLabel,
+      label: widget.semanticLabel ?? strings.otpCodeLabel,
       value: value,
       child: AutofillGroup(
         child: Row(

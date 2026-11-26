@@ -7,7 +7,7 @@ import 'package:smartagri/design_system/tokens.dart';
 import 'test_app.dart';
 
 void main() {
-  testWidgets('renders the three languages and changes selection', (
+  testWidgets('renders French and English and changes selection', (
     WidgetTester tester,
   ) async {
     AppLanguage value = AppLanguage.fr;
@@ -25,20 +25,15 @@ void main() {
     );
 
     expect(find.text('FR'), findsOneWidget);
-    expect(find.text('HA'), findsOneWidget);
-    expect(find.text('ZA'), findsOneWidget);
+    expect(find.text('EN'), findsOneWidget);
 
-    await tester.tap(find.text('HA'));
+    await tester.tap(find.text('EN'));
     await tester.pumpAndSettle();
-    expect(value, AppLanguage.ha);
-    expect(tester.widget<Text>(find.text('HA')).style!.color, AppColors.white);
+    expect(value, AppLanguage.en);
+    expect(tester.widget<Text>(find.text('EN')).style!.color, AppColors.white);
     expect(
       tester.widget<Text>(find.text('FR')).style!.color,
       AppColors.primary,
     );
-
-    await tester.tap(find.text('ZA'));
-    await tester.pumpAndSettle();
-    expect(value, AppLanguage.dje);
   });
 }

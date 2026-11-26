@@ -83,11 +83,11 @@ void main() {
       ..httpClientAdapter = adapter;
     final MeRepository repository = MeRepository(dio: dio);
 
-    await repository.updateLanguage(AppLanguage.ha);
+    await repository.updateLanguage(AppLanguage.en);
 
     expect(adapter.requests.single.method, 'PATCH');
     expect(adapter.requests.single.path, '/users/me');
-    expect(adapter.requests.single.data, <String, dynamic>{'language': 'ha'});
+    expect(adapter.requests.single.data, <String, dynamic>{'language': 'en'});
   });
 
   test('missing fields fall back to safe values', () async {

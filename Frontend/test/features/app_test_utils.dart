@@ -9,6 +9,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smartagri/core/database/app_database.dart';
 import 'package:smartagri/core/i18n/app_language.dart';
+import 'package:smartagri/core/i18n/app_localizations.dart';
 import 'package:smartagri/core/i18n/language_controller.dart';
 import 'package:smartagri/core/location/location_service.dart';
 import 'package:smartagri/core/map/map_config.dart';
@@ -88,20 +89,12 @@ class FixedCropsController extends CropsController {
 }
 
 const List<Crop> sampleCrops = <Crop>[
-  Crop(
-    id: 1,
-    code: 'MIL',
-    nameFr: 'Mil',
-    nameHa: 'Gero',
-    nameDje: 'Haini',
-    category: 'cereal',
-  ),
+  Crop(id: 1, code: 'MIL', nameFr: 'Mil', nameEn: 'Millet', category: 'cereal'),
   Crop(
     id: 2,
     code: 'SOR',
     nameFr: 'Sorgho',
-    nameHa: 'Dawa',
-    nameDje: 'Dawa',
+    nameEn: 'Sorghum',
     category: 'cereal',
   ),
 ];
@@ -227,6 +220,7 @@ Future<ProviderContainer> buildTestContainer({
   Widget Function({required VoidCallback onTileError})? mapTileLayerBuilder,
 }) async {
   await initializeDateFormatting('fr');
+  await initializeDateFormatting('en');
   SharedPreferences.setMockInitialValues(initialPreferences);
   final SharedPreferences preferences = await SharedPreferences.getInstance();
   final AppDatabase appDatabase = database ?? inMemoryAppDatabase();
@@ -299,7 +293,13 @@ Future<ProviderContainer> buildTestContainer({
 Widget testApp(ProviderContainer container, Widget home, {ThemeData? theme}) {
   return UncontrolledProviderScope(
     container: container,
-    child: MaterialApp(theme: theme ?? AppTheme.light, home: home),
+    child: MaterialApp(
+      theme: theme ?? AppTheme.light,
+      locale: const Locale('fr'),
+      supportedLocales: const <Locale>[Locale('fr'), Locale('en')],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: home,
+    ),
   );
 }
 
@@ -312,6 +312,9 @@ Widget testRouterApp(
     container: container,
     child: MaterialApp.router(
       theme: theme ?? AppTheme.light,
+      locale: const Locale('fr'),
+      supportedLocales: const <Locale>[Locale('fr'), Locale('en')],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: router,
     ),
   );

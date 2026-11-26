@@ -9,15 +9,13 @@ void main() {
       id: 1,
       code: 'millet',
       nameFr: 'Mil',
-      nameHa: 'Gero',
-      nameDje: 'Zaarmaa',
+      nameEn: 'Millet',
       category: 'cereal',
       cycleDays: 90,
     );
 
     expect(crop.localizedName(AppLanguage.fr), 'Mil');
-    expect(crop.localizedName(AppLanguage.ha), 'Gero');
-    expect(crop.localizedName(AppLanguage.dje), 'Zaarmaa');
+    expect(crop.localizedName(AppLanguage.en), 'Millet');
   });
 
   test('a crop falls back to French when a translation is missing', () {
@@ -28,8 +26,7 @@ void main() {
       category: 'cereal',
     );
 
-    expect(crop.localizedName(AppLanguage.ha), 'Mil');
-    expect(crop.localizedName(AppLanguage.dje), 'Mil');
+    expect(crop.localizedName(AppLanguage.en), 'Mil');
   });
 
   test('parses crops and admin areas from JSON', () {
@@ -37,6 +34,7 @@ void main() {
       'id': 1,
       'code': 'millet',
       'name_fr': 'Mil',
+      'name_en': 'Millet',
       'name_ha': null,
       'name_dje': 'Zaarmaa',
       'category': 'cereal',
@@ -51,7 +49,7 @@ void main() {
     });
 
     expect(crop.cycleDays, 90);
-    expect(crop.localizedName(AppLanguage.dje), 'Zaarmaa');
+    expect(crop.localizedName(AppLanguage.en), 'Millet');
     expect(area.parentId, 2);
     expect(area.level, 'department');
     expect(area.name, 'Dogondoutchi');

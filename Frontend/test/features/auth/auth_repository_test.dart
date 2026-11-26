@@ -85,7 +85,7 @@ void main() {
     final String message = await repository.register(
       phone: '0022790203040',
       fullName: 'Amina Diallo',
-      language: 'ha',
+      language: 'en',
     );
 
     expect(message, 'Compte créé.');
@@ -93,7 +93,7 @@ void main() {
     expect(harness.adapter.requests.single.data, <String, dynamic>{
       'phone': '+22790203040',
       'full_name': 'Amina Diallo',
-      'language': 'ha',
+      'language': 'en',
     });
   });
 

@@ -20,50 +20,20 @@ const List<String> _frenchMonths = <String>[
   'décembre',
 ];
 
-class _FakeStrings implements AppLocalizations {
-  _FakeStrings(this._months);
-
-  final List<String> _months;
-
-  @override
-  String get month01 => _months[0];
-
-  @override
-  String get month02 => _months[1];
-
-  @override
-  String get month03 => _months[2];
-
-  @override
-  String get month04 => _months[3];
-
-  @override
-  String get month05 => _months[4];
-
-  @override
-  String get month06 => _months[5];
-
-  @override
-  String get month07 => _months[6];
-
-  @override
-  String get month08 => _months[7];
-
-  @override
-  String get month09 => _months[8];
-
-  @override
-  String get month10 => _months[9];
-
-  @override
-  String get month11 => _months[10];
-
-  @override
-  String get month12 => _months[11];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+const List<String> _englishMonths = <String>[
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 
 void main() {
   test('formats amounts in FCFA with narrow no-break spaces', () {
@@ -94,53 +64,22 @@ void main() {
     expect(monthName(fr, 13), '');
   });
 
-  test('every month resolves from the current localizations', () {
-    final AppLocalizations fr = lookupAppLocalizations(const Locale('fr'));
-    for (int month = 1; month <= 12; month++) {
-      expect(monthName(fr, month), _frenchMonths[month - 1]);
-    }
+  test('formats a long date in English with the real texts', () {
+    final AppLocalizations en = lookupAppLocalizations(const Locale('en'));
+    final DateTime date = DateTime(2026, 3, 3);
+    expect(formatLongDate(en, date), '3 March 2026');
+    expect(formatMonthYear(en, date), 'March 2026');
+    expect(monthName(en, 8), 'August');
+    expect(monthName(en, 12), 'December');
   });
 
-  test('month names follow the current language', () {
+  test('every month resolves from the current localizations', () {
     final AppLocalizations fr = lookupAppLocalizations(const Locale('fr'));
-    final AppLocalizations ha = _FakeStrings(<String>[
-      'wata01',
-      'wata02',
-      'wata03',
-      'wata04',
-      'wata05',
-      'wata06',
-      'wata07',
-      'wata08',
-      'wata09',
-      'wata10',
-      'wata11',
-      'wata12',
-    ]);
-    final AppLocalizations dje = _FakeStrings(<String>[
-      'handu01',
-      'handu02',
-      'handu03',
-      'handu04',
-      'handu05',
-      'handu06',
-      'handu07',
-      'handu08',
-      'handu09',
-      'handu10',
-      'handu11',
-      'handu12',
-    ]);
-    final DateTime date = DateTime(2026, 3, 3);
-
-    expect(formatLongDate(fr, date), '3 mars 2026');
-    expect(formatMonthYear(fr, date), 'mars 2026');
-    expect(formatLongDate(ha, date), '3 wata03 2026');
-    expect(formatMonthYear(ha, date), 'wata03 2026');
-    expect(formatLongDate(dje, date), '3 handu03 2026');
-    expect(formatMonthYear(dje, date), 'handu03 2026');
-    expect(monthName(ha, 12), 'wata12');
-    expect(monthName(dje, 1), 'handu01');
+    final AppLocalizations en = lookupAppLocalizations(const Locale('en'));
+    for (int month = 1; month <= 12; month++) {
+      expect(monthName(fr, month), _frenchMonths[month - 1]);
+      expect(monthName(en, month), _englishMonths[month - 1]);
+    }
   });
 
   test('no hard-coded month list remains in lib', () {
@@ -157,6 +96,11 @@ void main() {
       }
       final String content = entity.readAsStringSync();
       for (final String month in _frenchMonths) {
+        if (content.contains("'$month'")) {
+          offenders.add('$path: $month');
+        }
+      }
+      for (final String month in _englishMonths) {
         if (content.contains("'$month'")) {
           offenders.add('$path: $month');
         }

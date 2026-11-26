@@ -21,7 +21,12 @@ Future<void> main() async {
   AppConfig.validate(isRelease: kReleaseMode, url: AppConfig.apiBaseUrl);
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('fr');
+  await initializeDateFormatting('en');
   final SharedPreferences preferences = await SharedPreferences.getInstance();
+  if (preferences.getString(LanguageController.storageKey) == null &&
+      WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'en') {
+    await preferences.setString(LanguageController.storageKey, 'en');
+  }
   runApp(
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
@@ -55,7 +60,7 @@ class GonataApp extends ConsumerWidget {
           child: AppSkeletonScope(child: child ?? const SizedBox.shrink()),
         );
       },
-      locale: const Locale('fr'),
+      locale: Locale(ref.watch(languageControllerProvider).apiCode),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: ref.watch(routerProvider),

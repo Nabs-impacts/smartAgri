@@ -15,10 +15,7 @@ class LanguageController extends Notifier<AppLanguage> {
   AppLanguage build() {
     final SharedPreferences preferences = ref.watch(sharedPreferencesProvider);
     final String? stored = preferences.getString(storageKey);
-    return AppLanguage.values.firstWhere(
-      (AppLanguage language) => language.apiCode == stored,
-      orElse: () => AppLanguage.fr,
-    );
+    return AppLanguage.fromApiCode(stored);
   }
 
   Future<void> set(AppLanguage language) async {

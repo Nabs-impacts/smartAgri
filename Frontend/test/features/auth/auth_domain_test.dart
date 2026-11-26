@@ -48,7 +48,7 @@ void main() {
         'phone': '+22790203040',
         'full_name': 'Amina Diallo',
         'email': null,
-        'language': 'ha',
+        'language': 'en',
         'role': 'farmer',
       },
     });
@@ -57,7 +57,7 @@ void main() {
     expect(session.tokens.refreshToken, 'refresh');
     expect(session.tokenType, 'bearer');
     expect(session.user.fullName, 'Amina Diallo');
-    expect(session.user.language, 'ha');
+    expect(session.user.language, 'en');
     expect(session.tokens.expiresAt.isAfter(DateTime.now()), isTrue);
   });
 

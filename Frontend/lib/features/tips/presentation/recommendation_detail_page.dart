@@ -91,7 +91,10 @@ class _DetailContent extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              DateFormat('d MMM y', 'fr').format(recommendation.createdAt),
+              DateFormat(
+                'd MMM y',
+                Localizations.localeOf(context).languageCode,
+              ).format(recommendation.createdAt),
               key: const Key('recommendation_detail_date'),
               style: AppTextStyles.caption.copyWith(
                 color: context.palette.muted,

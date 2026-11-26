@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/i18n/app_localizations.dart';
 import '../app_icons.dart';
 import '../app_palette.dart';
 import '../tokens.dart';
@@ -19,7 +20,7 @@ class AppSelectField<T> extends StatelessWidget {
     required this.onChanged,
     this.errorText,
     this.allowEmpty = false,
-    this.emptyLabel = 'Aucune',
+    this.emptyLabel,
     this.enabled = true,
     super.key,
   });
@@ -30,7 +31,7 @@ class AppSelectField<T> extends StatelessWidget {
   final ValueChanged<T?>? onChanged;
   final String? errorText;
   final bool allowEmpty;
-  final String emptyLabel;
+  final String? emptyLabel;
   final bool enabled;
 
   bool get _enabled => enabled && onChanged != null;
@@ -131,6 +132,9 @@ class AppSelectField<T> extends StatelessWidget {
 
   Future<void> _open(BuildContext context) async {
     final AppPalette palette = context.palette;
+    final AppLocalizations strings =
+        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+        lookupAppLocalizations(const Locale('fr'));
     final _SelectResult<T>? result =
         await showModalBottomSheet<_SelectResult<T>>(
           context: context,
@@ -160,7 +164,7 @@ class AppSelectField<T> extends StatelessWidget {
                   ),
                   if (allowEmpty)
                     _OptionTile<T>(
-                      label: emptyLabel,
+                      label: emptyLabel ?? strings.selectEmptyLabel,
                       selected: value == null,
                       onTap: () =>
                           Navigator.of(context)

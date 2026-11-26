@@ -5,9 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
-import 'app_localizations_dje.dart';
+import 'app_localizations_en.dart';
 import 'app_localizations_fr.dart';
-import 'app_localizations_ha.dart';
 
 // ignore_for_file: type=lint
 
@@ -95,9 +94,8 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
-    Locale('dje'),
+    Locale('en'),
     Locale('fr'),
-    Locale('ha'),
   ];
 
   /// No description provided for @appName.
@@ -2968,6 +2966,18 @@ abstract class AppLocalizations {
   /// **'Appliqué'**
   String get feedbackApplied;
 
+  /// No description provided for @selectEmptyLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune'**
+  String get selectEmptyLabel;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get searchHint;
+
   /// No description provided for @month01.
   ///
   /// In fr, this message translates to:
@@ -3052,7 +3062,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['dje', 'fr', 'ha'].contains(locale.languageCode);
+      <String>['en', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -3061,12 +3071,10 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'dje':
-      return AppLocalizationsDje();
+    case 'en':
+      return AppLocalizationsEn();
     case 'fr':
       return AppLocalizationsFr();
-    case 'ha':
-      return AppLocalizationsHa();
   }
 
   throw FlutterError(

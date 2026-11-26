@@ -199,7 +199,10 @@ class _RecommendationRow extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              formatRecommendationDate(recommendation.createdAt),
+              formatRecommendationDate(
+                recommendation.createdAt,
+                Localizations.localeOf(context).languageCode,
+              ),
               key: Key('tips_date_${recommendation.id}'),
               style: AppTextStyles.caption.copyWith(
                 color: context.palette.muted,
@@ -244,6 +247,6 @@ class _ErrorView extends StatelessWidget {
   }
 }
 
-String formatRecommendationDate(DateTime value) {
-  return DateFormat('d MMM y', 'fr').format(value);
+String formatRecommendationDate(DateTime value, String localeName) {
+  return DateFormat('d MMM y', localeName).format(value);
 }

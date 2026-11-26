@@ -6,24 +6,21 @@ class Crop {
     required this.code,
     required this.nameFr,
     required this.category,
-    this.nameHa,
-    this.nameDje,
+    this.nameEn,
     this.cycleDays,
   });
 
   final int id;
   final String code;
   final String nameFr;
-  final String? nameHa;
-  final String? nameDje;
+  final String? nameEn;
   final String category;
   final int? cycleDays;
 
   String localizedName(AppLanguage language) {
     final String? candidate = switch (language) {
       AppLanguage.fr => nameFr,
-      AppLanguage.ha => nameHa,
-      AppLanguage.dje => nameDje,
+      AppLanguage.en => nameEn,
     };
     if (candidate == null || candidate.trim().isEmpty) {
       return nameFr;
@@ -36,8 +33,7 @@ class Crop {
       id: (json['id'] as num?)?.toInt() ?? 0,
       code: json['code'] as String? ?? '',
       nameFr: json['name_fr'] as String? ?? '',
-      nameHa: json['name_ha'] as String?,
-      nameDje: json['name_dje'] as String?,
+      nameEn: json['name_en'] as String?,
       category: json['category'] as String? ?? '',
       cycleDays: (json['cycle_days'] as num?)?.toInt(),
     );
@@ -48,8 +44,7 @@ class Crop {
       'id': id,
       'code': code,
       'name_fr': nameFr,
-      'name_ha': nameHa,
-      'name_dje': nameDje,
+      'name_en': nameEn,
       'category': category,
       'cycle_days': cycleDays,
     };
