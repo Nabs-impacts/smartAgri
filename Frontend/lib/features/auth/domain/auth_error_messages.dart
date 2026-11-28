@@ -2,16 +2,15 @@ import '../../../core/i18n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 
 bool isPhoneNotVerifiedError(ApiException exception) {
-  if (exception.code != 'UNAUTHORIZED' && exception.code != 'FORBIDDEN') {
-    return false;
-  }
-  return exception.message.toLowerCase().contains('vérifi');
+  return exception.code == 'PHONE_NOT_VERIFIED' ||
+      exception.code == 'UNAUTHORIZED' ||
+      exception.code == 'FORBIDDEN';
 }
 
 bool isInvalidCodeError(ApiException exception) {
-  final String message = exception.message.toLowerCase();
-  return message.contains('code') &&
-      (message.contains('invalide') || message.contains('expir'));
+  return exception.code == 'OTP_INVALID' ||
+      exception.code == 'INVALID_CODE' ||
+      exception.code == 'UNAUTHORIZED';
 }
 
 String loginErrorMessage(ApiException exception, AppLocalizations strings) {
@@ -41,25 +40,17 @@ String authErrorMessage(ApiException exception, AppLocalizations strings) {
   if (code == 'CONFLICT' || exception.statusCode == 409) {
     return strings.authErrorPhoneAlreadyUsed;
   }
-  if (code == 'UNAUTHORIZED') {
-    final String message = exception.message.toLowerCase();
-    if (message.contains('code invalide')) {
-      return strings.authErrorOtpInvalid;
-    }
-    if (message.contains('vérifi')) {
-      return strings.authErrorPhoneNotVerified;
-    }
-    return strings.authErrorInvalidCredentials;
+  if (code == 'PHONE_NOT_VERIFIED') {
+    return strings.authErrorPhoneNotVerified;
   }
-  if (code == 'FORBIDDEN') {
-    final String message = exception.message.toLowerCase();
-    if (message.contains('désactiv')) {
-      return strings.authErrorAccountDisabled;
-    }
-    if (message.contains('vérifi')) {
-      return strings.authErrorPhoneNotVerified;
-    }
-    return strings.authErrorGeneric;
+  if (code == 'OTP_INVALID' || code == 'INVALID_CODE') {
+    return strings.authErrorOtpInvalid;
+  }
+  if (code == 'UNAUTHORIZED') {
+    return strings.authErrorOtpInvalid;
+  }
+  if (code == 'FORBIDDEN' || code == 'ACCOUNT_DISABLED') {
+    return strings.authErrorAccountDisabled;
   }
   return strings.authErrorGeneric;
 }

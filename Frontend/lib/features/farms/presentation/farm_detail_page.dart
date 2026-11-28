@@ -207,6 +207,7 @@ class FarmDetailPage extends ConsumerWidget {
                   children: <Widget>[
                     for (final Plot plot in plots.value!)
                       _PlotTile(
+                        strings: strings,
                         plot: plot,
                         onTap: () => context.go('/plots/${plot.id}'),
                       ),
@@ -257,8 +258,13 @@ class FarmDetailPage extends ConsumerWidget {
 }
 
 class _PlotTile extends StatelessWidget {
-  const _PlotTile({required this.plot, required this.onTap});
+  const _PlotTile({
+    required this.strings,
+    required this.plot,
+    required this.onTap,
+  });
 
+  final AppLocalizations strings;
   final Plot plot;
   final VoidCallback onTap;
 
@@ -266,8 +272,9 @@ class _PlotTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<String> details = <String>[
       if (plot.areaHa != null) formatAreaHa(plot.areaHa!),
-      if (plot.soilType != null) plot.soilType!.label,
-      if (plot.irrigation != null) plot.irrigation!.label,
+      if (plot.soilType != null) soilTypeLabel(strings, plot.soilType!),
+      if (plot.irrigation != null)
+        irrigationTypeLabel(strings, plot.irrigation!),
     ];
     return AppPressable(
       key: Key('plot_card_${plot.id}'),

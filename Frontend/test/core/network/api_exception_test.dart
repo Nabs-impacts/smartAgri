@@ -35,14 +35,14 @@ void main() {
     expect(exception.isUnauthorized, isTrue);
   });
 
-  test('falls back to a generic French message', () {
+  test('leaves the message empty when the body has none', () {
     final ApiException exception = ApiException.fromResponse(
       500,
       <String, dynamic>{'unexpected': true},
     );
 
     expect(exception.code, ApiException.unknownErrorCode);
-    expect(exception.message, ApiException.genericMessage);
+    expect(exception.message, isEmpty);
     expect(exception.statusCode, 500);
   });
 

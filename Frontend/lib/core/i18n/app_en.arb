@@ -456,7 +456,15 @@
   "privacyDeleteErasedFinal": "This action is permanent",
   "privacyDeleteKeptTitle": "What is kept anonymously",
   "privacyDeleteKeptStats": "Aggregated yield statistics, without any personal data",
-  "privacyDeleteFieldLabel": "Type DELETE MY ACCOUNT to confirm",
+  "privacyDeleteConfirmation": "DELETE MY ACCOUNT",
+  "privacyDeleteFieldLabel": "Type {confirmation} to confirm",
+  "@privacyDeleteFieldLabel": {
+    "placeholders": {
+      "confirmation": {
+        "type": "String"
+      }
+    }
+  },
   "privacyDeleteConfirm": "Delete permanently",
   "privacyDeleteSuccess": "Your account has been deleted",
   "privacyDeleteError": "Unable to delete your account. Please try again.",
@@ -760,6 +768,41 @@
   "feedbackApplied": "Applied",
   "selectEmptyLabel": "None",
   "searchHint": "Search",
+  "errorUnauthorized": "Authentication required. Please sign in again.",
+  "errorForbidden": "Access denied.",
+  "errorValidation": "The information entered is invalid.",
+  "errorRateLimited": "Too many requests. Please wait before trying again.",
+  "errorUploadInvalid": "The uploaded file is invalid.",
+  "errorPaymentFailed": "The payment failed. Please try again.",
+  "errorInvalidSignature": "The request signature is invalid.",
+  "errorInternal": "The server encountered an error. Please try again.",
+  "splashLoading": "Loading",
+  "homeCropFallback": "Crop {cropId}",
+  "@homeCropFallback": {
+    "placeholders": {
+      "cropId": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleInvalidTransition": "This status change is not allowed.",
+  "farmPositionInvalid": "The farm location is invalid.",
+  "plotGeometryInvalid": "The plot boundary is invalid.",
+  "soilSandy": "Sandy",
+  "soilLoam": "Loamy",
+  "soilClay": "Clay",
+  "soilLaterite": "Lateritic",
+  "soilOther": "Other",
+  "irrigationRainfed": "Rainfed",
+  "irrigationDrip": "Drip",
+  "irrigationGravity": "Gravity",
+  "irrigationWell": "Well",
+  "irrigationOther": "Other",
+  "mediaUploadMultipartUnsupported": "Multipart upload is not supported for photos.",
+  "mediaUploadMethodUnsupported": "Upload method not supported.",
+  "mediaUploadUrlMissing": "The upload URL is missing.",
+  "diagnosticPhotoProcessingFailed": "Unable to process this photo.",
+  "diagnosticPhotoUploadFailed": "Unable to send this photo.",
   "month01": "January",
   "month02": "February",
   "month03": "March",
@@ -771,5 +814,6 @@
   "month09": "September",
   "month10": "October",
   "month11": "November",
-  "month12": "December"
+  "month12": "December",
+  "errorQuotaExceededNoLimit": "You have reached your plan limit."
 }

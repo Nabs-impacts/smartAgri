@@ -371,7 +371,7 @@ class _CycleFormState extends ConsumerState<_CycleForm> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = error.message;
+          _error = cycleDomainErrorMessage(widget.strings, error);
         });
       }
     }

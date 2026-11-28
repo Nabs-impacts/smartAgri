@@ -35,11 +35,11 @@ class PlotGeometry {
 
   factory PlotGeometry.fromGeoJson(Map<String, dynamic> json) {
     if (json['type'] != 'Polygon') {
-      throw const FormatException('La géométrie doit être un polygone.');
+      throw const FormatException('invalid_polygon');
     }
     final Object? rawCoordinates = json['coordinates'];
     if (rawCoordinates is! List || rawCoordinates.isEmpty) {
-      throw const FormatException('Coordonnées de polygone invalides.');
+      throw const FormatException('invalid_coordinates');
     }
     final List<LatLng> ring = _ringFromGeoJson(rawCoordinates.first);
     final List<List<LatLng>> holes = <List<LatLng>>[];
@@ -136,17 +136,17 @@ class PlotGeometry {
 
   static List<LatLng> _ringFromGeoJson(Object? rawRing) {
     if (rawRing is! List) {
-      throw const FormatException('Anneau de polygone invalide.');
+      throw const FormatException('invalid_ring');
     }
     final List<LatLng> points = <LatLng>[];
     for (final Object? rawPoint in rawRing) {
       if (rawPoint is! List || rawPoint.length < 2) {
-        throw const FormatException('Coordonnées de polygone invalides.');
+        throw const FormatException('invalid_coordinates');
       }
       final Object? rawLongitude = rawPoint[0];
       final Object? rawLatitude = rawPoint[1];
       if (rawLongitude is! num || rawLatitude is! num) {
-        throw const FormatException('Coordonnées de polygone invalides.');
+        throw const FormatException('invalid_coordinates');
       }
       points.add(LatLng(rawLatitude.toDouble(), rawLongitude.toDouble()));
     }

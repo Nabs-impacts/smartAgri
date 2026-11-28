@@ -1,16 +1,15 @@
 import 'plot_geometry.dart';
 
 enum SoilType {
-  sandy('sandy', 'Sableux'),
-  loam('loam', 'Limoneux'),
-  clay('clay', 'Argileux'),
-  laterite('laterite', 'Latéritique'),
-  other('other', 'Autre');
+  sandy('sandy'),
+  loam('loam'),
+  clay('clay'),
+  laterite('laterite'),
+  other('other');
 
-  const SoilType(this.apiValue, this.label);
+  const SoilType(this.apiValue);
 
   final String apiValue;
-  final String label;
 
   static SoilType? fromApi(Object? value) {
     for (final SoilType type in SoilType.values) {
@@ -23,16 +22,15 @@ enum SoilType {
 }
 
 enum IrrigationType {
-  rainfed('rainfed', 'Pluvial'),
-  drip('drip', 'Goutte-à-goutte'),
-  gravity('gravity', 'Gravitaire'),
-  well('well', 'Puits'),
-  other('other', 'Autre');
+  rainfed('rainfed'),
+  drip('drip'),
+  gravity('gravity'),
+  well('well'),
+  other('other');
 
-  const IrrigationType(this.apiValue, this.label);
+  const IrrigationType(this.apiValue);
 
   final String apiValue;
-  final String label;
 
   static IrrigationType? fromApi(Object? value) {
     for (final IrrigationType type in IrrigationType.values) {

@@ -1,12 +1,11 @@
 import 'plot_geometry.dart';
 
 class FarmsDomainException implements Exception {
-  const FarmsDomainException(this.code, this.message, {this.geometryError});
+  const FarmsDomainException(this.code, {this.geometryError});
 
   final String code;
-  final String message;
   final PlotGeometryError? geometryError;
 
   @override
-  String toString() => message;
+  String toString() => code;
 }

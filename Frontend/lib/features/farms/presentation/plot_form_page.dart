@@ -181,7 +181,7 @@ class _PlotFormState extends ConsumerState<_PlotForm> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = error.message;
+          _error = farmsDomainErrorMessage(widget.strings, error);
         });
       }
     }
@@ -283,7 +283,7 @@ class _PlotFormState extends ConsumerState<_PlotForm> {
                     .map(
                       (SoilType type) => AppChoiceOption<SoilType>(
                         value: type,
-                        label: type.label,
+                        label: soilTypeLabel(widget.strings, type),
                       ),
                     )
                     .toList(),
@@ -303,7 +303,7 @@ class _PlotFormState extends ConsumerState<_PlotForm> {
                     .map(
                       (IrrigationType type) => AppChoiceOption<IrrigationType>(
                         value: type,
-                        label: type.label,
+                        label: irrigationTypeLabel(widget.strings, type),
                       ),
                     )
                     .toList(),

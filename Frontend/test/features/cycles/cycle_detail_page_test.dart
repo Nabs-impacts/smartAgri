@@ -120,10 +120,7 @@ void main() {
     await pumpCyclesApp(
       tester,
       initialLocation: '/cycles/c1',
-      updateError: const CycleDomainException(
-        'invalid_transition',
-        'Transition de statut non autorisée.',
-      ),
+      updateError: const CycleDomainException('invalid_transition'),
       seed: (AppDatabase database) async {
         await seedFarmAndPlot(database);
         await seedCycle(database);

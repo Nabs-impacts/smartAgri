@@ -211,7 +211,7 @@ class ProfilePage extends ConsumerWidget {
   ) {
     String message = strings.errorGeneric;
     if (error is ApiException) {
-      message = error.isNetwork ? strings.errorNetwork : error.message;
+      message = apiErrorMessage(error, strings);
     }
     return AppCard(
       child: Column(

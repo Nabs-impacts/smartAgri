@@ -118,18 +118,12 @@ Object? _decodeGeo(String? raw) {
 
 Map<String, dynamic> _validatedLocation(Object? value) {
   if (value is! Map) {
-    throw const FarmsDomainException(
-      'invalid_location',
-      'La position de l’exploitation est invalide.',
-    );
+    throw const FarmsDomainException('invalid_location');
   }
   final Map<String, dynamic> location = Map<String, dynamic>.from(value);
   final LatLng? point = pointFromGeoJson(location);
   if (point == null || !pointInWgs84Bounds(point)) {
-    throw const FarmsDomainException(
-      'invalid_location',
-      'La position de l’exploitation est invalide.',
-    );
+    throw const FarmsDomainException('invalid_location');
   }
   return location;
 }
@@ -197,7 +191,7 @@ class LocalFarmsRepository implements FarmsRepository {
   }) async {
     final FarmRow? current = await database.getFarm(id);
     if (current == null) {
-      throw const ApiException(code: 'NOT_FOUND', message: 'Introuvable');
+      throw const ApiException(code: 'NOT_FOUND', message: '');
     }
     final String nextName = identical(name, unchanged)
         ? current.name
@@ -274,7 +268,7 @@ class LocalFarmsRepository implements FarmsRepository {
         throw ApiException(
           statusCode: 403,
           code: 'QUOTA_EXCEEDED',
-          message: 'Vous avez atteint la limite de votre formule.',
+          message: '',
           details: <String, dynamic>{
             'metric': 'plots',
             'limit': limit,
@@ -319,7 +313,7 @@ class LocalFarmsRepository implements FarmsRepository {
   Future<Plot> getPlot(String id) async {
     final PlotRow? row = await database.getPlot(id);
     if (row == null || row.deletedAt != null) {
-      throw const ApiException(code: 'NOT_FOUND', message: 'Introuvable');
+      throw const ApiException(code: 'NOT_FOUND', message: '');
     }
     return plotFromRow(row);
   }
@@ -335,7 +329,7 @@ class LocalFarmsRepository implements FarmsRepository {
   }) async {
     final PlotRow? current = await database.getPlot(id);
     if (current == null) {
-      throw const ApiException(code: 'NOT_FOUND', message: 'Introuvable');
+      throw const ApiException(code: 'NOT_FOUND', message: '');
     }
     final String nextName = identical(name, unchanged)
         ? current.name
@@ -406,37 +400,13 @@ class LocalFarmsRepository implements FarmsRepository {
       return null;
     }
     if (value is! PlotGeometry) {
-      throw const FarmsDomainException(
-        'invalid_geometry',
-        'Le tracé de la parcelle est invalide.',
-      );
+      throw const FarmsDomainException('invalid_geometry');
     }
     final PlotGeometryError? error = value.validate();
     if (error != null) {
-      throw FarmsDomainException(
-        'invalid_geometry',
-        _geometryErrorMessage(error),
-        geometryError: error,
-      );
+      throw FarmsDomainException('invalid_geometry', geometryError: error);
     }
     return value;
-  }
-
-  String _geometryErrorMessage(PlotGeometryError error) {
-    switch (error) {
-      case PlotGeometryError.tooFewVertices:
-        return 'Ajoutez au moins 3 sommets distincts.';
-      case PlotGeometryError.selfIntersection:
-        return 'Le contour se croise. Corrigez le tracé.';
-      case PlotGeometryError.tooManyVertices:
-        return 'Le tracé ne doit pas dépasser 500 sommets.';
-      case PlotGeometryError.zeroArea:
-        return 'La surface du tracé est nulle.';
-      case PlotGeometryError.areaTooLarge:
-        return 'La surface ne doit pas dépasser 10 000 ha.';
-      case PlotGeometryError.coordinatesOutOfBounds:
-        return 'Le tracé contient des coordonnées hors limites.';
-    }
   }
 
   Future<void> _enqueueCycleDeletes(String plotId) async {

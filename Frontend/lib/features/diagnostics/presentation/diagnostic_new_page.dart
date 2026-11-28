@@ -11,6 +11,7 @@ import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/language_controller.dart';
 import '../../../core/i18n/strings_provider.dart';
 import '../../../core/network/api_error_messages.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_error_banner.dart';
@@ -74,7 +75,7 @@ class _DiagnosticNewPageState extends ConsumerState<DiagnosticNewPage> {
         context.pushReplacement('/diagnostic/${next.created!.id}');
       }
     });
-    final String? photoError = _photoError(state);
+    final String? photoError = _photoError(state, strings);
     final String? uploadError = state.error != null
         ? apiErrorMessage(state.error!, strings)
         : null;
@@ -289,14 +290,14 @@ class _DiagnosticNewPageState extends ConsumerState<DiagnosticNewPage> {
     }
   }
 
-  String? _photoError(DiagnosticFlowState state) {
+  String? _photoError(DiagnosticFlowState state, AppLocalizations strings) {
     if (_pickerError != null) {
       return _pickerError;
     }
     for (final FlowPhoto photo in state.photos) {
-      final String? error = photo.error;
-      if (error != null && error.isNotEmpty) {
-        return error;
+      final ApiException? error = photo.error;
+      if (error != null) {
+        return apiErrorMessage(error, strings);
       }
     }
     return null;

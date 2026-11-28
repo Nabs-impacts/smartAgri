@@ -1,5 +1,9 @@
+import '../../../core/i18n/app_localizations.dart';
 import '../../catalog/domain/admin_area.dart';
 import '../domain/farm.dart';
+import '../domain/farms_exception.dart';
+import '../domain/plot.dart';
+import '../domain/plot_geometry.dart';
 
 String? farmRegionName(Farm farm, List<AdminArea> areas) {
   final int? id = farm.adminAreaId;
@@ -35,4 +39,48 @@ String? farmLocationLine(Farm farm, List<AdminArea> areas) {
     return null;
   }
   return parts.join(' · ');
+}
+
+String soilTypeLabel(AppLocalizations strings, SoilType type) {
+  return switch (type) {
+    SoilType.sandy => strings.soilSandy,
+    SoilType.loam => strings.soilLoam,
+    SoilType.clay => strings.soilClay,
+    SoilType.laterite => strings.soilLaterite,
+    SoilType.other => strings.soilOther,
+  };
+}
+
+String irrigationTypeLabel(AppLocalizations strings, IrrigationType type) {
+  return switch (type) {
+    IrrigationType.rainfed => strings.irrigationRainfed,
+    IrrigationType.drip => strings.irrigationDrip,
+    IrrigationType.gravity => strings.irrigationGravity,
+    IrrigationType.well => strings.irrigationWell,
+    IrrigationType.other => strings.irrigationOther,
+  };
+}
+
+String farmsDomainErrorMessage(
+  AppLocalizations strings,
+  FarmsDomainException error,
+) {
+  final PlotGeometryError? geometryError = error.geometryError;
+  if (geometryError != null) {
+    return switch (geometryError) {
+      PlotGeometryError.tooFewVertices => strings.plotBoundaryTooFew,
+      PlotGeometryError.selfIntersection =>
+        strings.plotBoundarySelfIntersection,
+      PlotGeometryError.tooManyVertices => strings.plotBoundaryTooMany,
+      PlotGeometryError.zeroArea => strings.plotBoundaryZeroArea,
+      PlotGeometryError.areaTooLarge => strings.plotBoundaryAreaTooLarge,
+      PlotGeometryError.coordinatesOutOfBounds =>
+        strings.plotBoundaryOutOfBounds,
+    };
+  }
+  return switch (error.code) {
+    'invalid_location' => strings.farmPositionInvalid,
+    'invalid_geometry' => strings.plotGeometryInvalid,
+    _ => strings.errorGeneric,
+  };
 }

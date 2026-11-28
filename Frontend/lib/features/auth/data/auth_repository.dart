@@ -133,10 +133,7 @@ class AuthRepository {
   String _normalizePhone(String phone) {
     final String? normalized = NigerPhone.normalize(phone);
     if (normalized == null) {
-      throw const ApiException(
-        code: 'INVALID_PHONE',
-        message: 'Veuillez saisir un numéro de téléphone valide.',
-      );
+      throw const ApiException(code: 'INVALID_PHONE', message: '');
     }
     return normalized;
   }

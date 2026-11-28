@@ -23,6 +23,7 @@ import '../domain/cycle_exception.dart';
 import '../domain/cycle_status.dart';
 import '../domain/harvest.dart';
 import '../domain/harvest_quality.dart';
+import 'cycle_display.dart';
 import 'cycle_format.dart';
 
 class HarvestFormPage extends ConsumerWidget {
@@ -434,7 +435,7 @@ class _HarvestFormState extends ConsumerState<_HarvestForm> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = error.message;
+          _error = cycleDomainErrorMessage(widget.strings, error);
         });
       }
     }

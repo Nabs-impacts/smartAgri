@@ -28,7 +28,7 @@ class FlowPhoto {
   final CompressedImage? image;
   final FlowPhotoStatus status;
   final double progress;
-  final String? error;
+  final ApiException? error;
   final String? serverMediaId;
 
   Uint8List? get bytes => image?.bytes;
@@ -47,7 +47,7 @@ class FlowPhoto {
       image: image ?? this.image,
       status: status ?? this.status,
       progress: progress ?? this.progress,
-      error: identical(error, _unset) ? this.error : error as String?,
+      error: identical(error, _unset) ? this.error : error as ApiException?,
       serverMediaId: identical(serverMediaId, _unset)
           ? this.serverMediaId
           : serverMediaId as String?,
@@ -190,13 +190,13 @@ class DiagnosticFlowController extends Notifier<DiagnosticFlowState> {
           error: null,
         ),
       );
-    } on ImageProcessingException catch (error) {
+    } on ImageProcessingException {
       if (ref.mounted) {
         _updatePhoto(
           mediaId,
           (FlowPhoto photo) => photo.copyWith(
             status: FlowPhotoStatus.failed,
-            error: error.message,
+            error: const ApiException(code: 'IMAGE_PROCESSING', message: ''),
           ),
         );
       }
@@ -206,7 +206,7 @@ class DiagnosticFlowController extends Notifier<DiagnosticFlowState> {
           mediaId,
           (FlowPhoto photo) => photo.copyWith(
             status: FlowPhotoStatus.failed,
-            error: 'Impossible de traiter cette photo.',
+            error: const ApiException(code: 'IMAGE_PROCESSING', message: ''),
           ),
         );
       }
@@ -236,10 +236,7 @@ class DiagnosticFlowController extends Notifier<DiagnosticFlowState> {
           .hasServerVersion('plot', plotId);
       if (!confirmed) {
         state = state.copyWith(
-          error: const ApiException(
-            code: 'PLOT_NOT_SYNCED',
-            message: 'Cette parcelle n’est pas encore synchronisée.',
-          ),
+          error: const ApiException(code: 'PLOT_NOT_SYNCED', message: ''),
         );
         return;
       }
@@ -308,15 +305,15 @@ class DiagnosticFlowController extends Notifier<DiagnosticFlowState> {
             photo.mediaId,
             (FlowPhoto item) => item.copyWith(
               status: FlowPhotoStatus.failed,
-              error: error.message ?? 'Impossible d’envoyer cette photo.',
+              error: const ApiException(
+                code: 'PHOTO_UPLOAD_FAILED',
+                message: '',
+              ),
             ),
           );
           state = state.copyWith(
             submitting: false,
-            error: const ApiException(
-              code: ApiException.unknownErrorCode,
-              message: 'Une erreur est survenue. Veuillez réessayer.',
-            ),
+            error: const ApiException(code: 'PHOTO_UPLOAD_FAILED', message: ''),
           );
         }
         return;
@@ -326,10 +323,8 @@ class DiagnosticFlowController extends Notifier<DiagnosticFlowState> {
         }
         _updatePhoto(
           photo.mediaId,
-          (FlowPhoto item) => item.copyWith(
-            status: FlowPhotoStatus.failed,
-            error: error.message,
-          ),
+          (FlowPhoto item) =>
+              item.copyWith(status: FlowPhotoStatus.failed, error: error),
         );
         state = state.copyWith(submitting: false, error: error);
         return;

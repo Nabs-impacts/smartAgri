@@ -456,7 +456,15 @@
   "privacyDeleteErasedFinal": "Cette action est définitive",
   "privacyDeleteKeptTitle": "Ce qui est conservé de façon anonyme",
   "privacyDeleteKeptStats": "Les statistiques de rendement agrégées, sans aucune donnée personnelle",
-  "privacyDeleteFieldLabel": "Tapez SUPPRIMER MON COMPTE pour confirmer",
+  "privacyDeleteConfirmation": "SUPPRIMER MON COMPTE",
+  "privacyDeleteFieldLabel": "Tapez {confirmation} pour confirmer",
+  "@privacyDeleteFieldLabel": {
+    "placeholders": {
+      "confirmation": {
+        "type": "String"
+      }
+    }
+  },
   "privacyDeleteConfirm": "Supprimer définitivement",
   "privacyDeleteSuccess": "Votre compte a été supprimé",
   "privacyDeleteError": "Impossible de supprimer votre compte. Veuillez réessayer.",
@@ -760,6 +768,41 @@
   "feedbackApplied": "Appliqué",
   "selectEmptyLabel": "Aucune",
   "searchHint": "Rechercher",
+  "errorUnauthorized": "Authentification requise. Veuillez vous reconnecter.",
+  "errorForbidden": "Accès refusé.",
+  "errorValidation": "Les données saisies sont invalides.",
+  "errorRateLimited": "Trop de requêtes. Veuillez patienter avant de réessayer.",
+  "errorUploadInvalid": "Le fichier envoyé est invalide.",
+  "errorPaymentFailed": "Le paiement a échoué. Veuillez réessayer.",
+  "errorInvalidSignature": "La signature de la requête est invalide.",
+  "errorInternal": "Le serveur a rencontré une erreur. Veuillez réessayer.",
+  "splashLoading": "Chargement",
+  "homeCropFallback": "Culture {cropId}",
+  "@homeCropFallback": {
+    "placeholders": {
+      "cropId": {
+        "type": "String"
+      }
+    }
+  },
+  "cycleInvalidTransition": "Transition de statut non autorisée.",
+  "farmPositionInvalid": "La position de l'exploitation est invalide.",
+  "plotGeometryInvalid": "Le tracé de la parcelle est invalide.",
+  "soilSandy": "Sableux",
+  "soilLoam": "Limoneux",
+  "soilClay": "Argileux",
+  "soilLaterite": "Latéritique",
+  "soilOther": "Autre",
+  "irrigationRainfed": "Pluvial",
+  "irrigationDrip": "Goutte-à-goutte",
+  "irrigationGravity": "Gravitaire",
+  "irrigationWell": "Puits",
+  "irrigationOther": "Autre",
+  "mediaUploadMultipartUnsupported": "L'envoi multipart n'est pas pris en charge pour les photos.",
+  "mediaUploadMethodUnsupported": "Méthode d'envoi non prise en charge.",
+  "mediaUploadUrlMissing": "L'URL d'envoi est manquante.",
+  "diagnosticPhotoProcessingFailed": "Impossible de traiter cette photo.",
+  "diagnosticPhotoUploadFailed": "Impossible d'envoyer cette photo.",
   "month01": "janvier",
   "month02": "février",
   "month03": "mars",
@@ -771,5 +814,6 @@
   "month09": "septembre",
   "month10": "octobre",
   "month11": "novembre",
-  "month12": "décembre"
+  "month12": "décembre",
+  "errorQuotaExceededNoLimit": "Vous avez atteint la limite de votre formule."
 }

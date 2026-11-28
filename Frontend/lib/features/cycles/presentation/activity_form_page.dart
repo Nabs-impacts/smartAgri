@@ -405,7 +405,7 @@ class _ActivityFormState extends ConsumerState<_ActivityForm> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = error.message;
+          _error = cycleDomainErrorMessage(widget.strings, error);
         });
       }
     }

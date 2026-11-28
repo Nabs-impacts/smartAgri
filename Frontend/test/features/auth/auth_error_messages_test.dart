@@ -16,27 +16,23 @@ void main() {
 
   test('invalid credentials', () {
     expect(
-      message('UNAUTHORIZED', 'Identifiants incorrects.'),
+      loginErrorMessage(
+        const ApiException(code: 'UNAUTHORIZED', message: ''),
+        strings,
+      ),
       strings.authErrorInvalidCredentials,
     );
   });
 
   test('phone not verified', () {
     expect(
-      message('UNAUTHORIZED', 'Numéro de téléphone non vérifié.'),
-      strings.authErrorPhoneNotVerified,
-    );
-    expect(
-      message('FORBIDDEN', 'Téléphone non vérifié.'),
+      message('PHONE_NOT_VERIFIED', ''),
       strings.authErrorPhoneNotVerified,
     );
   });
 
   test('invalid or expired otp', () {
-    expect(
-      message('UNAUTHORIZED', 'Code invalide ou expiré.'),
-      strings.authErrorOtpInvalid,
-    );
+    expect(message('OTP_INVALID', ''), strings.authErrorOtpInvalid);
   });
 
   test('rate limited', () {

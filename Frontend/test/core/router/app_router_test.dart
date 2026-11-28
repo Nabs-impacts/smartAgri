@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smartagri/core/database/app_database.dart';
+import 'package:smartagri/core/i18n/app_localizations.dart';
 import 'package:smartagri/core/i18n/language_controller.dart';
 import 'package:smartagri/core/router/app_router.dart';
 import 'package:smartagri/core/session/session_controller.dart';
@@ -93,7 +94,13 @@ Future<GoRouter> pumpContainer(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      child: MaterialApp.router(
+        theme: AppTheme.light,
+        routerConfig: router,
+        locale: const Locale('fr'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+      ),
     ),
   );
   await tester.pump();

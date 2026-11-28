@@ -18,7 +18,7 @@ class StatsRepository {
       );
       return Overview.fromJson(_asMap(response.data));
     } on DioException catch (error) {
-      throw _translate(error);
+      throw ApiException.fromDioException(error);
     }
   }
 
@@ -58,20 +58,8 @@ class StatsRepository {
       }
       return <YieldCell>[];
     } on DioException catch (error) {
-      throw _translate(error);
+      throw ApiException.fromDioException(error);
     }
-  }
-
-  ApiException _translate(DioException error) {
-    final ApiException exception = ApiException.fromDioException(error);
-    if (exception.statusCode == 403) {
-      return const ApiException(
-        statusCode: 403,
-        code: 'FORBIDDEN',
-        message: 'Accès réservé à l\'administration.',
-      );
-    }
-    return exception;
   }
 
   Map<String, dynamic> _asMap(Object? data) {

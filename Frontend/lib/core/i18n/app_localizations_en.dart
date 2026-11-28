@@ -985,7 +985,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Aggregated yield statistics, without any personal data';
 
   @override
-  String get privacyDeleteFieldLabel => 'Type DELETE MY ACCOUNT to confirm';
+  String get privacyDeleteConfirmation => 'DELETE MY ACCOUNT';
+
+  @override
+  String privacyDeleteFieldLabel(String confirmation) {
+    return 'Type $confirmation to confirm';
+  }
 
   @override
   String get privacyDeleteConfirm => 'Delete permanently';
@@ -1677,6 +1682,96 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchHint => 'Search';
 
   @override
+  String get errorUnauthorized =>
+      'Authentication required. Please sign in again.';
+
+  @override
+  String get errorForbidden => 'Access denied.';
+
+  @override
+  String get errorValidation => 'The information entered is invalid.';
+
+  @override
+  String get errorRateLimited =>
+      'Too many requests. Please wait before trying again.';
+
+  @override
+  String get errorUploadInvalid => 'The uploaded file is invalid.';
+
+  @override
+  String get errorPaymentFailed => 'The payment failed. Please try again.';
+
+  @override
+  String get errorInvalidSignature => 'The request signature is invalid.';
+
+  @override
+  String get errorInternal =>
+      'The server encountered an error. Please try again.';
+
+  @override
+  String get splashLoading => 'Loading';
+
+  @override
+  String homeCropFallback(String cropId) {
+    return 'Crop $cropId';
+  }
+
+  @override
+  String get cycleInvalidTransition => 'This status change is not allowed.';
+
+  @override
+  String get farmPositionInvalid => 'The farm location is invalid.';
+
+  @override
+  String get plotGeometryInvalid => 'The plot boundary is invalid.';
+
+  @override
+  String get soilSandy => 'Sandy';
+
+  @override
+  String get soilLoam => 'Loamy';
+
+  @override
+  String get soilClay => 'Clay';
+
+  @override
+  String get soilLaterite => 'Lateritic';
+
+  @override
+  String get soilOther => 'Other';
+
+  @override
+  String get irrigationRainfed => 'Rainfed';
+
+  @override
+  String get irrigationDrip => 'Drip';
+
+  @override
+  String get irrigationGravity => 'Gravity';
+
+  @override
+  String get irrigationWell => 'Well';
+
+  @override
+  String get irrigationOther => 'Other';
+
+  @override
+  String get mediaUploadMultipartUnsupported =>
+      'Multipart upload is not supported for photos.';
+
+  @override
+  String get mediaUploadMethodUnsupported => 'Upload method not supported.';
+
+  @override
+  String get mediaUploadUrlMissing => 'The upload URL is missing.';
+
+  @override
+  String get diagnosticPhotoProcessingFailed => 'Unable to process this photo.';
+
+  @override
+  String get diagnosticPhotoUploadFailed => 'Unable to send this photo.';
+
+  @override
   String get month01 => 'January';
 
   @override
@@ -1711,4 +1806,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get month12 => 'December';
+
+  @override
+  String get errorQuotaExceededNoLimit => 'You have reached your plan limit.';
 }

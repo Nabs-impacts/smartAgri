@@ -86,8 +86,8 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
           ),
           error: (Object error, StackTrace stackTrace) => _NotFoundView(
             strings: strings,
-            message: error is CycleDomainException && error.code == 'not_found'
-                ? strings.cycleNotFound
+            message: error is CycleDomainException
+                ? cycleDomainErrorMessage(strings, error)
                 : strings.errorGeneric,
           ),
           data: (Cycle data) {
@@ -230,12 +230,13 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
   }
 
   Future<void> _changeStatus(CycleStatus status) async {
+    final AppLocalizations strings = ref.read(stringsProvider);
     try {
       await ref
           .read(cycleProvider(widget.cycleId).notifier)
           .updateCycle(status: status);
     } on CycleDomainException catch (error) {
-      _showMessage(error.message);
+      _showMessage(cycleDomainErrorMessage(strings, error));
     }
   }
 
@@ -306,7 +307,7 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
         context.go('/plots/${cycle.plotId}');
       }
     } on CycleDomainException catch (error) {
-      _showMessage(error.message);
+      _showMessage(cycleDomainErrorMessage(strings, error));
     }
   }
 
@@ -348,7 +349,7 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
             .deleteHarvest(entry.harvest.id);
       }
     } on CycleDomainException catch (error) {
-      _showMessage(error.message);
+      _showMessage(cycleDomainErrorMessage(strings, error));
     }
   }
 

@@ -506,7 +506,7 @@ class SyncService {
         }
       }
     }
-    return 'Les modifications ont été refusées par le serveur.';
+    return '';
   }
 
   DateTime? _parseDate(Object? value) {

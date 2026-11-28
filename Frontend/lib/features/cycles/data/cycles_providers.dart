@@ -112,7 +112,7 @@ class CycleController extends AsyncNotifier<Cycle> {
     ref.onDispose(subscription.cancel);
     final CropCycleRow? row = await stream.first;
     if (row == null) {
-      throw const CycleDomainException('not_found', 'Cycle introuvable.');
+      throw const CycleDomainException('cycle_not_found');
     }
     return cycleFromRow(row);
   }
@@ -120,7 +120,7 @@ class CycleController extends AsyncNotifier<Cycle> {
   AsyncValue<Cycle> _stateFromRow(CropCycleRow? row) {
     if (row == null) {
       return AsyncError<Cycle>(
-        const CycleDomainException('not_found', 'Cycle introuvable.'),
+        const CycleDomainException('cycle_not_found'),
         StackTrace.current,
       );
     }

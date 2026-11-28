@@ -33,8 +33,10 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
     super.dispose();
   }
 
-  bool get _canDelete =>
-      _confirmation.text == PrivacyRepository.deleteConfirmation;
+  bool _canDelete(AppLocalizations strings) {
+    return _confirmation.text.trim().toLowerCase() ==
+        strings.privacyDeleteConfirmation.toLowerCase();
+  }
 
   Future<void> _delete() async {
     FocusScope.of(context).unfocus();
@@ -47,7 +49,7 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
     try {
       await ref
           .read(privacyRepositoryProvider)
-          .deleteAccount(_confirmation.text);
+          .deleteAccount(PrivacyRepository.deleteConfirmationApiValue);
       messenger.showSnackBar(
         SnackBar(content: Text(strings.privacyDeleteSuccess)),
       );
@@ -57,11 +59,7 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
     } on ApiException catch (error) {
       if (mounted) {
         setState(() {
-          _error =
-              error.code == PrivacyRepository.ownerConflictCode ||
-                  error.statusCode == 409
-              ? error.message
-              : apiErrorMessage(error, strings);
+          _error = apiErrorMessage(error, strings);
         });
       }
     } catch (_) {
@@ -91,7 +89,9 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
             AppTextField(
               key: const Key('privacy_delete_field'),
               controller: _confirmation,
-              hintText: strings.privacyDeleteFieldLabel,
+              hintText: strings.privacyDeleteFieldLabel(
+                strings.privacyDeleteConfirmation,
+              ),
               enabled: !_submitting,
               textInputAction: TextInputAction.done,
               onChanged: (_) => setState(() {}),
@@ -109,7 +109,7 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
               label: strings.privacyDeleteConfirm,
               variant: AppButtonVariant.inverted,
               loading: _submitting,
-              onPressed: _canDelete && !_submitting ? _delete : null,
+              onPressed: _canDelete(strings) && !_submitting ? _delete : null,
             ),
           ],
         ),

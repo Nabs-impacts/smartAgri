@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
+import '../../../core/network/api_error_messages.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_card.dart';
@@ -46,7 +47,7 @@ class _ConsentsPageState extends ConsumerState<ConsentsPage> {
       }
       setState(() {
         _updateError = error is ApiException
-            ? error.message
+            ? apiErrorMessage(error, strings)
             : strings.privacyConsentUpdateError;
       });
     }

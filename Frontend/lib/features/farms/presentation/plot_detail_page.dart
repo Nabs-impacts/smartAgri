@@ -115,14 +115,14 @@ class PlotDetailPage extends ConsumerWidget {
                     if (data.soilType != null) ...<Widget>[
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        '${strings.plotSoilLabel} : ${data.soilType!.label}',
+                        '${strings.plotSoilLabel} : ${soilTypeLabel(strings, data.soilType!)}',
                         style: AppTextStyles.body,
                       ),
                     ],
                     if (data.irrigation != null) ...<Widget>[
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        '${strings.plotIrrigationLabel} : ${data.irrigation!.label}',
+                        '${strings.plotIrrigationLabel} : ${irrigationTypeLabel(strings, data.irrigation!)}',
                         style: AppTextStyles.body,
                       ),
                     ],

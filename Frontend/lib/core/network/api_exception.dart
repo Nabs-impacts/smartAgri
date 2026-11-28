@@ -13,8 +13,7 @@ class ApiException implements Exception {
   static const String networkErrorCode = 'NETWORK_ERROR';
   static const String timeoutCode = 'TIMEOUT';
   static const String unknownErrorCode = 'UNKNOWN_ERROR';
-  static const String genericMessage =
-      'Une erreur est survenue. Veuillez réessayer.';
+  static const String genericMessage = '';
 
   final int? statusCode;
   final String code;
@@ -43,25 +42,20 @@ class ApiException implements Exception {
         details: error?['details'],
       );
     }
+    final Object? rawMessage = error?['message'] ?? body?['message'];
     return ApiException(
       statusCode: statusCode,
       code: unknownErrorCode,
-      message: genericMessage,
+      message: rawMessage is String ? rawMessage : genericMessage,
     );
   }
 
   factory ApiException.network() {
-    return const ApiException(
-      code: networkErrorCode,
-      message: 'Impossible de joindre le serveur. Vérifiez votre connexion internet.',
-    );
+    return const ApiException(code: networkErrorCode, message: genericMessage);
   }
 
   factory ApiException.timeout() {
-    return const ApiException(
-      code: timeoutCode,
-      message: 'Le serveur met trop de temps à répondre. Réessayez.',
-    );
+    return const ApiException(code: timeoutCode, message: genericMessage);
   }
 
   factory ApiException.fromDioException(DioException exception) {

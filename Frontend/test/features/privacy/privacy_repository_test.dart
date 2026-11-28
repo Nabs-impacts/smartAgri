@@ -155,7 +155,7 @@ void main() {
     final Harness harness = await buildHarness(adapter);
 
     await harness.repository.deleteAccount(
-      PrivacyRepository.deleteConfirmation,
+      PrivacyRepository.deleteConfirmationApiValue,
     );
 
     expect(adapter.requests.single.method, 'DELETE');
@@ -183,7 +183,9 @@ void main() {
     final Harness harness = await buildHarness(adapter);
 
     await expectLater(
-      harness.repository.deleteAccount(PrivacyRepository.deleteConfirmation),
+      harness.repository.deleteAccount(
+        PrivacyRepository.deleteConfirmationApiValue,
+      ),
       throwsA(
         isA<ApiException>()
             .having(
@@ -191,11 +193,7 @@ void main() {
               'code',
               PrivacyRepository.ownerConflictCode,
             )
-            .having(
-              (ApiException error) => error.message,
-              'message',
-              PrivacyRepository.ownerConflictMessage,
-            ),
+            .having((ApiException error) => error.message, 'message', isEmpty),
       ),
     );
     expect(harness.tokenStorage.values, isNotEmpty);
@@ -213,7 +211,9 @@ void main() {
     final Harness harness = await buildHarness(adapter);
 
     await expectLater(
-      harness.repository.deleteAccount(PrivacyRepository.deleteConfirmation),
+      harness.repository.deleteAccount(
+        PrivacyRepository.deleteConfirmationApiValue,
+      ),
       throwsA(
         isA<ApiException>().having(
           (ApiException error) => error.isNetwork,

@@ -327,7 +327,16 @@ void main() {
         .photos
         .single;
     expect(photo.status, FlowPhotoStatus.failed);
-    expect(photo.error, 'Format invalide.');
+    expect(
+      photo.error,
+      isA<ApiException>()
+          .having(
+            (ApiException error) => error.code,
+            'code',
+            'IMAGE_PROCESSING',
+          )
+          .having((ApiException error) => error.message, 'message', isEmpty),
+    );
     expect(container.read(diagnosticFlowProvider).canSubmit, isFalse);
   });
 }

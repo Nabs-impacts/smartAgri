@@ -169,7 +169,7 @@ class LocalCyclesRepository implements CyclesRepository {
   Future<Cycle> getCycle(String id) async {
     final CropCycleRow? row = await database.getCycle(id);
     if (row == null || row.deletedAt != null) {
-      throw const CycleDomainException('not_found', 'Cycle introuvable.');
+      throw const CycleDomainException('cycle_not_found');
     }
     return cycleFromRow(row);
   }
@@ -224,10 +224,7 @@ class LocalCyclesRepository implements CyclesRepository {
         ? currentStatus
         : status as CycleStatus;
     if (!currentStatus.canTransitionTo(nextStatus)) {
-      throw const CycleDomainException(
-        'invalid_transition',
-        'Transition de statut non autorisée.',
-      );
+      throw const CycleDomainException('invalid_transition');
     }
     final String? nextVariety = identical(variety, cycleUnchanged)
         ? current.variety
@@ -341,7 +338,7 @@ class LocalCyclesRepository implements CyclesRepository {
   }) async {
     final FarmActivityRow? current = await database.getActivity(id);
     if (current == null || current.deletedAt != null) {
-      throw const CycleDomainException('not_found', 'Activité introuvable.');
+      throw const CycleDomainException('activity_not_found');
     }
     final ActivityType nextType = identical(type, cycleUnchanged)
         ? ActivityType.fromCode(current.type)
@@ -413,10 +410,7 @@ class LocalCyclesRepository implements CyclesRepository {
     final CropCycleRow current = await _requireCycle(cycleId);
     if (closeCycle &&
         CycleStatus.fromCode(current.status) != CycleStatus.growing) {
-      throw const CycleDomainException(
-        'invalid_transition',
-        'Transition de statut non autorisée.',
-      );
+      throw const CycleDomainException('invalid_transition');
     }
     final String harvestedOnText = formatRequiredDate(harvestedOn);
     await database.transaction(() async {
@@ -469,7 +463,7 @@ class LocalCyclesRepository implements CyclesRepository {
   }) async {
     final HarvestRow? current = await database.getHarvest(id);
     if (current == null || current.deletedAt != null) {
-      throw const CycleDomainException('not_found', 'Récolte introuvable.');
+      throw const CycleDomainException('harvest_not_found');
     }
     final String nextHarvestedOn = identical(harvestedOn, cycleUnchanged)
         ? current.harvestedOn
@@ -585,7 +579,7 @@ class LocalCyclesRepository implements CyclesRepository {
   Future<CropCycleRow> _requireCycle(String id) async {
     final CropCycleRow? row = await database.getCycle(id);
     if (row == null || row.deletedAt != null) {
-      throw const CycleDomainException('not_found', 'Cycle introuvable.');
+      throw const CycleDomainException('cycle_not_found');
     }
     return row;
   }

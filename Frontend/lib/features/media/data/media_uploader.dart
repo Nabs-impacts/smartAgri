@@ -12,13 +12,15 @@ class PendingPhoto {
   final CompressedImage image;
 }
 
-class MediaUploadException implements Exception {
-  const MediaUploadException(this.message);
+enum MediaUploadError { multipartUnsupported, methodUnsupported, urlMissing }
 
-  final String message;
+class MediaUploadException implements Exception {
+  const MediaUploadException(this.error);
+
+  final MediaUploadError error;
 
   @override
-  String toString() => message;
+  String toString() => error.name;
 }
 
 typedef UploadProgressCallback = void Function(int sent, int total);
@@ -107,15 +109,13 @@ class MediaUploader {
 
   void _validateTicket(UploadTicket ticket) {
     if (ticket.isMultipart) {
-      throw const MediaUploadException(
-        "L'envoi multipart n'est pas pris en charge pour les photos.",
-      );
+      throw const MediaUploadException(MediaUploadError.multipartUnsupported);
     }
     if (ticket.method.toUpperCase() != 'PUT') {
-      throw const MediaUploadException("Méthode d'envoi non prise en charge.");
+      throw const MediaUploadException(MediaUploadError.methodUnsupported);
     }
     if (ticket.url == null || ticket.url!.isEmpty) {
-      throw const MediaUploadException("L'URL d'envoi est manquante.");
+      throw const MediaUploadException(MediaUploadError.urlMissing);
     }
   }
 

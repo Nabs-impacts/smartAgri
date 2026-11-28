@@ -1802,11 +1802,17 @@ abstract class AppLocalizations {
   /// **'Les statistiques de rendement agrégées, sans aucune donnée personnelle'**
   String get privacyDeleteKeptStats;
 
+  /// No description provided for @privacyDeleteConfirmation.
+  ///
+  /// In fr, this message translates to:
+  /// **'SUPPRIMER MON COMPTE'**
+  String get privacyDeleteConfirmation;
+
   /// No description provided for @privacyDeleteFieldLabel.
   ///
   /// In fr, this message translates to:
-  /// **'Tapez SUPPRIMER MON COMPTE pour confirmer'**
-  String get privacyDeleteFieldLabel;
+  /// **'Tapez {confirmation} pour confirmer'**
+  String privacyDeleteFieldLabel(String confirmation);
 
   /// No description provided for @privacyDeleteConfirm.
   ///
@@ -2978,6 +2984,174 @@ abstract class AppLocalizations {
   /// **'Rechercher'**
   String get searchHint;
 
+  /// No description provided for @errorUnauthorized.
+  ///
+  /// In fr, this message translates to:
+  /// **'Authentification requise. Veuillez vous reconnecter.'**
+  String get errorUnauthorized;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès refusé.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorValidation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les données saisies sont invalides.'**
+  String get errorValidation;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de requêtes. Veuillez patienter avant de réessayer.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorUploadInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier envoyé est invalide.'**
+  String get errorUploadInvalid;
+
+  /// No description provided for @errorPaymentFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement a échoué. Veuillez réessayer.'**
+  String get errorPaymentFailed;
+
+  /// No description provided for @errorInvalidSignature.
+  ///
+  /// In fr, this message translates to:
+  /// **'La signature de la requête est invalide.'**
+  String get errorInvalidSignature;
+
+  /// No description provided for @errorInternal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur a rencontré une erreur. Veuillez réessayer.'**
+  String get errorInternal;
+
+  /// No description provided for @splashLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement'**
+  String get splashLoading;
+
+  /// No description provided for @homeCropFallback.
+  ///
+  /// In fr, this message translates to:
+  /// **'Culture {cropId}'**
+  String homeCropFallback(String cropId);
+
+  /// No description provided for @cycleInvalidTransition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transition de statut non autorisée.'**
+  String get cycleInvalidTransition;
+
+  /// No description provided for @farmPositionInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'La position de l\'exploitation est invalide.'**
+  String get farmPositionInvalid;
+
+  /// No description provided for @plotGeometryInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le tracé de la parcelle est invalide.'**
+  String get plotGeometryInvalid;
+
+  /// No description provided for @soilSandy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sableux'**
+  String get soilSandy;
+
+  /// No description provided for @soilLoam.
+  ///
+  /// In fr, this message translates to:
+  /// **'Limoneux'**
+  String get soilLoam;
+
+  /// No description provided for @soilClay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Argileux'**
+  String get soilClay;
+
+  /// No description provided for @soilLaterite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Latéritique'**
+  String get soilLaterite;
+
+  /// No description provided for @soilOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get soilOther;
+
+  /// No description provided for @irrigationRainfed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pluvial'**
+  String get irrigationRainfed;
+
+  /// No description provided for @irrigationDrip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Goutte-à-goutte'**
+  String get irrigationDrip;
+
+  /// No description provided for @irrigationGravity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gravitaire'**
+  String get irrigationGravity;
+
+  /// No description provided for @irrigationWell.
+  ///
+  /// In fr, this message translates to:
+  /// **'Puits'**
+  String get irrigationWell;
+
+  /// No description provided for @irrigationOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get irrigationOther;
+
+  /// No description provided for @mediaUploadMultipartUnsupported.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'envoi multipart n\'est pas pris en charge pour les photos.'**
+  String get mediaUploadMultipartUnsupported;
+
+  /// No description provided for @mediaUploadMethodUnsupported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Méthode d\'envoi non prise en charge.'**
+  String get mediaUploadMethodUnsupported;
+
+  /// No description provided for @mediaUploadUrlMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'URL d\'envoi est manquante.'**
+  String get mediaUploadUrlMissing;
+
+  /// No description provided for @diagnosticPhotoProcessingFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de traiter cette photo.'**
+  String get diagnosticPhotoProcessingFailed;
+
+  /// No description provided for @diagnosticPhotoUploadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'envoyer cette photo.'**
+  String get diagnosticPhotoUploadFailed;
+
   /// No description provided for @month01.
   ///
   /// In fr, this message translates to:
@@ -3049,6 +3223,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'décembre'**
   String get month12;
+
+  /// No description provided for @errorQuotaExceededNoLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez atteint la limite de votre formule.'**
+  String get errorQuotaExceededNoLimit;
 }
 
 class _AppLocalizationsDelegate

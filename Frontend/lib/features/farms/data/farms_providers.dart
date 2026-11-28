@@ -159,7 +159,7 @@ class PlotController extends AsyncNotifier<Plot> {
     ref.onDispose(subscription.cancel);
     final PlotRow? row = await stream.first;
     if (row == null || row.deletedAt != null) {
-      throw const ApiException(code: 'NOT_FOUND', message: 'Introuvable');
+      throw const ApiException(code: 'NOT_FOUND', message: '');
     }
     return plotFromRow(row);
   }
@@ -167,7 +167,7 @@ class PlotController extends AsyncNotifier<Plot> {
   AsyncValue<Plot> _stateFromRow(PlotRow? row) {
     if (row == null || row.deletedAt != null) {
       return AsyncError<Plot>(
-        const ApiException(code: 'NOT_FOUND', message: 'Introuvable'),
+        const ApiException(code: 'NOT_FOUND', message: ''),
         StackTrace.current,
       );
     }

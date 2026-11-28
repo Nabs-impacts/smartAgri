@@ -4,11 +4,25 @@ import '../../../core/i18n/app_localizations.dart';
 import '../../../design_system/components/app_status_chip.dart';
 import '../domain/activity.dart';
 import '../domain/activity_type.dart';
+import '../domain/cycle_exception.dart';
 import '../domain/cycle_status.dart';
 import '../domain/harvest.dart';
 import '../domain/timeline_entry.dart';
 import 'cycle_format.dart';
 import '../../../design_system/app_icons.dart';
+
+String cycleDomainErrorMessage(
+  AppLocalizations strings,
+  CycleDomainException error,
+) {
+  return switch (error.code) {
+    'cycle_not_found' => strings.cycleNotFound,
+    'activity_not_found' => strings.activityNotFound,
+    'harvest_not_found' => strings.harvestNotFound,
+    'invalid_transition' => strings.cycleInvalidTransition,
+    _ => strings.errorGeneric,
+  };
+}
 
 String cycleStatusLabel(AppLocalizations strings, CycleStatus status) {
   return switch (status) {

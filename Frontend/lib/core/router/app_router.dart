@@ -40,6 +40,7 @@ import '../../features/sync/presentation/sync_failed_page.dart';
 import '../../features/tips/presentation/recommendation_detail_page.dart';
 import '../../features/tips/presentation/tips_page.dart';
 import '../config/app_config.dart';
+import '../i18n/app_localizations.dart';
 import 'app_page.dart';
 import '../session/session_controller.dart';
 import '../session/session_state.dart';
@@ -80,8 +81,13 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
     routes: <RouteBase>[
       GoRoute(
         path: '/splash',
-        pageBuilder: (_, _) =>
-            AppPage(child: const PlaceholderPage(title: 'Chargement')),
+        pageBuilder: (_, _) => AppPage(
+          child: Builder(
+            builder: (BuildContext context) => PlaceholderPage(
+              title: AppLocalizations.of(context).splashLoading,
+            ),
+          ),
+        ),
       ),
       GoRoute(
         path: '/login',

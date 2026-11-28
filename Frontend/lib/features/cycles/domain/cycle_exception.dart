@@ -1,9 +1,8 @@
 class CycleDomainException implements Exception {
-  const CycleDomainException(this.code, this.message);
+  const CycleDomainException(this.code);
 
   final String code;
-  final String message;
 
   @override
-  String toString() => message;
+  String toString() => code;
 }

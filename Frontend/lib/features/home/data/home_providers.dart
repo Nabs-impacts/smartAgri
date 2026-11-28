@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/i18n/app_language.dart';
+import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/language_controller.dart';
+import '../../../core/i18n/strings_provider.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../cycles/domain/activity_type.dart';
 import '../../cycles/domain/cycle_status.dart';
@@ -10,13 +12,12 @@ import '../domain/home_overview.dart';
 
 const int homeRecentActivitiesLimit = 5;
 
-String homeCropFallbackName(int cropId) => 'Culture $cropId';
-
 final StreamProvider<List<ActiveCycleOverview>> activeCyclesOverviewProvider =
     StreamProvider<List<ActiveCycleOverview>>((Ref ref) {
       final AppDatabase database = ref.watch(appDatabaseProvider);
       final CatalogRepository catalog = ref.watch(catalogRepositoryProvider);
       final AppLanguage language = ref.watch(languageControllerProvider);
+      final AppLocalizations strings = ref.watch(stringsProvider);
       final Map<int, String> names = <int, String>{};
       return database.watchActiveCycleOverview().asyncMap((
         List<ActiveCycleOverviewRow> rows,
@@ -30,14 +31,15 @@ final StreamProvider<List<ActiveCycleOverview>> activeCyclesOverviewProvider =
             language: language,
           );
           names[row.cropId] = name == null || name.trim().isEmpty
-              ? homeCropFallbackName(row.cropId)
+              ? strings.homeCropFallback('${row.cropId}')
               : name;
         }
         return rows.map((ActiveCycleOverviewRow row) {
           return ActiveCycleOverview(
             cycleId: row.id,
             cropId: row.cropId,
-            cropName: names[row.cropId] ?? homeCropFallbackName(row.cropId),
+            cropName:
+                names[row.cropId] ?? strings.homeCropFallback('${row.cropId}'),
             plotName: row.plotName,
             farmName: row.farmName,
             status: CycleStatus.fromCode(row.status),
@@ -53,6 +55,7 @@ final StreamProvider<List<RecentActivityOverview>> recentActivitiesProvider =
       final AppDatabase database = ref.watch(appDatabaseProvider);
       final CatalogRepository catalog = ref.watch(catalogRepositoryProvider);
       final AppLanguage language = ref.watch(languageControllerProvider);
+      final AppLocalizations strings = ref.watch(stringsProvider);
       final Map<int, String> names = <int, String>{};
       return database.watchRecentActivities(homeRecentActivitiesLimit).asyncMap(
         (List<RecentActivityOverviewRow> rows) async {
@@ -65,7 +68,7 @@ final StreamProvider<List<RecentActivityOverview>> recentActivitiesProvider =
               language: language,
             );
             names[row.cropId] = name == null || name.trim().isEmpty
-                ? homeCropFallbackName(row.cropId)
+                ? strings.homeCropFallback('${row.cropId}')
                 : name;
           }
           return rows.map((RecentActivityOverviewRow row) {
@@ -76,7 +79,9 @@ final StreamProvider<List<RecentActivityOverview>> recentActivitiesProvider =
               performedOn:
                   _parseDate(row.performedOn) ??
                   DateTime.fromMillisecondsSinceEpoch(0),
-              cropName: names[row.cropId] ?? homeCropFallbackName(row.cropId),
+              cropName:
+                  names[row.cropId] ??
+                  strings.homeCropFallback('${row.cropId}'),
               plotName: row.plotName,
             );
           }).toList();

@@ -72,10 +72,8 @@ class PrivacyRepository {
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
-  static const String deleteConfirmation = 'SUPPRIMER MON COMPTE';
+  static const String deleteConfirmationApiValue = 'SUPPRIMER MON COMPTE';
   static const String ownerConflictCode = 'ACCOUNT_OWNER_CONFLICT';
-  static const String ownerConflictMessage =
-      "Vous êtes le seul propriétaire d'une organisation qui compte d'autres membres. Transférez ou supprimez-la avant de supprimer votre compte.";
 
   final Dio dio;
   final TokenStore tokenStore;
@@ -155,7 +153,7 @@ class PrivacyRepository {
         throw const ApiException(
           statusCode: 409,
           code: ownerConflictCode,
-          message: ownerConflictMessage,
+          message: '',
         );
       }
       throw exception;

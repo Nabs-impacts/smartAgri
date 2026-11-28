@@ -92,7 +92,9 @@ void main() {
           container.read(sessionControllerProvider.notifier).signedOut(),
     );
 
-    await repository.deleteAccount(PrivacyRepository.deleteConfirmation);
+    await repository.deleteAccount(
+      PrivacyRepository.deleteConfirmationApiValue,
+    );
     await pumpEventQueue();
 
     expect(

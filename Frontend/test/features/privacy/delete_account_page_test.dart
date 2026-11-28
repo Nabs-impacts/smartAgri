@@ -61,7 +61,7 @@ void main() {
     await tester.enterText(deleteField(), 'SUPPRIMER MON COMPTE ');
     await tester.pump();
 
-    expect(deleteButton(tester).onPressed, isNull);
+    expect(deleteButton(tester).onPressed, isNotNull);
 
     await tester.enterText(deleteField(), 'SUPPRIMER MON COMPTE');
     await tester.pump();
@@ -73,8 +73,11 @@ void main() {
     WidgetTester tester,
   ) async {
     final FakePrivacyRepository repository = FakePrivacyRepository();
-    when(() => repository.deleteAccount(PrivacyRepository.deleteConfirmation))
-        .thenAnswer((_) async {});
+    when(
+      () => repository.deleteAccount(
+        PrivacyRepository.deleteConfirmationApiValue,
+      ),
+    ).thenAnswer((_) async {});
     final GoRouter router = await pumpDelete(tester, repository);
 
     await tester.enterText(deleteField(), 'SUPPRIMER MON COMPTE');
@@ -82,8 +85,11 @@ void main() {
     await tester.tap(find.byKey(const Key('privacy_delete_confirm')));
     await tester.pumpAndSettle();
 
-    verify(() => repository.deleteAccount(PrivacyRepository.deleteConfirmation))
-        .called(1);
+    verify(
+      () => repository.deleteAccount(
+        PrivacyRepository.deleteConfirmationApiValue,
+      ),
+    ).called(1);
     expect(router.state.uri.path, '/login');
     expect(find.text('connexion'), findsOneWidget);
     expect(find.text('Votre compte a été supprimé'), findsOneWidget);
@@ -93,14 +99,17 @@ void main() {
     WidgetTester tester,
   ) async {
     final FakePrivacyRepository repository = FakePrivacyRepository();
-    when(() => repository.deleteAccount(PrivacyRepository.deleteConfirmation))
-        .thenThrow(
-          const ApiException(
-            statusCode: 409,
-            code: PrivacyRepository.ownerConflictCode,
-            message: PrivacyRepository.ownerConflictMessage,
-          ),
-        );
+    when(
+      () => repository.deleteAccount(
+        PrivacyRepository.deleteConfirmationApiValue,
+      ),
+    ).thenThrow(
+      const ApiException(
+        statusCode: 409,
+        code: PrivacyRepository.ownerConflictCode,
+        message: '',
+      ),
+    );
     final GoRouter router = await pumpDelete(tester, repository);
 
     await tester.enterText(deleteField(), 'SUPPRIMER MON COMPTE');
@@ -109,13 +118,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(router.state.uri.path, '/privacy/delete');
-    expect(find.text(PrivacyRepository.ownerConflictMessage), findsOneWidget);
+    expect(
+      find.text(
+        "Vous êtes le seul propriétaire d'une organisation qui compte d'autres membres. Transférez ou supprimez-la avant de supprimer votre compte.",
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows a readable error on failure', (WidgetTester tester) async {
     final FakePrivacyRepository repository = FakePrivacyRepository();
-    when(() => repository.deleteAccount(PrivacyRepository.deleteConfirmation))
-        .thenThrow(ApiException.network());
+    when(
+      () => repository.deleteAccount(
+        PrivacyRepository.deleteConfirmationApiValue,
+      ),
+    ).thenThrow(ApiException.network());
     final GoRouter router = await pumpDelete(tester, repository);
 
     await tester.enterText(deleteField(), 'SUPPRIMER MON COMPTE');

@@ -995,8 +995,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les statistiques de rendement agrégées, sans aucune donnée personnelle';
 
   @override
-  String get privacyDeleteFieldLabel =>
-      'Tapez SUPPRIMER MON COMPTE pour confirmer';
+  String get privacyDeleteConfirmation => 'SUPPRIMER MON COMPTE';
+
+  @override
+  String privacyDeleteFieldLabel(String confirmation) {
+    return 'Tapez $confirmation pour confirmer';
+  }
 
   @override
   String get privacyDeleteConfirm => 'Supprimer définitivement';
@@ -1694,6 +1698,101 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchHint => 'Rechercher';
 
   @override
+  String get errorUnauthorized =>
+      'Authentification requise. Veuillez vous reconnecter.';
+
+  @override
+  String get errorForbidden => 'Accès refusé.';
+
+  @override
+  String get errorValidation => 'Les données saisies sont invalides.';
+
+  @override
+  String get errorRateLimited =>
+      'Trop de requêtes. Veuillez patienter avant de réessayer.';
+
+  @override
+  String get errorUploadInvalid => 'Le fichier envoyé est invalide.';
+
+  @override
+  String get errorPaymentFailed => 'Le paiement a échoué. Veuillez réessayer.';
+
+  @override
+  String get errorInvalidSignature =>
+      'La signature de la requête est invalide.';
+
+  @override
+  String get errorInternal =>
+      'Le serveur a rencontré une erreur. Veuillez réessayer.';
+
+  @override
+  String get splashLoading => 'Chargement';
+
+  @override
+  String homeCropFallback(String cropId) {
+    return 'Culture $cropId';
+  }
+
+  @override
+  String get cycleInvalidTransition => 'Transition de statut non autorisée.';
+
+  @override
+  String get farmPositionInvalid =>
+      'La position de l\'exploitation est invalide.';
+
+  @override
+  String get plotGeometryInvalid => 'Le tracé de la parcelle est invalide.';
+
+  @override
+  String get soilSandy => 'Sableux';
+
+  @override
+  String get soilLoam => 'Limoneux';
+
+  @override
+  String get soilClay => 'Argileux';
+
+  @override
+  String get soilLaterite => 'Latéritique';
+
+  @override
+  String get soilOther => 'Autre';
+
+  @override
+  String get irrigationRainfed => 'Pluvial';
+
+  @override
+  String get irrigationDrip => 'Goutte-à-goutte';
+
+  @override
+  String get irrigationGravity => 'Gravitaire';
+
+  @override
+  String get irrigationWell => 'Puits';
+
+  @override
+  String get irrigationOther => 'Autre';
+
+  @override
+  String get mediaUploadMultipartUnsupported =>
+      'L\'envoi multipart n\'est pas pris en charge pour les photos.';
+
+  @override
+  String get mediaUploadMethodUnsupported =>
+      'Méthode d\'envoi non prise en charge.';
+
+  @override
+  String get mediaUploadUrlMissing => 'L\'URL d\'envoi est manquante.';
+
+  @override
+  String get diagnosticPhotoProcessingFailed =>
+      'Impossible de traiter cette photo.';
+
+  @override
+  String get diagnosticPhotoUploadFailed =>
+      'Impossible d\'envoyer cette photo.';
+
+  @override
   String get month01 => 'janvier';
 
   @override
@@ -1728,4 +1827,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get month12 => 'décembre';
+
+  @override
+  String get errorQuotaExceededNoLimit =>
+      'Vous avez atteint la limite de votre formule.';
 }

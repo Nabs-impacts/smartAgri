@@ -286,9 +286,9 @@ void main() {
       ),
       throwsA(
         isA<MediaUploadException>().having(
-          (MediaUploadException error) => error.message,
-          'message',
-          contains('multipart'),
+          (MediaUploadException error) => error.error,
+          'error',
+          MediaUploadError.multipartUnsupported,
         ),
       ),
     );
