@@ -15,6 +15,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_error_banner.dart';
+import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_select_field.dart';
 import '../../../design_system/components/app_text_button.dart';
 import '../../../design_system/components/app_text_field.dart';
@@ -51,7 +52,7 @@ class FarmFormPage extends ConsumerWidget {
     }
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(title: Text(strings.farmEditTitle)),
+      appBar: AppScreenBar(title: strings.farmEditTitle),
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -171,9 +172,18 @@ class _FarmFormState extends ConsumerState<_FarmForm> {
     } on ApiException catch (error) {
       if (mounted) {
         setState(() {
-          _saving = false;
           _error = apiErrorMessage(error, widget.strings);
         });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _error = widget.strings.errorGeneric;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
       }
     }
   }
@@ -272,12 +282,10 @@ class _FarmFormState extends ConsumerState<_FarmForm> {
     final bool editing = widget.farm != null;
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(
-        title: Text(
-          editing
-              ? widget.strings.farmEditTitle
-              : widget.strings.farmCreateTitle,
-        ),
+      appBar: AppScreenBar(
+        title: editing
+            ? widget.strings.farmEditTitle
+            : widget.strings.farmCreateTitle,
       ),
       body: SafeArea(
         child: Form(

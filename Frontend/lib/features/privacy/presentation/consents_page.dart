@@ -10,6 +10,7 @@ import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_error_banner.dart';
+import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_text_button.dart';
 import '../../../design_system/tokens.dart';
 import '../../../design_system/app_palette.dart';
@@ -62,7 +63,7 @@ class _ConsentsPageState extends ConsumerState<ConsentsPage> {
 
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(title: Text(strings.profilePrivacyConsents)),
+      appBar: AppScreenBar(title: strings.profilePrivacyConsents),
       body: SafeArea(
         child: consents.when(
           loading: () => const Padding(

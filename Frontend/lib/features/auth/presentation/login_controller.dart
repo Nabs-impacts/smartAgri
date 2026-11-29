@@ -48,6 +48,20 @@ class LoginController extends Notifier<LoginState> {
         state = LoginState(error: error);
       }
       return false;
+    } catch (_) {
+      if (ref.mounted) {
+        state = const LoginState(
+          error: ApiException(
+            code: ApiException.unknownErrorCode,
+            message: ApiException.genericMessage,
+          ),
+        );
+      }
+      return false;
+    } finally {
+      if (ref.mounted && state.loading) {
+        state = LoginState(error: state.error);
+      }
     }
   }
 
@@ -72,6 +86,20 @@ class LoginController extends Notifier<LoginState> {
         state = LoginState(error: error);
       }
       return false;
+    } catch (_) {
+      if (ref.mounted) {
+        state = const LoginState(
+          error: ApiException(
+            code: ApiException.unknownErrorCode,
+            message: ApiException.genericMessage,
+          ),
+        );
+      }
+      return false;
+    } finally {
+      if (ref.mounted && state.loading) {
+        state = LoginState(error: state.error);
+      }
     }
   }
 }

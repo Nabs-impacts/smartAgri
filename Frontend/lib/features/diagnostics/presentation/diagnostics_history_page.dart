@@ -8,6 +8,7 @@ import '../../../core/network/api_error_messages.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_card.dart';
+import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/tokens.dart';
 import '../../../design_system/app_palette.dart';
@@ -34,7 +35,7 @@ class _DiagnosticsHistoryPageState
     final DiagnosticsHistoryState? state = history.value;
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(title: Text(strings.diagnosticsHistoryTitle)),
+      appBar: AppScreenBar(title: strings.diagnosticsHistoryTitle),
       body: SafeArea(
         child: state == null && history.isLoading
             ? _Skeleton()
@@ -69,7 +70,7 @@ class _DiagnosticsHistoryPageState
                     child: AppButton(
                       key: const Key('diagnostics_history_new'),
                       label: strings.diagnosticsHistoryNew,
-                      onPressed: () => context.go('/diagnostic/new'),
+                      onPressed: () => context.push('/diagnostic/new'),
                     ),
                   ),
                 ],

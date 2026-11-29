@@ -13,6 +13,7 @@ import '../../../design_system/components/app_error_banner.dart';
 import '../../../design_system/components/gonata_logo.dart';
 import '../../../design_system/components/app_photo_tile.dart';
 import '../../../design_system/components/app_progress_bar.dart';
+import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/tokens.dart';
 import '../../../design_system/app_palette.dart';
@@ -54,8 +55,9 @@ class _DiagnosticResultPageState extends ConsumerState<DiagnosticResultPage> {
     final bool demo = ref.watch(diagnosticDemoBannerProvider);
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(
-        title: Text(strings.diagnosticResultTitle),
+      appBar: AppScreenBar(
+        title: strings.diagnosticResultTitle,
+        showHome: true,
         actions: <Widget>[
           PopupMenuButton<String>(
             key: const Key('diagnostic_result_actions'),
@@ -589,7 +591,7 @@ class _FailureView extends StatelessWidget {
           key: const Key('diagnostic_new_after_failure'),
           label: strings.diagnosticNewDiagnostic,
           variant: AppButtonVariant.outlined,
-          onPressed: () => context.go('/diagnostic/new'),
+          onPressed: () => context.push('/diagnostic/new'),
         ),
       ],
     );

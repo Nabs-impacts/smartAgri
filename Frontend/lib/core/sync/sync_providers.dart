@@ -57,9 +57,9 @@ final Provider<SyncRunner> syncRunnerProvider = Provider<SyncRunner>((Ref ref) {
         await ref.read(meProvider.notifier).refresh();
       }
       return result;
-    } catch (error) {
+    } catch (_) {
       status.set(SyncStatus.error);
-      rethrow;
+      return const SyncResult(error: 'sync_failed');
     }
   };
 });

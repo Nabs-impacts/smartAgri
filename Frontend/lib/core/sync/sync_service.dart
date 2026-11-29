@@ -56,7 +56,9 @@ class SyncService {
     if (running != null) {
       return running;
     }
-    final Future<SyncResult> future = _run();
+    final Future<SyncResult> future = _run()
+        .timeout(const Duration(seconds: 120))
+        .catchError((Object _) => const SyncResult(offline: true));
     _inFlight = future;
     void clear() {
       if (identical(_inFlight, future)) {

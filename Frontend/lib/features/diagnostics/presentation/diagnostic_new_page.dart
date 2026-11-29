@@ -17,6 +17,7 @@ import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_error_banner.dart';
 import '../../../design_system/components/app_photo_tile.dart';
 import '../../../design_system/components/app_progress_bar.dart';
+import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_select_field.dart';
 import '../../../design_system/tokens.dart';
 import '../../../design_system/app_palette.dart';
@@ -88,7 +89,7 @@ class _DiagnosticNewPageState extends ConsumerState<DiagnosticNewPage> {
       },
       child: Scaffold(
         backgroundColor: context.palette.background,
-        appBar: AppBar(title: Text(strings.diagnosticNewTitle)),
+        appBar: AppScreenBar(title: strings.diagnosticNewTitle),
         body: SafeArea(
           child: ListView(
             key: const Key('diagnostic_new_scroll'),

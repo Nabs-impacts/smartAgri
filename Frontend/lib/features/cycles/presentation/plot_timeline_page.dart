@@ -9,6 +9,7 @@ import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_pressable.dart';
 import '../../../design_system/components/app_error_banner.dart';
+import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_text_button.dart';
 import '../../../design_system/tokens.dart';
 import '../../../design_system/app_palette.dart';
@@ -33,7 +34,7 @@ class PlotTimelinePage extends ConsumerWidget {
     );
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(title: Text(strings.plotTimelineTitle)),
+      appBar: AppScreenBar(title: strings.plotTimelineTitle),
       body: SafeArea(
         child: timeline.when(
           loading: () => const Padding(
@@ -169,7 +170,7 @@ class _TimelineRow extends ConsumerWidget {
       key: Key('timeline_entry_${entry.id}'),
       borderRadius: AppRadii.cardBorder,
       haptics: AppHapticType.tap,
-      onTap: () => context.go('/cycles/${timelineEntryCycleId(entry)}'),
+      onTap: () => context.push('/cycles/${timelineEntryCycleId(entry)}'),
       child: AppCard(
         child: Row(
           children: <Widget>[

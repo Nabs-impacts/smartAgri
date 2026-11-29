@@ -56,7 +56,7 @@ class SyncBanner extends ConsumerWidget {
         key: const Key('sync_banner_failed'),
         tone: AppStatusBannerTone.error,
         message: strings.syncBannerFailed(snapshot.failedCount),
-        onTap: () => context.go('/sync/failed'),
+        onTap: () => context.push('/sync/failed'),
       );
     }
     if (snapshot.status == SyncStatus.offline) {

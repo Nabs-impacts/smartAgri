@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 
 import '../session/session_events.dart';
@@ -33,12 +35,14 @@ class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    if (!_isPublicRoute(options.path)) {
-      final AuthTokens? tokens = await tokenStore.read();
-      if (tokens != null) {
-        options.headers['Authorization'] = 'Bearer ${tokens.accessToken}';
+    try {
+      if (!_isPublicRoute(options.path)) {
+        final AuthTokens? tokens = await tokenStore.read();
+        if (tokens != null) {
+          options.headers['Authorization'] = 'Bearer ${tokens.accessToken}';
+        }
       }
-    }
+    } catch (_) {}
     handler.next(options);
   }
 
@@ -82,6 +86,8 @@ class AuthInterceptor extends Interceptor {
       handler.resolve(response);
     } on DioException catch (refreshError) {
       handler.next(refreshError);
+    } catch (_) {
+      handler.next(err);
     }
   }
 
@@ -111,10 +117,12 @@ class AuthInterceptor extends Interceptor {
       return null;
     }
     try {
-      final Response<dynamic> response = await refreshDio.post<dynamic>(
-        '/auth/refresh',
-        data: <String, dynamic>{'refresh_token': current.refreshToken},
-      );
+      final Response<dynamic> response = await refreshDio
+          .post<dynamic>(
+            '/auth/refresh',
+            data: <String, dynamic>{'refresh_token': current.refreshToken},
+          )
+          .timeout(const Duration(seconds: 20));
       final Object? data = response.data;
       if (data is! Map) {
         return null;
@@ -142,6 +150,10 @@ class AuthInterceptor extends Interceptor {
         return null;
       }
       rethrow;
+    } on TimeoutException {
+      return null;
+    } catch (_) {
+      return null;
     }
   }
 

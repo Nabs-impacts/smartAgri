@@ -5,6 +5,7 @@ import '../../core/i18n/app_localizations.dart';
 import '../../core/i18n/strings_provider.dart';
 import '../../design_system/tokens.dart';
 import '../../design_system/app_palette.dart';
+import '../../design_system/components/app_screen_bar.dart';
 import '../../design_system/app_icons.dart';
 
 enum LegalDocument { terms, privacy }
@@ -29,7 +30,7 @@ class LegalPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(title: Text(title)),
+      appBar: AppScreenBar(title: title),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xl),

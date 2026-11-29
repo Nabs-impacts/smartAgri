@@ -9,6 +9,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_error_banner.dart';
+import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_text_field.dart';
 import '../../../design_system/tokens.dart';
 import '../../../design_system/app_palette.dart';
@@ -79,7 +80,7 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
 
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(title: Text(strings.privacyDeleteTitle)),
+      appBar: AppScreenBar(title: strings.privacyDeleteTitle),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.xl),

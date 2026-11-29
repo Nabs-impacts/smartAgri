@@ -13,6 +13,7 @@ import '../../../design_system/components/app_checkbox_tile.dart';
 import '../../../design_system/components/app_choice_chips.dart';
 import '../../../design_system/components/app_date_field.dart';
 import '../../../design_system/components/app_error_banner.dart';
+import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_text_button.dart';
 import '../../../design_system/components/app_text_field.dart';
 import '../../../design_system/tokens.dart';
@@ -88,7 +89,7 @@ class _LoadingScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(title: Text(strings.harvestCreateTitle)),
+      appBar: AppScreenBar(title: strings.harvestCreateTitle),
       body: SafeArea(
         child: const Padding(
           padding: EdgeInsets.all(AppSpacing.xl),
@@ -121,7 +122,7 @@ class _NotFoundScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(title: Text(strings.harvestEditTitle)),
+      appBar: AppScreenBar(title: strings.harvestEditTitle),
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -226,12 +227,10 @@ class _HarvestFormState extends ConsumerState<_HarvestForm> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(
-        title: Text(
-          _editing
-              ? widget.strings.harvestEditTitle
-              : widget.strings.harvestCreateTitle,
-        ),
+      appBar: AppScreenBar(
+        title: _editing
+            ? widget.strings.harvestEditTitle
+            : widget.strings.harvestCreateTitle,
       ),
       body: SafeArea(
         child: Form(
@@ -434,9 +433,18 @@ class _HarvestFormState extends ConsumerState<_HarvestForm> {
     } on CycleDomainException catch (error) {
       if (mounted) {
         setState(() {
-          _saving = false;
           _error = cycleDomainErrorMessage(widget.strings, error);
         });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _error = widget.strings.errorGeneric;
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
       }
     }
   }

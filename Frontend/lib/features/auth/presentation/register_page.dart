@@ -234,7 +234,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 ? null
                 : (bool value) => setState(() => _terms = value),
             readKey: const Key('register_read_terms'),
-            onRead: state.loading ? null : () => context.go('/legal/terms'),
+            onRead: state.loading ? null : () => context.push('/legal/terms'),
           ),
           _ConsentRow(
             checkboxKey: const Key('register_consent_privacy'),
@@ -245,7 +245,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 ? null
                 : (bool value) => setState(() => _privacy = value),
             readKey: const Key('register_read_privacy'),
-            onRead: state.loading ? null : () => context.go('/legal/privacy'),
+            onRead: state.loading ? null : () => context.push('/legal/privacy'),
           ),
           AppCheckboxTile(
             key: const Key('register_consent_data'),

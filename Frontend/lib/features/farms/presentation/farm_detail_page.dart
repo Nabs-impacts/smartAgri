@@ -12,6 +12,7 @@ import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_staggered_entrance.dart';
 import '../../../design_system/components/app_pressable.dart';
 import '../../../design_system/components/app_error_banner.dart';
+import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_text_button.dart';
 import '../../../design_system/tokens.dart';
 import '../../../design_system/app_palette.dart';
@@ -42,7 +43,7 @@ class FarmDetailPage extends ConsumerWidget {
     if (farm == null) {
       return Scaffold(
         backgroundColor: context.palette.background,
-        appBar: AppBar(title: Text(strings.farmDetailsTitle)),
+        appBar: AppScreenBar(title: strings.farmDetailsTitle),
         body: SafeArea(
           child: Center(
             child: Padding(
@@ -84,15 +85,16 @@ class FarmDetailPage extends ConsumerWidget {
     );
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(
-        title: Text(currentFarm.name),
+      appBar: AppScreenBar(
+        title: currentFarm.name,
+        showHome: true,
         actions: <Widget>[
           PopupMenuButton<String>(
             key: const Key('farm_actions'),
             icon: const Icon(AppIcons.more),
             onSelected: (String value) {
               if (value == 'edit') {
-                context.go('/farms/${currentFarm.id}/edit');
+                context.push('/farms/${currentFarm.id}/edit');
               } else {
                 _confirmDelete(context, ref, strings, currentFarm);
               }
@@ -160,7 +162,7 @@ class FarmDetailPage extends ConsumerWidget {
                     key: const Key('farm_add_plot'),
                     label: strings.plotAdd,
                     onPressed: () =>
-                        context.go('/farms/${currentFarm.id}/plots/new'),
+                        context.push('/farms/${currentFarm.id}/plots/new'),
                   ),
                 ],
               ),
@@ -209,7 +211,7 @@ class FarmDetailPage extends ConsumerWidget {
                       _PlotTile(
                         strings: strings,
                         plot: plot,
-                        onTap: () => context.go('/plots/${plot.id}'),
+                        onTap: () => context.push('/plots/${plot.id}'),
                       ),
                   ],
                 ),

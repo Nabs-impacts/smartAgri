@@ -48,6 +48,20 @@ class OtpController extends Notifier<OtpState> {
         state = OtpState(error: error);
       }
       return false;
+    } catch (_) {
+      if (ref.mounted) {
+        state = const OtpState(
+          error: ApiException(
+            code: ApiException.unknownErrorCode,
+            message: ApiException.genericMessage,
+          ),
+        );
+      }
+      return false;
+    } finally {
+      if (ref.mounted && state.loading) {
+        state = OtpState(error: state.error);
+      }
     }
   }
 
@@ -72,6 +86,20 @@ class OtpController extends Notifier<OtpState> {
         state = OtpState(error: error);
       }
       return false;
+    } catch (_) {
+      if (ref.mounted) {
+        state = const OtpState(
+          error: ApiException(
+            code: ApiException.unknownErrorCode,
+            message: ApiException.genericMessage,
+          ),
+        );
+      }
+      return false;
+    } finally {
+      if (ref.mounted && state.loading) {
+        state = OtpState(error: state.error);
+      }
     }
   }
 }

@@ -328,6 +328,24 @@ class DiagnosticFlowController extends Notifier<DiagnosticFlowState> {
         );
         state = state.copyWith(submitting: false, error: error);
         return;
+      } catch (_) {
+        if (ref.mounted) {
+          _updatePhoto(
+            photo.mediaId,
+            (FlowPhoto item) => item.copyWith(
+              status: FlowPhotoStatus.failed,
+              error: const ApiException(
+                code: 'PHOTO_UPLOAD_FAILED',
+                message: '',
+              ),
+            ),
+          );
+          state = state.copyWith(
+            submitting: false,
+            error: const ApiException(code: 'PHOTO_UPLOAD_FAILED', message: ''),
+          );
+        }
+        return;
       }
     }
     final List<String> mediaIds = state.photos
@@ -354,6 +372,16 @@ class DiagnosticFlowController extends Notifier<DiagnosticFlowState> {
           submitting: false,
           error: error,
           quotaExceeded: error.isQuotaExceeded,
+        );
+      }
+    } catch (_) {
+      if (ref.mounted) {
+        state = state.copyWith(
+          submitting: false,
+          error: const ApiException(
+            code: ApiException.unknownErrorCode,
+            message: ApiException.genericMessage,
+          ),
         );
       }
     }

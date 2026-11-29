@@ -58,6 +58,21 @@ class ForgotPasswordController extends Notifier<ForgotPasswordState> {
         state = state.copyWith(loading: false, error: error);
       }
       return false;
+    } catch (_) {
+      if (ref.mounted) {
+        state = state.copyWith(
+          loading: false,
+          error: const ApiException(
+            code: ApiException.unknownErrorCode,
+            message: ApiException.genericMessage,
+          ),
+        );
+      }
+      return false;
+    } finally {
+      if (ref.mounted && state.loading) {
+        state = state.copyWith(loading: false);
+      }
     }
   }
 
@@ -84,6 +99,21 @@ class ForgotPasswordController extends Notifier<ForgotPasswordState> {
         state = state.copyWith(loading: false, error: error);
       }
       return false;
+    } catch (_) {
+      if (ref.mounted) {
+        state = state.copyWith(
+          loading: false,
+          error: const ApiException(
+            code: ApiException.unknownErrorCode,
+            message: ApiException.genericMessage,
+          ),
+        );
+      }
+      return false;
+    } finally {
+      if (ref.mounted && state.loading) {
+        state = state.copyWith(loading: false);
+      }
     }
   }
 }

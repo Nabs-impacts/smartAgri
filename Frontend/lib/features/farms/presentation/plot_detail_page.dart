@@ -10,6 +10,7 @@ import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_staggered_entrance.dart';
 import '../../../design_system/components/app_pressable.dart';
 import '../../../design_system/components/app_error_banner.dart';
+import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/components/app_text_button.dart';
 import '../../../design_system/tokens.dart';
@@ -36,8 +37,9 @@ class PlotDetailPage extends ConsumerWidget {
     final AsyncValue<Plot> plot = ref.watch(plotProvider(plotId));
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(
-        title: Text(strings.plotDetailsTitle),
+      appBar: AppScreenBar(
+        title: strings.plotDetailsTitle,
+        showHome: true,
         actions: <Widget>[
           if (plot.value != null)
             PopupMenuButton<String>(
@@ -45,7 +47,7 @@ class PlotDetailPage extends ConsumerWidget {
               icon: const Icon(AppIcons.more),
               onSelected: (String value) {
                 if (value == 'edit') {
-                  context.go('/plots/$plotId/edit');
+                  context.push('/plots/$plotId/edit');
                 } else {
                   _confirmDelete(context, ref, strings, plot.value!);
                 }
@@ -210,7 +212,7 @@ class _CyclesSection extends ConsumerWidget {
             AppTextButton(
               key: const Key('plot_add_cycle'),
               label: strings.cycleAdd,
-              onPressed: () => context.go('/plots/$plotId/cycles/new'),
+              onPressed: () => context.push('/plots/$plotId/cycles/new'),
             ),
           ],
         ),
@@ -259,7 +261,7 @@ class _CyclesSection extends ConsumerWidget {
           child: AppTextButton(
             key: const Key('plot_timeline_link'),
             label: strings.plotTimelineLink,
-            onPressed: () => context.go('/plots/$plotId/timeline'),
+            onPressed: () => context.push('/plots/$plotId/timeline'),
           ),
         ),
       ],
@@ -280,7 +282,7 @@ class _CycleTile extends ConsumerWidget {
       key: Key('cycle_card_${cycle.id}'),
       borderRadius: AppRadii.cardBorder,
       haptics: AppHapticType.tap,
-      onTap: () => context.go('/cycles/${cycle.id}'),
+      onTap: () => context.push('/cycles/${cycle.id}'),
       child: AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

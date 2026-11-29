@@ -110,7 +110,7 @@ class ProfilePage extends ConsumerWidget {
                           key: const Key('profile_diagnostics'),
                           borderRadius: AppRadii.cardBorder,
                           haptics: AppHapticType.tap,
-                          onTap: () => context.go('/diagnostics'),
+                          onTap: () => context.push('/diagnostics'),
                           child: AppCard(
                             padding: const EdgeInsets.all(AppSpacing.md),
                             child: Row(

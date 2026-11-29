@@ -9,6 +9,7 @@ import '../../../design_system/app_icons.dart';
 import '../../../design_system/app_palette.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_card.dart';
+import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_staggered_entrance.dart';
 import '../../../design_system/components/app_text_button.dart';
@@ -31,7 +32,7 @@ class RecommendationDetailPage extends ConsumerWidget {
     );
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(title: Text(strings.tipsDetailTitle)),
+      appBar: AppScreenBar(title: strings.tipsDetailTitle),
       body: SafeArea(
         child: recommendation.when(
           loading: () => const Padding(

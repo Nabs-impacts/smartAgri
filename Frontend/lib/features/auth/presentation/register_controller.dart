@@ -55,6 +55,23 @@ class RegisterController extends Notifier<RegisterState> {
         );
       }
       return false;
+    } catch (_) {
+      if (ref.mounted) {
+        state = const RegisterState(
+          error: ApiException(
+            code: ApiException.unknownErrorCode,
+            message: ApiException.genericMessage,
+          ),
+        );
+      }
+      return false;
+    } finally {
+      if (ref.mounted && state.loading) {
+        state = RegisterState(
+          error: state.error,
+          phoneAlreadyUsed: state.phoneAlreadyUsed,
+        );
+      }
     }
   }
 }

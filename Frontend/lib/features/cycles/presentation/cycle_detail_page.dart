@@ -10,6 +10,7 @@ import '../../../design_system/components/app_button.dart';
 import '../../../core/haptics/app_haptics.dart';
 import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_skeleton.dart';
+import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_pressable.dart';
 import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/components/app_text_button.dart';
@@ -51,8 +52,9 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
     final AsyncValue<Cycle> cycle = ref.watch(cycleProvider(widget.cycleId));
     return Scaffold(
       backgroundColor: context.palette.background,
-      appBar: AppBar(
-        title: Text(strings.plotCyclesTitle),
+      appBar: AppScreenBar(
+        title: strings.plotCyclesTitle,
+        showHome: true,
         actions: <Widget>[
           if (cycle.value != null)
             PopupMenuButton<String>(
@@ -60,7 +62,7 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
               icon: const Icon(AppIcons.more),
               onSelected: (String value) {
                 if (value == 'edit') {
-                  context.go('/cycles/${cycle.value!.id}/edit');
+                  context.push('/cycles/${cycle.value!.id}/edit');
                 } else {
                   _confirmDelete(cycle.value!);
                 }
@@ -160,14 +162,16 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
                 label: strings.cycleAddHarvest,
                 size: AppButtonSize.compact,
                 variant: AppButtonVariant.outlined,
-                onPressed: () => context.go('/cycles/${cycle.id}/harvests/new'),
+                onPressed: () =>
+                    context.push('/cycles/${cycle.id}/harvests/new'),
               ),
             AppButton(
               key: const Key('cycle_add_activity'),
               label: strings.cycleAddActivity,
               size: AppButtonSize.compact,
               variant: AppButtonVariant.outlined,
-              onPressed: () => context.go('/cycles/${cycle.id}/activities/new'),
+              onPressed: () =>
+                  context.push('/cycles/${cycle.id}/activities/new'),
             ),
           ],
         ),
@@ -355,11 +359,13 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
 
   void _openEntry(TimelineEntry entry) {
     if (entry is ActivityTimelineEntry) {
-      context.go(
+      context.push(
         '/cycles/${widget.cycleId}/activities/${entry.activity.id}/edit',
       );
     } else if (entry is HarvestTimelineEntry) {
-      context.go('/cycles/${widget.cycleId}/harvests/${entry.harvest.id}/edit');
+      context.push(
+        '/cycles/${widget.cycleId}/harvests/${entry.harvest.id}/edit',
+      );
     }
   }
 
