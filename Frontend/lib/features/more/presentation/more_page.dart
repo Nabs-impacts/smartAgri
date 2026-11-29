@@ -29,6 +29,7 @@ class MorePage extends ConsumerWidget {
     final AsyncValue<MeData?> me = ref.watch(meProvider);
     final SyncSnapshot sync = ref.watch(syncStatusProvider);
     final MeData? data = me.value;
+    final bool loggingOut = ref.watch(logoutInProgressProvider);
     return Scaffold(
       backgroundColor: context.palette.background,
       body: SafeArea(
@@ -125,7 +126,9 @@ class MorePage extends ConsumerWidget {
               icon: AppIcons.signOut,
               title: strings.profileLogout,
               danger: true,
-              onTap: () => confirmLogout(context, ref, strings),
+              onTap: loggingOut
+                  ? null
+                  : () => confirmLogout(context, ref, strings),
             ),
           ],
         ),
@@ -262,7 +265,7 @@ class _MoreRow extends StatelessWidget {
 
   final IconData icon;
   final String title;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final String? subtitle;
   final bool danger;
 

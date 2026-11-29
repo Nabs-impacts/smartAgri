@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
+import '../../../core/network/error_messages.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_checkbox_tile.dart';
@@ -391,6 +392,9 @@ class _HarvestFormState extends ConsumerState<_HarvestForm> {
   }
 
   Future<void> _submit() async {
+    if (_saving) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
@@ -407,39 +411,43 @@ class _HarvestFormState extends ConsumerState<_HarvestForm> {
     try {
       final notifier = ref.read(harvestsProvider(widget.cycle.id).notifier);
       if (_editing) {
-        await notifier.updateHarvest(
-          widget.harvest!.id,
-          harvestedOn: _date,
-          quantityKg: quantity,
-          quality: _quality,
-          soldKg: sold,
-          avgPriceXofPerKg: price,
-        );
+        await notifier
+            .updateHarvest(
+              widget.harvest!.id,
+              harvestedOn: _date,
+              quantityKg: quantity,
+              quality: _quality,
+              soldKg: sold,
+              avgPriceXofPerKg: price,
+            )
+            .timeout(localWriteTimeout);
       } else {
-        await notifier.createHarvest(
-          _id,
-          _date,
-          quantity,
-          quality: _quality,
-          soldKg: sold,
-          avgPriceXofPerKg: price,
-          closeCycle: _closeCycle && _canCloseCycle,
-        );
+        await notifier
+            .createHarvest(
+              _id,
+              _date,
+              quantity,
+              quality: _quality,
+              soldKg: sold,
+              avgPriceXofPerKg: price,
+              closeCycle: _closeCycle && _canCloseCycle,
+            )
+            .timeout(localWriteTimeout);
       }
       if (mounted) {
         AppHaptics.trigger(AppHapticType.success);
         context.pop();
       }
-    } on CycleDomainException catch (error) {
+    } catch (error) {
       if (mounted) {
         setState(() {
-          _error = cycleDomainErrorMessage(widget.strings, error);
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _error = widget.strings.errorGeneric;
+          _error = localizedErrorMessage(
+            error,
+            widget.strings,
+            domainMessage: (Object err) => err is CycleDomainException
+                ? cycleDomainErrorMessage(widget.strings, err)
+                : null,
+          );
         });
       }
     } finally {

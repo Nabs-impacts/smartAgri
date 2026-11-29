@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
 import '../../../core/haptics/app_haptics.dart';
+import '../../../core/network/error_messages.dart';
+import '../../../design_system/components/app_async_view.dart';
 import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_staggered_entrance.dart';
@@ -21,20 +23,28 @@ import '../../cycles/domain/cycle.dart';
 import '../../cycles/presentation/cycle_display.dart';
 import '../../cycles/presentation/cycle_format.dart';
 import '../data/farms_providers.dart';
+import '../domain/farms_exception.dart';
 import '../domain/plot.dart';
 import 'farm_display.dart';
 import 'plot_map.dart';
 import '../../../design_system/app_icons.dart';
 
-class PlotDetailPage extends ConsumerWidget {
+class PlotDetailPage extends ConsumerStatefulWidget {
   const PlotDetailPage({required this.plotId, super.key});
 
   final String plotId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PlotDetailPage> createState() => _PlotDetailPageState();
+}
+
+class _PlotDetailPageState extends ConsumerState<PlotDetailPage> {
+  bool _deleting = false;
+
+  @override
+  Widget build(BuildContext context) {
     final AppLocalizations strings = ref.watch(stringsProvider);
-    final AsyncValue<Plot> plot = ref.watch(plotProvider(plotId));
+    final AsyncValue<Plot> plot = ref.watch(plotProvider(widget.plotId));
     return Scaffold(
       backgroundColor: context.palette.background,
       appBar: AppScreenBar(
@@ -44,12 +54,16 @@ class PlotDetailPage extends ConsumerWidget {
           if (plot.value != null)
             PopupMenuButton<String>(
               key: const Key('plot_actions'),
+              enabled: !_deleting,
               icon: const Icon(AppIcons.more),
               onSelected: (String value) {
+                if (_deleting) {
+                  return;
+                }
                 if (value == 'edit') {
-                  context.push('/plots/$plotId/edit');
+                  context.push('/plots/${widget.plotId}/edit');
                 } else {
-                  _confirmDelete(context, ref, strings, plot.value!);
+                  _confirmDelete(strings, plot.value!);
                 }
               },
               itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
@@ -59,6 +73,7 @@ class PlotDetailPage extends ConsumerWidget {
                 ),
                 PopupMenuItem<String>(
                   value: 'delete',
+                  enabled: !_deleting,
                   child: Text(strings.farmDelete),
                 ),
               ],
@@ -66,33 +81,38 @@ class PlotDetailPage extends ConsumerWidget {
         ],
       ),
       body: SafeArea(
-        child: plot.when(
-          loading: () => const Padding(
+        child: AppAsyncView<Plot>(
+          value: plot,
+          onRetry: () => ref.invalidate(plotProvider(widget.plotId)),
+          loadingBuilder: (BuildContext context) => const Padding(
             padding: EdgeInsets.all(AppSpacing.xl),
             child: SkeletonList(keyPrefix: 'plot_detail_skeleton'),
           ),
-          error: (Object error, StackTrace stackTrace) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    strings.plotNotFound,
-                    style: AppTextStyles.body,
-                    textAlign: TextAlign.center,
+          errorBuilder:
+              (BuildContext context, Object error, StackTrace? stackTrace) =>
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            strings.plotNotFound,
+                            style: AppTextStyles.body,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          AppTextButton(
+                            key: const Key('plot_detail_retry'),
+                            label: strings.retry,
+                            onPressed: () =>
+                                ref.invalidate(plotProvider(widget.plotId)),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  AppTextButton(
-                    key: const Key('plot_detail_retry'),
-                    label: strings.retry,
-                    onPressed: () => ref.invalidate(plotProvider(plotId)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          data: (Plot data) => ListView(
+          builder: (BuildContext context, Plot data) => ListView(
             key: const Key('plot_detail_scroll'),
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.xl,
@@ -140,7 +160,7 @@ class PlotDetailPage extends ConsumerWidget {
                 ),
               ],
               const SizedBox(height: AppSpacing.xl),
-              _CyclesSection(plotId: plotId, strings: strings),
+              _CyclesSection(plotId: widget.plotId, strings: strings),
               const SizedBox(height: AppSpacing.xl),
               _ComingSoonSection(
                 title: strings.plotDiagnosticsTitle,
@@ -153,12 +173,10 @@ class PlotDetailPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmDelete(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations strings,
-    Plot plot,
-  ) async {
+  Future<void> _confirmDelete(AppLocalizations strings, Plot plot) async {
+    if (_deleting) {
+      return;
+    }
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) {
@@ -181,12 +199,34 @@ class PlotDetailPage extends ConsumerWidget {
         );
       },
     );
-    if (confirmed == true) {
+    if (confirmed != true || !mounted || _deleting) {
+      return;
+    }
+    setState(() => _deleting = true);
+    try {
       await ref
           .read(farmPlotsProvider(plot.farmId).notifier)
-          .deletePlot(plot.id);
-      if (context.mounted) {
+          .deletePlot(plot.id)
+          .timeout(localWriteTimeout);
+      if (mounted) {
         context.pop();
+      }
+    } catch (error) {
+      if (mounted) {
+        final String message = localizedErrorMessage(
+          error,
+          strings,
+          domainMessage: (Object err) => err is FarmsDomainException
+              ? farmsDomainErrorMessage(strings, err)
+              : null,
+        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _deleting = false);
       }
     }
   }
@@ -217,43 +257,46 @@ class _CyclesSection extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        cycles.when(
-          loading: () =>
+        AppAsyncView<List<Cycle>>(
+          value: cycles,
+          onRetry: () => ref.invalidate(cyclesProvider(plotId)),
+          loadingBuilder: (BuildContext context) =>
               const SkeletonList(count: 2, keyPrefix: 'plot_cycles_skeleton'),
-          error: (Object error, StackTrace stackTrace) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              AppErrorBanner(message: strings.errorGeneric),
-              const SizedBox(height: AppSpacing.md),
-              Center(
-                child: AppTextButton(
-                  key: const Key('plot_cycles_retry'),
-                  label: strings.retry,
-                  onPressed: () => ref.invalidate(cyclesProvider(plotId)),
-                ),
-              ),
-            ],
-          ),
-          data: (List<Cycle> items) {
-            if (items.isEmpty) {
-              return AppCard(
-                child: Text(
-                  strings.plotCyclesEmpty,
-                  key: const Key('plot_cycles_empty'),
-                  style: AppTextStyles.body.copyWith(
-                    color: context.palette.muted,
+          errorBuilder:
+              (BuildContext context, Object error, StackTrace? stackTrace) =>
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      AppErrorBanner(
+                        message: localizedErrorMessage(error, strings),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Center(
+                        child: AppTextButton(
+                          key: const Key('plot_cycles_retry'),
+                          label: strings.retry,
+                          onPressed: () =>
+                              ref.invalidate(cyclesProvider(plotId)),
+                        ),
+                      ),
+                    ],
                   ),
-                  textAlign: TextAlign.center,
-                ),
-              );
-            }
-            return AppStaggeredEntrance(
-              children: <Widget>[
-                for (final Cycle cycle in items)
-                  _CycleTile(strings: strings, cycle: cycle),
-              ],
-            );
-          },
+          isEmpty: (List<Cycle> items) => items.isEmpty,
+          emptyBuilder: (BuildContext context) => AppCard(
+            child: Text(
+              strings.plotCyclesEmpty,
+              key: const Key('plot_cycles_empty'),
+              style: AppTextStyles.body.copyWith(color: context.palette.muted),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          builder: (BuildContext context, List<Cycle> items) =>
+              AppStaggeredEntrance(
+                children: <Widget>[
+                  for (final Cycle cycle in items)
+                    _CycleTile(strings: strings, cycle: cycle),
+                ],
+              ),
         ),
         const SizedBox(height: AppSpacing.xs),
         Align(

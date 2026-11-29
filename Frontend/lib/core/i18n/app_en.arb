@@ -815,5 +815,7 @@
   "month10": "October",
   "month11": "November",
   "month12": "December",
-  "errorQuotaExceededNoLimit": "You have reached your plan limit."
+  "errorQuotaExceededNoLimit": "You have reached your plan limit.",
+  "errorSlowLoading": "Taking longer than expected",
+  "diagnosticPhotoCompressionTimeout": "Processing this photo is taking too long. Please try again."
 }

@@ -35,24 +35,47 @@ class DiagnosticWatcher {
     ],
     this.timeout = const Duration(seconds: 60),
     this.maxConsecutiveErrors = 5,
-  }) : scheduler =
-           scheduler ??
-           DiagnosticScheduler(
-             wait: (Duration duration) => Future<void>.delayed(duration),
-             now: DateTime.now,
-           );
+  }) : _customScheduler = scheduler;
 
   final DiagnosticsRepository repository;
   final String diagnosticId;
-  final DiagnosticScheduler scheduler;
+  final DiagnosticScheduler? _customScheduler;
   final List<Duration> pollDelays;
   final Duration timeout;
   final int maxConsecutiveErrors;
 
   bool _stopped = false;
+  Timer? _waitTimer;
+  Completer<void>? _waitCompleter;
+
+  DiagnosticScheduler get scheduler =>
+      _customScheduler ??
+      DiagnosticScheduler(wait: _cancellableWait, now: DateTime.now);
+
+  Future<void> _cancellableWait(Duration duration) {
+    if (_stopped) {
+      return Future<void>.value();
+    }
+    final Completer<void> completer = Completer<void>();
+    _waitCompleter = completer;
+    _waitTimer = Timer(duration, () {
+      _waitTimer = null;
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
+    });
+    return completer.future;
+  }
 
   void stop() {
     _stopped = true;
+    _waitTimer?.cancel();
+    _waitTimer = null;
+    final Completer<void>? pending = _waitCompleter;
+    _waitCompleter = null;
+    if (pending != null && !pending.isCompleted) {
+      pending.complete();
+    }
   }
 
   Future<DiagnosticWatchOutcome> run({
@@ -123,16 +146,22 @@ class DiagnosticWatchController extends AsyncNotifier<DiagnosticWatchState> {
 
   final String diagnosticId;
   late DiagnosticWatcher _watcher;
+  bool _running = false;
 
   @override
   DiagnosticWatchState build() {
     _watcher = ref.watch(diagnosticWatcherProvider(diagnosticId));
+    _running = false;
     ref.onDispose(_watcher.stop);
     unawaited(_run());
     return const DiagnosticWatchState();
   }
 
   Future<void> _run() async {
+    if (_running) {
+      return;
+    }
+    _running = true;
     try {
       final DiagnosticWatchOutcome outcome = await _watcher.run(
         onUpdate: (Diagnostic diagnostic) {
@@ -156,11 +185,13 @@ class DiagnosticWatchController extends AsyncNotifier<DiagnosticWatchState> {
       if (ref.mounted) {
         state = AsyncError<DiagnosticWatchState>(error, stackTrace);
       }
+    } finally {
+      _running = false;
     }
   }
 
   Future<void> resume() async {
-    if (state.value?.timedOut != true) {
+    if (_running || state.value?.timedOut != true) {
       return;
     }
     state = AsyncData<DiagnosticWatchState>(

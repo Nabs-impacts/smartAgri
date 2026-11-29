@@ -7,6 +7,7 @@ import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
 import '../../../core/network/api_error_messages.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/error_messages.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_error_banner.dart';
@@ -44,6 +45,8 @@ class DiagnosticResultPage extends ConsumerStatefulWidget {
 }
 
 class _DiagnosticResultPageState extends ConsumerState<DiagnosticResultPage> {
+  bool _busy = false;
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations strings = ref.watch(stringsProvider);
@@ -61,8 +64,12 @@ class _DiagnosticResultPageState extends ConsumerState<DiagnosticResultPage> {
         actions: <Widget>[
           PopupMenuButton<String>(
             key: const Key('diagnostic_result_actions'),
+            enabled: !_busy,
             icon: const Icon(AppIcons.more),
             onSelected: (String value) {
+              if (_busy) {
+                return;
+              }
               if (value == 'delete') {
                 _confirmDelete(strings);
               }
@@ -70,6 +77,7 @@ class _DiagnosticResultPageState extends ConsumerState<DiagnosticResultPage> {
             itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
               PopupMenuItem<String>(
                 value: 'delete',
+                enabled: !_busy,
                 child: Text(strings.diagnosticDelete),
               ),
             ],
@@ -127,23 +135,43 @@ class _DiagnosticResultPageState extends ConsumerState<DiagnosticResultPage> {
   }
 
   Future<void> _retry() async {
+    if (_busy) {
+      return;
+    }
+    final AppLocalizations strings = ref.read(stringsProvider);
     final DiagnosticWatchState? current = ref
         .read(diagnosticWatchProvider(widget.diagnosticId))
         .value;
     final Diagnostic? diagnostic = current?.diagnostic;
     if (diagnostic != null && diagnostic.status == DiagnosticStatus.failed) {
+      setState(() => _busy = true);
       try {
         await ref
             .read(diagnosticsRepositoryProvider)
-            .retry(widget.diagnosticId);
-      } on ApiException {
+            .retry(widget.diagnosticId)
+            .timeout(networkActionTimeout);
+      } catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(localizedErrorMessage(error, strings))),
+          );
+        }
         return;
+      } finally {
+        if (mounted) {
+          setState(() => _busy = false);
+        }
       }
     }
-    ref.invalidate(diagnosticWatchProvider(widget.diagnosticId));
+    if (mounted) {
+      ref.invalidate(diagnosticWatchProvider(widget.diagnosticId));
+    }
   }
 
   Future<void> _confirmDelete(AppLocalizations strings) async {
+    if (_busy) {
+      return;
+    }
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) {
@@ -168,20 +196,32 @@ class _DiagnosticResultPageState extends ConsumerState<DiagnosticResultPage> {
         );
       },
     );
-    if (confirmed != true) {
+    if (confirmed != true || !mounted || _busy) {
       return;
     }
+    setState(() => _busy = true);
     try {
-      await ref.read(diagnosticsRepositoryProvider).delete(widget.diagnosticId);
+      await ref
+          .read(diagnosticsRepositoryProvider)
+          .delete(widget.diagnosticId)
+          .timeout(networkActionTimeout);
       ref.invalidate(diagnosticsHistoryProvider);
       if (mounted) {
-        context.go('/home');
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go('/home');
+        }
       }
-    } on ApiException catch (error) {
+    } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(apiErrorMessage(error, strings))),
+          SnackBar(content: Text(localizedErrorMessage(error, strings))),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
       }
     }
   }

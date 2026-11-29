@@ -815,5 +815,7 @@
   "month10": "octobre",
   "month11": "novembre",
   "month12": "décembre",
-  "errorQuotaExceededNoLimit": "Vous avez atteint la limite de votre formule."
+  "errorQuotaExceededNoLimit": "Vous avez atteint la limite de votre formule.",
+  "errorSlowLoading": "Ça prend plus de temps que prévu",
+  "diagnosticPhotoCompressionTimeout": "Le traitement de cette photo prend trop de temps. Veuillez réessayer."
 }

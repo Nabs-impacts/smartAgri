@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:isolate';
 import 'dart:typed_data';
 
@@ -34,12 +35,15 @@ abstract interface class ImageCompressor {
   Future<CompressedImage> compress(Uint8List bytes);
 }
 
+const Duration imageCompressionTimeout = Duration(seconds: 30);
+
 class IsolateImageCompressor implements ImageCompressor {
   const IsolateImageCompressor();
 
   @override
   Future<CompressedImage> compress(Uint8List bytes) {
-    return Isolate.run<CompressedImage>(() => compressImageBytes(bytes));
+    return Isolate.run<CompressedImage>(() => compressImageBytes(bytes))
+        .timeout(imageCompressionTimeout);
   }
 }
 

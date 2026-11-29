@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -7,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/media/image_compressor.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/error_messages.dart';
 import '../../media/data/media_uploader.dart';
 import '../data/diagnostics_history_provider.dart';
 import '../data/diagnostics_repository.dart';
@@ -177,7 +179,8 @@ class DiagnosticFlowController extends Notifier<DiagnosticFlowState> {
     try {
       final CompressedImage image = await ref
           .read(imageCompressorProvider)
-          .compress(bytes);
+          .compress(bytes)
+          .timeout(imageCompressionTimeout);
       if (!ref.mounted) {
         return;
       }
@@ -190,6 +193,19 @@ class DiagnosticFlowController extends Notifier<DiagnosticFlowState> {
           error: null,
         ),
       );
+    } on TimeoutException {
+      if (ref.mounted) {
+        _updatePhoto(
+          mediaId,
+          (FlowPhoto photo) => photo.copyWith(
+            status: FlowPhotoStatus.failed,
+            error: const ApiException(
+              code: 'IMAGE_COMPRESSION_TIMEOUT',
+              message: '',
+            ),
+          ),
+        );
+      }
     } on ImageProcessingException {
       if (ref.mounted) {
         _updatePhoto(
@@ -229,160 +245,220 @@ class DiagnosticFlowController extends Notifier<DiagnosticFlowState> {
     if (!state.canSubmit) {
       return;
     }
-    final String? plotId = state.plotId;
-    if (plotId != null && plotId.isNotEmpty) {
-      final bool confirmed = await ref
-          .read(appDatabaseProvider)
-          .hasServerVersion('plot', plotId);
-      if (!confirmed) {
-        state = state.copyWith(
-          error: const ApiException(code: 'PLOT_NOT_SYNCED', message: ''),
-        );
-        return;
-      }
-    }
     final CancelToken token = CancelToken();
     _cancelToken = token;
     state = state.copyWith(submitting: true, error: null, quotaExceeded: false);
-    for (final FlowPhoto photo in state.photos) {
-      if (photo.status == FlowPhotoStatus.uploaded &&
-          photo.serverMediaId != null) {
-        continue;
-      }
-      if (photo.image == null) {
-        continue;
-      }
-      _updatePhoto(
-        photo.mediaId,
-        (FlowPhoto item) => item.copyWith(
-          status: FlowPhotoStatus.uploading,
-          progress: 0,
-          error: null,
-        ),
-      );
-      try {
-        final String serverId = await ref
-            .read(mediaUploaderProvider)
-            .uploadImage(
-              PendingPhoto(mediaId: photo.mediaId, image: photo.image!),
-              plotId: state.plotId,
-              cancelToken: token,
-              onProgress: (int sent, int total) {
-                if (!ref.mounted) {
-                  return;
-                }
-                final double progress = total <= 0 ? 0 : sent / total;
-                _updatePhoto(
-                  photo.mediaId,
-                  (FlowPhoto item) => item.copyWith(
-                    status: FlowPhotoStatus.uploading,
-                    progress: progress.clamp(0, 1),
-                  ),
-                );
-              },
+    try {
+      final String? plotId = state.plotId;
+      if (plotId != null && plotId.isNotEmpty) {
+        final bool confirmed;
+        try {
+          confirmed = await ref
+              .read(appDatabaseProvider)
+              .hasServerVersion('plot', plotId)
+              .timeout(localWriteTimeout);
+        } on TimeoutException {
+          if (ref.mounted) {
+            state = state.copyWith(
+              submitting: false,
+              error: ApiException.timeout(),
             );
+          }
+          return;
+        } catch (_) {
+          if (ref.mounted) {
+            state = state.copyWith(
+              submitting: false,
+              error: const ApiException(
+                code: ApiException.unknownErrorCode,
+                message: ApiException.genericMessage,
+              ),
+            );
+          }
+          return;
+        }
         if (!ref.mounted) {
           return;
+        }
+        if (!confirmed) {
+          state = state.copyWith(
+            submitting: false,
+            error: const ApiException(code: 'PLOT_NOT_SYNCED', message: ''),
+          );
+          return;
+        }
+      }
+      for (final FlowPhoto photo in state.photos) {
+        if (photo.status == FlowPhotoStatus.uploaded &&
+            photo.serverMediaId != null) {
+          continue;
+        }
+        if (photo.image == null) {
+          continue;
         }
         _updatePhoto(
           photo.mediaId,
           (FlowPhoto item) => item.copyWith(
-            status: FlowPhotoStatus.uploaded,
-            progress: 1,
-            serverMediaId: serverId,
+            status: FlowPhotoStatus.uploading,
+            progress: 0,
             error: null,
           ),
         );
-      } on DioException catch (error) {
-        if (CancelToken.isCancel(error) || token.isCancelled) {
+        try {
+          final String serverId = await ref
+              .read(mediaUploaderProvider)
+              .uploadImage(
+                PendingPhoto(mediaId: photo.mediaId, image: photo.image!),
+                plotId: state.plotId,
+                cancelToken: token,
+                onProgress: (int sent, int total) {
+                  if (!ref.mounted) {
+                    return;
+                  }
+                  final double progress = total <= 0 ? 0 : sent / total;
+                  _updatePhoto(
+                    photo.mediaId,
+                    (FlowPhoto item) => item.copyWith(
+                      status: FlowPhotoStatus.uploading,
+                      progress: progress.clamp(0, 1),
+                    ),
+                  );
+                },
+              );
+          if (!ref.mounted) {
+            return;
+          }
+          _updatePhoto(
+            photo.mediaId,
+            (FlowPhoto item) => item.copyWith(
+              status: FlowPhotoStatus.uploaded,
+              progress: 1,
+              serverMediaId: serverId,
+              error: null,
+            ),
+          );
+        } on DioException catch (error) {
+          if (CancelToken.isCancel(error) || token.isCancelled) {
+            if (ref.mounted) {
+              state = state.copyWith(submitting: false);
+            }
+            return;
+          }
           if (ref.mounted) {
-            state = state.copyWith(submitting: false);
+            _updatePhoto(
+              photo.mediaId,
+              (FlowPhoto item) => item.copyWith(
+                status: FlowPhotoStatus.failed,
+                error: const ApiException(
+                  code: 'PHOTO_UPLOAD_FAILED',
+                  message: '',
+                ),
+              ),
+            );
+            state = state.copyWith(
+              submitting: false,
+              error: const ApiException(
+                code: 'PHOTO_UPLOAD_FAILED',
+                message: '',
+              ),
+            );
+          }
+          return;
+        } on TimeoutException {
+          if (ref.mounted) {
+            final ApiException timeoutError = ApiException.timeout();
+            _updatePhoto(
+              photo.mediaId,
+              (FlowPhoto item) => item.copyWith(
+                status: FlowPhotoStatus.failed,
+                error: timeoutError,
+              ),
+            );
+            state = state.copyWith(submitting: false, error: timeoutError);
+          }
+          return;
+        } on ApiException catch (error) {
+          if (!ref.mounted) {
+            return;
+          }
+          _updatePhoto(
+            photo.mediaId,
+            (FlowPhoto item) =>
+                item.copyWith(status: FlowPhotoStatus.failed, error: error),
+          );
+          state = state.copyWith(submitting: false, error: error);
+          return;
+        } catch (_) {
+          if (ref.mounted) {
+            _updatePhoto(
+              photo.mediaId,
+              (FlowPhoto item) => item.copyWith(
+                status: FlowPhotoStatus.failed,
+                error: const ApiException(
+                  code: 'PHOTO_UPLOAD_FAILED',
+                  message: '',
+                ),
+              ),
+            );
+            state = state.copyWith(
+              submitting: false,
+              error: const ApiException(
+                code: 'PHOTO_UPLOAD_FAILED',
+                message: '',
+              ),
+            );
           }
           return;
         }
+      }
+      final List<String> mediaIds = state.photos
+          .map((FlowPhoto photo) => photo.serverMediaId)
+          .whereType<String>()
+          .toList();
+      try {
+        final Diagnostic diagnostic = await ref
+            .read(diagnosticsRepositoryProvider)
+            .create(
+              id: state.diagnosticId,
+              mediaIds: mediaIds,
+              cropId: state.cropId,
+              plotId: state.plotId,
+              idempotencyKey: state.idempotencyKey,
+            )
+            .timeout(networkActionTimeout);
         if (ref.mounted) {
-          _updatePhoto(
-            photo.mediaId,
-            (FlowPhoto item) => item.copyWith(
-              status: FlowPhotoStatus.failed,
-              error: const ApiException(
-                code: 'PHOTO_UPLOAD_FAILED',
-                message: '',
-              ),
-            ),
-          );
+          state = state.copyWith(submitting: false, created: diagnostic);
+          ref.invalidate(diagnosticsHistoryProvider);
+        }
+      } on TimeoutException {
+        if (ref.mounted) {
           state = state.copyWith(
             submitting: false,
-            error: const ApiException(code: 'PHOTO_UPLOAD_FAILED', message: ''),
+            error: ApiException.timeout(),
           );
         }
-        return;
       } on ApiException catch (error) {
-        if (!ref.mounted) {
-          return;
+        if (ref.mounted) {
+          state = state.copyWith(
+            submitting: false,
+            error: error,
+            quotaExceeded: error.isQuotaExceeded,
+          );
         }
-        _updatePhoto(
-          photo.mediaId,
-          (FlowPhoto item) =>
-              item.copyWith(status: FlowPhotoStatus.failed, error: error),
-        );
-        state = state.copyWith(submitting: false, error: error);
-        return;
       } catch (_) {
         if (ref.mounted) {
-          _updatePhoto(
-            photo.mediaId,
-            (FlowPhoto item) => item.copyWith(
-              status: FlowPhotoStatus.failed,
-              error: const ApiException(
-                code: 'PHOTO_UPLOAD_FAILED',
-                message: '',
-              ),
-            ),
-          );
           state = state.copyWith(
             submitting: false,
-            error: const ApiException(code: 'PHOTO_UPLOAD_FAILED', message: ''),
+            error: const ApiException(
+              code: ApiException.unknownErrorCode,
+              message: ApiException.genericMessage,
+            ),
           );
         }
-        return;
       }
-    }
-    final List<String> mediaIds = state.photos
-        .map((FlowPhoto photo) => photo.serverMediaId)
-        .whereType<String>()
-        .toList();
-    try {
-      final Diagnostic diagnostic = await ref
-          .read(diagnosticsRepositoryProvider)
-          .create(
-            id: state.diagnosticId,
-            mediaIds: mediaIds,
-            cropId: state.cropId,
-            plotId: state.plotId,
-            idempotencyKey: state.idempotencyKey,
-          );
-      if (ref.mounted) {
-        state = state.copyWith(submitting: false, created: diagnostic);
-        ref.invalidate(diagnosticsHistoryProvider);
-      }
-    } on ApiException catch (error) {
-      if (ref.mounted) {
-        state = state.copyWith(
-          submitting: false,
-          error: error,
-          quotaExceeded: error.isQuotaExceeded,
-        );
-      }
-    } catch (_) {
-      if (ref.mounted) {
-        state = state.copyWith(
-          submitting: false,
-          error: const ApiException(
-            code: ApiException.unknownErrorCode,
-            message: ApiException.genericMessage,
-          ),
-        );
+    } finally {
+      if (ref.mounted && state.submitting) {
+        state = state.copyWith(submitting: false);
       }
     }
   }

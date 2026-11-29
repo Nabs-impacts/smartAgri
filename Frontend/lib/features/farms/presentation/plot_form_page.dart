@@ -8,8 +8,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
-import '../../../core/network/api_error_messages.dart';
-import '../../../core/network/api_exception.dart';
+import '../../../core/network/error_messages.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_choice_chips.dart';
@@ -128,6 +127,9 @@ class _PlotFormState extends ConsumerState<_PlotForm> {
   }
 
   Future<void> _submit() async {
+    if (_saving) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
@@ -152,7 +154,8 @@ class _PlotFormState extends ConsumerState<_PlotForm> {
               soilType: _soilType,
               irrigation: _irrigation,
               geometry: _geometry,
-            );
+            )
+            .timeout(localWriteTimeout);
       } else {
         await ref
             .read(farmPlotsProvider(widget.farmId).notifier)
@@ -165,28 +168,23 @@ class _PlotFormState extends ConsumerState<_PlotForm> {
               soilType: _soilType,
               irrigation: _irrigation,
               geometry: _geometryChanged ? _geometry : unchanged,
-            );
+            )
+            .timeout(localWriteTimeout);
       }
       if (mounted) {
         AppHaptics.trigger(AppHapticType.success);
         context.pop();
       }
-    } on ApiException catch (error) {
+    } catch (error) {
       if (mounted) {
         setState(() {
-          _error = apiErrorMessage(error, widget.strings);
-        });
-      }
-    } on FarmsDomainException catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = farmsDomainErrorMessage(widget.strings, error);
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _error = widget.strings.errorGeneric;
+          _error = localizedErrorMessage(
+            error,
+            widget.strings,
+            domainMessage: (Object err) => err is FarmsDomainException
+                ? farmsDomainErrorMessage(widget.strings, err)
+                : null,
+          );
         });
       }
     } finally {

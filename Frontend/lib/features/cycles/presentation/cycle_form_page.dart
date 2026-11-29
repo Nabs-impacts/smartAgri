@@ -9,6 +9,7 @@ import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/language_controller.dart';
 import '../../../core/i18n/strings_provider.dart';
+import '../../../core/network/error_messages.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_choice_chips.dart';
@@ -317,6 +318,9 @@ class _CycleFormState extends ConsumerState<_CycleForm> {
   }
 
   Future<void> _submit() async {
+    if (_saving) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
@@ -347,7 +351,8 @@ class _CycleFormState extends ConsumerState<_CycleForm> {
               sowingDate: _sowingDate,
               expectedHarvestDate: _expectedHarvestDate,
               notes: notes,
-            );
+            )
+            .timeout(localWriteTimeout);
       } else {
         await ref
             .read(cyclesProvider(widget.plotId).notifier)
@@ -360,22 +365,23 @@ class _CycleFormState extends ConsumerState<_CycleForm> {
               expectedHarvestDate: _expectedHarvestDate,
               status: _status,
               notes: notes,
-            );
+            )
+            .timeout(localWriteTimeout);
       }
       if (mounted) {
         AppHaptics.trigger(AppHapticType.success);
         context.pop();
       }
-    } on CycleDomainException catch (error) {
+    } catch (error) {
       if (mounted) {
         setState(() {
-          _error = cycleDomainErrorMessage(widget.strings, error);
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _error = widget.strings.errorGeneric;
+          _error = localizedErrorMessage(
+            error,
+            widget.strings,
+            domainMessage: (Object err) => err is CycleDomainException
+                ? cycleDomainErrorMessage(widget.strings, err)
+                : null,
+          );
         });
       }
     } finally {

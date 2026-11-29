@@ -91,8 +91,8 @@ class AuthRepository {
   }
 
   Future<void> logout() async {
-    final AuthTokens? tokens = await tokenStore.read();
     try {
+      final AuthTokens? tokens = await tokenStore.read();
       if (tokens != null) {
         await dio.post<dynamic>(
           '/auth/logout',

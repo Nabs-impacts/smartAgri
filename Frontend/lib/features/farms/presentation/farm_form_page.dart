@@ -10,8 +10,7 @@ import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
 import '../../../core/location/location_messages.dart';
 import '../../../core/location/location_service.dart';
-import '../../../core/network/api_error_messages.dart';
-import '../../../core/network/api_exception.dart';
+import '../../../core/network/error_messages.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_error_banner.dart';
@@ -133,6 +132,9 @@ class _FarmFormState extends ConsumerState<_FarmForm> {
   }
 
   Future<void> _submit() async {
+    if (_saving) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
@@ -153,7 +155,8 @@ class _FarmFormState extends ConsumerState<_FarmForm> {
               village: village.isEmpty ? null : village,
               adminAreaId: _adminAreaId,
               location: _location,
-            );
+            )
+            .timeout(localWriteTimeout);
       } else {
         await ref
             .read(farmsProvider.notifier)
@@ -163,22 +166,17 @@ class _FarmFormState extends ConsumerState<_FarmForm> {
               village: village.isEmpty ? null : village,
               adminAreaId: _adminAreaId,
               location: _locationChanged ? _location : unchanged,
-            );
+            )
+            .timeout(localWriteTimeout);
       }
       if (mounted) {
         AppHaptics.trigger(AppHapticType.success);
         context.pop();
       }
-    } on ApiException catch (error) {
+    } catch (error) {
       if (mounted) {
         setState(() {
-          _error = apiErrorMessage(error, widget.strings);
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _error = widget.strings.errorGeneric;
+          _error = localizedErrorMessage(error, widget.strings);
         });
       }
     } finally {
@@ -222,10 +220,13 @@ class _FarmFormState extends ConsumerState<_FarmForm> {
   }
 
   Future<void> _useCurrentLocation() async {
+    if (_locating) {
+      return;
+    }
     if (!await _confirmLocationExplanation()) {
       return;
     }
-    if (!mounted) {
+    if (!mounted || _locating) {
       return;
     }
     setState(() {
@@ -233,38 +234,62 @@ class _FarmFormState extends ConsumerState<_FarmForm> {
       _locationError = null;
       _canOpenSettings = false;
     });
-    final LocationService service = ref.read(locationServiceProvider);
-    final LocationResult result = await service.currentPosition();
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _locating = false;
-      _locationAccuracy = result.position?.accuracyMeters;
-      _locationError = locationErrorMessage(widget.strings, result.status);
-      _canOpenSettings =
-          result.status == LocationOutcomeStatus.permissionDeniedForever;
-      final LocationPosition? position = result.position;
-      if (position != null) {
-        _location = pointToGeoJson(
-          LatLng(position.latitude, position.longitude),
-        );
-        _locationChanged = true;
+    try {
+      final LocationService service = ref.read(locationServiceProvider);
+      final LocationResult result = await service
+          .currentPosition()
+          .timeout(localWriteTimeout);
+      if (!mounted) {
+        return;
       }
-    });
+      setState(() {
+        _locationAccuracy = result.position?.accuracyMeters;
+        _locationError = locationErrorMessage(widget.strings, result.status);
+        _canOpenSettings =
+            result.status == LocationOutcomeStatus.permissionDeniedForever;
+        final LocationPosition? position = result.position;
+        if (position != null) {
+          _location = pointToGeoJson(
+            LatLng(position.latitude, position.longitude),
+          );
+          _locationChanged = true;
+        }
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _locationError = localizedErrorMessage(error, widget.strings);
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _locating = false);
+      }
+    }
   }
 
   Future<void> _openSettings() async {
-    final LocationService service = ref.read(locationServiceProvider);
-    final bool opened = await service.openAppSettings();
-    if (!mounted) {
-      return;
-    }
-    if (!opened) {
-      setState(() {
-        _locationError = widget.strings.locationSettingsUnavailable;
-        _canOpenSettings = false;
-      });
+    try {
+      final LocationService service = ref.read(locationServiceProvider);
+      final bool opened = await service
+          .openAppSettings()
+          .timeout(localWriteTimeout);
+      if (!mounted) {
+        return;
+      }
+      if (!opened) {
+        setState(() {
+          _locationError = widget.strings.locationSettingsUnavailable;
+          _canOpenSettings = false;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _locationError = localizedErrorMessage(error, widget.strings);
+          _canOpenSettings = false;
+        });
+      }
     }
   }
 

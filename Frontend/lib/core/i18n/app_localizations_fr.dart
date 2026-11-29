@@ -1831,4 +1831,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorQuotaExceededNoLimit =>
       'Vous avez atteint la limite de votre formule.';
+
+  @override
+  String get errorSlowLoading => 'Ça prend plus de temps que prévu';
+
+  @override
+  String get diagnosticPhotoCompressionTimeout =>
+      'Le traitement de cette photo prend trop de temps. Veuillez réessayer.';
 }

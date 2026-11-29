@@ -9,6 +9,7 @@ import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
 import '../../../core/location/location_messages.dart';
 import '../../../core/location/location_service.dart';
+import '../../../core/network/error_messages.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_error_banner.dart';
 import '../../../design_system/components/app_status_banner.dart';
@@ -107,56 +108,87 @@ class _PlotBoundaryEditorPageState
   }
 
   Future<void> _locate({required bool addVertex}) async {
+    if (_locating) {
+      return;
+    }
     if (!await _confirmLocationExplanation()) {
       return;
     }
-    if (!mounted) {
+    if (!mounted || _locating) {
       return;
     }
+    final AppLocalizations strings = ref.read(stringsProvider);
     setState(() {
       _locating = true;
       _locationMessage = null;
       _canOpenSettings = false;
     });
-    final LocationService service = ref.read(locationServiceProvider);
-    final LocationResult result = await service.currentPosition();
-    if (!mounted) {
-      return;
+    try {
+      final LocationService service = ref.read(locationServiceProvider);
+      final LocationResult result = await service
+          .currentPosition()
+          .timeout(localWriteTimeout);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _position = result.position;
+        _locationMessage = locationErrorMessage(
+          ref.read(stringsProvider),
+          result.status,
+        );
+        _canOpenSettings =
+            result.status == LocationOutcomeStatus.permissionDeniedForever;
+      });
+      final LocationPosition? position = result.position;
+      if (position == null) {
+        return;
+      }
+      final LatLng point = LatLng(position.latitude, position.longitude);
+      if (addVertex) {
+        _controller.addVertex(point);
+      }
+      _mapController.move(point, 16);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _locationMessage = localizedErrorMessage(error, strings);
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _locating = false);
+      }
     }
-    setState(() {
-      _locating = false;
-      _position = result.position;
-      _locationMessage = locationErrorMessage(
-        ref.read(stringsProvider),
-        result.status,
-      );
-      _canOpenSettings =
-          result.status == LocationOutcomeStatus.permissionDeniedForever;
-    });
-    final LocationPosition? position = result.position;
-    if (position == null) {
-      return;
-    }
-    final LatLng point = LatLng(position.latitude, position.longitude);
-    if (addVertex) {
-      _controller.addVertex(point);
-    }
-    _mapController.move(point, 16);
   }
 
   Future<void> _openSettings() async {
-    final LocationService service = ref.read(locationServiceProvider);
-    final bool opened = await service.openAppSettings();
-    if (!mounted) {
-      return;
-    }
-    if (!opened) {
-      setState(() {
-        _locationMessage = ref
-            .read(stringsProvider)
-            .locationSettingsUnavailable;
-        _canOpenSettings = false;
-      });
+    try {
+      final LocationService service = ref.read(locationServiceProvider);
+      final bool opened = await service
+          .openAppSettings()
+          .timeout(localWriteTimeout);
+      if (!mounted) {
+        return;
+      }
+      if (!opened) {
+        setState(() {
+          _locationMessage = ref
+              .read(stringsProvider)
+              .locationSettingsUnavailable;
+          _canOpenSettings = false;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _locationMessage = localizedErrorMessage(
+            error,
+            ref.read(stringsProvider),
+          );
+          _canOpenSettings = false;
+        });
+      }
     }
   }
 
@@ -176,6 +208,24 @@ class _PlotBoundaryEditorPageState
         return strings.plotBoundaryAreaTooLarge;
       case PlotGeometryError.coordinatesOutOfBounds:
         return strings.plotBoundaryOutOfBounds;
+    }
+  }
+
+  void _finishBoundary(AppLocalizations strings) {
+    if (_closing || !_controller.isValid) {
+      return;
+    }
+    try {
+      final PlotGeometry? geometry = _controller.geometry;
+      AppHaptics.trigger(AppHapticType.success);
+      _close(geometry);
+    } catch (error) {
+      _closing = false;
+      if (mounted) {
+        setState(() {
+          _locationMessage = localizedErrorMessage(error, strings);
+        });
+      }
     }
   }
 
@@ -375,11 +425,8 @@ class _PlotBoundaryEditorPageState
                           AppButton(
                             key: const Key('boundary_finish'),
                             label: strings.plotBoundaryFinish,
-                            onPressed: _controller.isValid
-                                ? () {
-                                    AppHaptics.trigger(AppHapticType.success);
-                                    _close(_controller.geometry);
-                                  }
+                            onPressed: _controller.isValid && !_closing
+                                ? () => _finishBoundary(strings)
                                 : null,
                           ),
                           if (_controller.hadBoundary) ...<Widget>[

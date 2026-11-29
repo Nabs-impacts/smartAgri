@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
+import '../../../core/network/error_messages.dart';
+import '../../../design_system/components/app_async_view.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../core/haptics/app_haptics.dart';
 import '../../../design_system/components/app_card.dart';
@@ -45,6 +47,7 @@ class CycleDetailPage extends ConsumerStatefulWidget {
 class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
   bool _comparisonRequested = false;
   CycleComparison? _comparison;
+  bool _busy = false;
 
   @override
   Widget build(BuildContext context) {
@@ -59,8 +62,12 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
           if (cycle.value != null)
             PopupMenuButton<String>(
               key: const Key('cycle_actions'),
+              enabled: !_busy,
               icon: const Icon(AppIcons.more),
               onSelected: (String value) {
+                if (_busy) {
+                  return;
+                }
                 if (value == 'edit') {
                   context.push('/cycles/${cycle.value!.id}/edit');
                 } else {
@@ -74,6 +81,7 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
                 ),
                 PopupMenuItem<String>(
                   value: 'delete',
+                  enabled: !_busy,
                   child: Text(strings.farmDelete),
                 ),
               ],
@@ -81,18 +89,22 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
         ],
       ),
       body: SafeArea(
-        child: cycle.when(
-          loading: () => const Padding(
+        child: AppAsyncView<Cycle>(
+          value: cycle,
+          onRetry: () => ref.invalidate(cycleProvider(widget.cycleId)),
+          loadingBuilder: (BuildContext context) => const Padding(
             padding: EdgeInsets.all(AppSpacing.xl),
             child: SkeletonList(keyPrefix: 'cycle_detail_skeleton'),
           ),
-          error: (Object error, StackTrace stackTrace) => _NotFoundView(
-            strings: strings,
-            message: error is CycleDomainException
-                ? cycleDomainErrorMessage(strings, error)
-                : strings.errorGeneric,
-          ),
-          data: (Cycle data) {
+          errorBuilder:
+              (BuildContext context, Object error, StackTrace? stackTrace) =>
+                  _NotFoundView(
+                    strings: strings,
+                    message: error is CycleDomainException
+                        ? cycleDomainErrorMessage(strings, error)
+                        : localizedErrorMessage(error, strings),
+                  ),
+          builder: (BuildContext context, Cycle data) {
             _maybeLoadComparison(data);
             return _buildData(context, strings, data);
           },
@@ -146,7 +158,10 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
                 key: const Key('cycle_start'),
                 label: strings.cycleStart,
                 size: AppButtonSize.compact,
-                onPressed: () => _changeStatus(CycleStatus.growing),
+                loading: _busy,
+                onPressed: _busy
+                    ? null
+                    : () => _changeStatus(CycleStatus.growing),
               ),
             if (cycle.status == CycleStatus.growing)
               AppButton(
@@ -154,7 +169,7 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
                 label: strings.cycleFail,
                 size: AppButtonSize.compact,
                 variant: AppButtonVariant.outlined,
-                onPressed: _confirmFail,
+                onPressed: _busy ? null : _confirmFail,
               ),
             if (canHarvest)
               AppButton(
@@ -234,17 +249,31 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
   }
 
   Future<void> _changeStatus(CycleStatus status) async {
+    if (_busy) {
+      return;
+    }
     final AppLocalizations strings = ref.read(stringsProvider);
+    setState(() => _busy = true);
     try {
       await ref
           .read(cycleProvider(widget.cycleId).notifier)
-          .updateCycle(status: status);
-    } on CycleDomainException catch (error) {
-      _showMessage(cycleDomainErrorMessage(strings, error));
+          .updateCycle(status: status)
+          .timeout(localWriteTimeout);
+    } catch (error) {
+      if (mounted) {
+        _showMessage(_errorMessage(strings, error));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
   Future<void> _confirmFail() async {
+    if (_busy) {
+      return;
+    }
     final AppLocalizations strings = ref.read(stringsProvider);
     final bool? confirmed = await showDialog<bool>(
       context: context,
@@ -268,12 +297,15 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
         );
       },
     );
-    if (confirmed == true) {
+    if (confirmed == true && mounted) {
       await _changeStatus(CycleStatus.failed);
     }
   }
 
   Future<void> _confirmDelete(Cycle cycle) async {
+    if (_busy) {
+      return;
+    }
     final AppLocalizations strings = ref.read(stringsProvider);
     final bool? confirmed = await showDialog<bool>(
       context: context,
@@ -297,11 +329,15 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
         );
       },
     );
-    if (confirmed != true) {
+    if (confirmed != true || !mounted || _busy) {
       return;
     }
+    setState(() => _busy = true);
     try {
-      await ref.read(cycleProvider(widget.cycleId).notifier).deleteCycle();
+      await ref
+          .read(cycleProvider(widget.cycleId).notifier)
+          .deleteCycle()
+          .timeout(localWriteTimeout);
       if (!mounted) {
         return;
       }
@@ -310,12 +346,21 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
       } else {
         context.go('/plots/${cycle.plotId}');
       }
-    } on CycleDomainException catch (error) {
-      _showMessage(cycleDomainErrorMessage(strings, error));
+    } catch (error) {
+      if (mounted) {
+        _showMessage(_errorMessage(strings, error));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
   Future<void> _confirmDeleteEntry(Cycle cycle, TimelineEntry entry) async {
+    if (_busy) {
+      return;
+    }
     final AppLocalizations strings = ref.read(stringsProvider);
     final bool? confirmed = await showDialog<bool>(
       context: context,
@@ -339,22 +384,41 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
         );
       },
     );
-    if (confirmed != true) {
+    if (confirmed != true || !mounted || _busy) {
       return;
     }
+    setState(() => _busy = true);
     try {
       if (entry is ActivityTimelineEntry) {
         await ref
             .read(activitiesProvider(cycle.id).notifier)
-            .deleteActivity(entry.activity.id);
+            .deleteActivity(entry.activity.id)
+            .timeout(localWriteTimeout);
       } else if (entry is HarvestTimelineEntry) {
         await ref
             .read(harvestsProvider(cycle.id).notifier)
-            .deleteHarvest(entry.harvest.id);
+            .deleteHarvest(entry.harvest.id)
+            .timeout(localWriteTimeout);
       }
-    } on CycleDomainException catch (error) {
-      _showMessage(cycleDomainErrorMessage(strings, error));
+    } catch (error) {
+      if (mounted) {
+        _showMessage(_errorMessage(strings, error));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
+  }
+
+  String _errorMessage(AppLocalizations strings, Object error) {
+    return localizedErrorMessage(
+      error,
+      strings,
+      domainMessage: (Object err) => err is CycleDomainException
+          ? cycleDomainErrorMessage(strings, err)
+          : null,
+    );
   }
 
   void _openEntry(TimelineEntry entry) {

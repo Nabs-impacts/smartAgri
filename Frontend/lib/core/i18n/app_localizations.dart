@@ -3229,6 +3229,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous avez atteint la limite de votre formule.'**
   String get errorQuotaExceededNoLimit;
+
+  /// No description provided for @errorSlowLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ça prend plus de temps que prévu'**
+  String get errorSlowLoading;
+
+  /// No description provided for @diagnosticPhotoCompressionTimeout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le traitement de cette photo prend trop de temps. Veuillez réessayer.'**
+  String get diagnosticPhotoCompressionTimeout;
 }
 
 class _AppLocalizationsDelegate

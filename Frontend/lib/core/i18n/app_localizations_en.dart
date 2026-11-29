@@ -1809,4 +1809,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorQuotaExceededNoLimit => 'You have reached your plan limit.';
+
+  @override
+  String get errorSlowLoading => 'Taking longer than expected';
+
+  @override
+  String get diagnosticPhotoCompressionTimeout =>
+      'Processing this photo is taking too long. Please try again.';
 }

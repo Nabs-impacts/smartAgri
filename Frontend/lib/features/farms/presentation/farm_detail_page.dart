@@ -1,12 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
-import '../../../core/network/api_error_messages.dart';
-import '../../../core/network/api_exception.dart';
+import '../../../core/network/error_messages.dart';
 import '../../../core/haptics/app_haptics.dart';
+import '../../../design_system/components/app_async_view.dart';
 import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_staggered_entrance.dart';
@@ -20,22 +22,30 @@ import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/domain/admin_area.dart';
 import '../data/farms_providers.dart';
 import '../domain/farm.dart';
+import '../domain/farms_exception.dart';
 import '../domain/plot.dart';
 import 'farm_display.dart';
 import '../../../design_system/app_icons.dart';
 
-class FarmDetailPage extends ConsumerWidget {
+class FarmDetailPage extends ConsumerStatefulWidget {
   const FarmDetailPage({required this.farmId, super.key});
 
   final String farmId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FarmDetailPage> createState() => _FarmDetailPageState();
+}
+
+class _FarmDetailPageState extends ConsumerState<FarmDetailPage> {
+  bool _deleting = false;
+
+  @override
+  Widget build(BuildContext context) {
     final AppLocalizations strings = ref.watch(stringsProvider);
     final AsyncValue<List<Farm>> farms = ref.watch(farmsProvider);
     Farm? farm;
     for (final Farm item in farms.value ?? <Farm>[]) {
-      if (item.id == farmId) {
+      if (item.id == widget.farmId) {
         farm = item;
         break;
       }
@@ -58,7 +68,7 @@ class FarmDetailPage extends ConsumerWidget {
                       children: <Widget>[
                         Text(
                           farms.hasError
-                              ? strings.errorGeneric
+                              ? localizedErrorMessage(farms.error!, strings)
                               : strings.farmNotFound,
                           style: AppTextStyles.body,
                           textAlign: TextAlign.center,
@@ -91,12 +101,16 @@ class FarmDetailPage extends ConsumerWidget {
         actions: <Widget>[
           PopupMenuButton<String>(
             key: const Key('farm_actions'),
+            enabled: !_deleting,
             icon: const Icon(AppIcons.more),
             onSelected: (String value) {
+              if (_deleting) {
+                return;
+              }
               if (value == 'edit') {
                 context.push('/farms/${currentFarm.id}/edit');
               } else {
-                _confirmDelete(context, ref, strings, currentFarm);
+                _confirmDelete(strings, currentFarm);
               }
             },
             itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
@@ -106,6 +120,7 @@ class FarmDetailPage extends ConsumerWidget {
               ),
               PopupMenuItem<String>(
                 value: 'delete',
+                enabled: !_deleting,
                 child: Text(strings.farmDelete),
               ),
             ],
@@ -115,10 +130,12 @@ class FarmDetailPage extends ConsumerWidget {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
-            await ref.read(farmsProvider.notifier).refresh();
-            await ref
-                .read(farmPlotsProvider(currentFarm.id).notifier)
-                .refresh();
+            try {
+              await Future.wait(<Future<void>>[
+                ref.read(farmsProvider.notifier).refresh(),
+                ref.read(farmPlotsProvider(currentFarm.id).notifier).refresh(),
+              ]).timeout(refreshGestureTimeout);
+            } catch (_) {}
           },
           child: ListView(
             key: const Key('farm_detail_scroll'),
@@ -161,40 +178,47 @@ class FarmDetailPage extends ConsumerWidget {
                   AppTextButton(
                     key: const Key('farm_add_plot'),
                     label: strings.plotAdd,
-                    onPressed: () =>
-                        context.push('/farms/${currentFarm.id}/plots/new'),
+                    onPressed: _deleting
+                        ? null
+                        : () =>
+                              context.push('/farms/${currentFarm.id}/plots/new'),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              if (plots.isLoading && plots.value == null)
-                const SkeletonList(count: 2, keyPrefix: 'farm_plots_skeleton')
-              else if (plots.hasError && plots.value == null)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    AppErrorBanner(
-                      message: plots.error is ApiException
-                          ? apiErrorMessage(
-                              plots.error! as ApiException,
-                              strings,
-                            )
-                          : strings.errorGeneric,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Center(
-                      child: AppTextButton(
-                        key: const Key('farm_plots_retry'),
-                        label: strings.retry,
-                        onPressed: () => ref
-                            .read(farmPlotsProvider(currentFarm.id).notifier)
-                            .refresh(),
-                      ),
-                    ),
-                  ],
-                )
-              else if ((plots.value ?? <Plot>[]).isEmpty)
-                AppCard(
+              AppAsyncView<List<Plot>>(
+                value: plots,
+                onRetry: () => ref
+                    .read(farmPlotsProvider(currentFarm.id).notifier)
+                    .refresh(),
+                loadingBuilder: (BuildContext context) => const SkeletonList(
+                  count: 2,
+                  keyPrefix: 'farm_plots_skeleton',
+                ),
+                errorBuilder:
+                    (BuildContext context, Object error, StackTrace? stack) =>
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            AppErrorBanner(
+                              message: localizedErrorMessage(error, strings),
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            Center(
+                              child: AppTextButton(
+                                key: const Key('farm_plots_retry'),
+                                label: strings.retry,
+                                onPressed: () => ref
+                                    .read(
+                                      farmPlotsProvider(currentFarm.id).notifier,
+                                    )
+                                    .refresh(),
+                              ),
+                            ),
+                          ],
+                        ),
+                isEmpty: (List<Plot> items) => items.isEmpty,
+                emptyBuilder: (BuildContext context) => AppCard(
                   child: Text(
                     strings.plotsEmpty,
                     key: const Key('farm_plots_empty'),
@@ -203,18 +227,19 @@ class FarmDetailPage extends ConsumerWidget {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                )
-              else
-                AppStaggeredEntrance(
-                  children: <Widget>[
-                    for (final Plot plot in plots.value!)
-                      _PlotTile(
-                        strings: strings,
-                        plot: plot,
-                        onTap: () => context.push('/plots/${plot.id}'),
-                      ),
-                  ],
                 ),
+                builder: (BuildContext context, List<Plot> items) =>
+                    AppStaggeredEntrance(
+                      children: <Widget>[
+                        for (final Plot plot in items)
+                          _PlotTile(
+                            strings: strings,
+                            plot: plot,
+                            onTap: () => context.push('/plots/${plot.id}'),
+                          ),
+                      ],
+                    ),
+              ),
             ],
           ),
         ),
@@ -222,12 +247,10 @@ class FarmDetailPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmDelete(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations strings,
-    Farm farm,
-  ) async {
+  Future<void> _confirmDelete(AppLocalizations strings, Farm farm) async {
+    if (_deleting) {
+      return;
+    }
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) {
@@ -250,10 +273,34 @@ class FarmDetailPage extends ConsumerWidget {
         );
       },
     );
-    if (confirmed == true) {
-      await ref.read(farmsProvider.notifier).deleteFarm(farm.id);
-      if (context.mounted) {
+    if (confirmed != true || !mounted || _deleting) {
+      return;
+    }
+    setState(() => _deleting = true);
+    try {
+      await ref
+          .read(farmsProvider.notifier)
+          .deleteFarm(farm.id)
+          .timeout(localWriteTimeout);
+      if (mounted) {
         context.pop();
+      }
+    } catch (error) {
+      if (mounted) {
+        final String message = localizedErrorMessage(
+          error,
+          strings,
+          domainMessage: (Object err) => err is FarmsDomainException
+              ? farmsDomainErrorMessage(strings, err)
+              : null,
+        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _deleting = false);
       }
     }
   }

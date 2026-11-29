@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +10,7 @@ import '../../core/i18n/language_controller.dart';
 import '../../core/i18n/strings_provider.dart';
 import '../../core/network/api_error_messages.dart';
 import '../../core/network/api_exception.dart';
+import '../../core/network/error_messages.dart';
 import '../../core/phone/niger_phone.dart';
 import '../../core/sync/sync_providers.dart';
 import '../../core/sync/sync_status.dart';
@@ -39,6 +42,7 @@ class ProfilePage extends ConsumerWidget {
     final AsyncValue<MeData?> me = ref.watch(meProvider);
     final bool stale = ref.watch(meStaleProvider);
     final MeData? data = me.value;
+    final bool loggingOut = ref.watch(logoutInProgressProvider);
 
     return Scaffold(
       backgroundColor: context.palette.background,
@@ -73,7 +77,14 @@ class ProfilePage extends ConsumerWidget {
               ),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: () => ref.read(meProvider.notifier).refresh(),
+                onRefresh: () async {
+                  try {
+                    await ref
+                        .read(meProvider.notifier)
+                        .refresh()
+                        .timeout(refreshGestureTimeout);
+                  } catch (_) {}
+                },
                 child: ListView(
                   key: const Key('profile_scroll'),
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -152,7 +163,10 @@ class ProfilePage extends ConsumerWidget {
                           key: const Key('profile_logout'),
                           label: strings.profileLogout,
                           variant: AppButtonVariant.outlined,
-                          onPressed: () => confirmLogout(context, ref, strings),
+                          loading: loggingOut,
+                          onPressed: loggingOut
+                              ? null
+                              : () => confirmLogout(context, ref, strings),
                         ),
                       ),
                     ],
@@ -593,26 +607,42 @@ class _PrivacySectionState extends ConsumerState<_PrivacySection> {
     if (_exporting) {
       return;
     }
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     setState(() => _exporting = true);
     try {
       final DataExport export = await ref
           .read(privacyRepositoryProvider)
-          .exportData();
+          .exportData()
+          .timeout(networkActionTimeout);
       await ref
           .read(dataExporterProvider)
           .saveOrShare(export.bytes, export.fileName);
-      messenger.showSnackBar(
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(widget.strings.privacyExportSuccess)),
       );
     } on ApiException catch (error) {
-      messenger.showSnackBar(
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(apiErrorMessage(error, widget.strings))),
       );
+    } on TimeoutException {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(widget.strings.errorTimeout)));
     } catch (_) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(widget.strings.privacyExportError)),
-      );
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(widget.strings.privacyExportError)));
     } finally {
       if (mounted) {
         setState(() => _exporting = false);

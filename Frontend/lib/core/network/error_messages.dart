@@ -1,5 +1,11 @@
+import 'dart:async';
+
 import '../i18n/app_localizations.dart';
 import 'api_exception.dart';
+
+const Duration networkActionTimeout = Duration(seconds: 45);
+const Duration localWriteTimeout = Duration(seconds: 15);
+const Duration refreshGestureTimeout = Duration(seconds: 20);
 
 const Set<String> knownApiErrorCodes = <String>{
   'VALIDATION_ERROR',
@@ -18,9 +24,28 @@ const Set<String> knownApiErrorCodes = <String>{
   'INVALID_PHONE',
   'PLOT_NOT_SYNCED',
   'IMAGE_PROCESSING',
+  'IMAGE_COMPRESSION_TIMEOUT',
   'PHOTO_UPLOAD_FAILED',
   'ACCOUNT_OWNER_CONFLICT',
 };
+
+String localizedErrorMessage(
+  Object error,
+  AppLocalizations strings, {
+  String? Function(Object error)? domainMessage,
+}) {
+  if (error is ApiException) {
+    return apiErrorMessage(error, strings);
+  }
+  if (error is TimeoutException) {
+    return strings.errorTimeout;
+  }
+  final String? domain = domainMessage?.call(error);
+  if (domain != null) {
+    return domain;
+  }
+  return strings.errorGeneric;
+}
 
 String apiErrorMessage(ApiException exception, AppLocalizations strings) {
   final String? localized = apiErrorMessageForCode(
@@ -87,6 +112,8 @@ String? apiErrorMessageForCode(
       return strings.diagnosticPlotNotSynced;
     case 'IMAGE_PROCESSING':
       return strings.diagnosticPhotoProcessingFailed;
+    case 'IMAGE_COMPRESSION_TIMEOUT':
+      return strings.diagnosticPhotoCompressionTimeout;
     case 'PHOTO_UPLOAD_FAILED':
       return strings.diagnosticPhotoUploadFailed;
     case 'ACCOUNT_OWNER_CONFLICT':

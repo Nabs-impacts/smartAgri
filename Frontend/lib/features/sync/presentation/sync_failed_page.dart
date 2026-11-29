@@ -4,8 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
+import '../../../core/network/error_messages.dart';
 import '../../../core/sync/outbox.dart';
 import '../../../core/sync/sync_providers.dart';
+import '../../../core/sync/sync_service.dart';
+import '../../../design_system/components/app_async_view.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_screen_bar.dart';
@@ -14,11 +17,18 @@ import '../../../design_system/components/app_text_button.dart';
 import '../../../design_system/tokens.dart';
 import '../../../design_system/app_palette.dart';
 
-class SyncFailedPage extends ConsumerWidget {
+class SyncFailedPage extends ConsumerStatefulWidget {
   const SyncFailedPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SyncFailedPage> createState() => _SyncFailedPageState();
+}
+
+class _SyncFailedPageState extends ConsumerState<SyncFailedPage> {
+  bool _retryingAll = false;
+
+  @override
+  Widget build(BuildContext context) {
     final AppLocalizations strings = ref.watch(stringsProvider);
     final AsyncValue<List<PendingChangeRow>> changes = ref.watch(
       failedChangesProvider,
@@ -27,19 +37,15 @@ class SyncFailedPage extends ConsumerWidget {
       backgroundColor: context.palette.background,
       appBar: AppScreenBar(title: strings.syncFailedTitle),
       body: SafeArea(
-        child: changes.when(
-          loading: () => const Padding(
+        child: AppAsyncView<List<PendingChangeRow>>(
+          value: changes,
+          onRetry: () => ref.invalidate(failedChangesProvider),
+          loadingBuilder: (BuildContext context) => const Padding(
             padding: EdgeInsets.all(AppSpacing.xl),
             child: SkeletonList(keyPrefix: 'sync_failed_skeleton'),
           ),
-          error: (Object error, StackTrace stackTrace) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Text(strings.errorGeneric, style: AppTextStyles.body),
-            ),
-          ),
-          data: (List<PendingChangeRow> rows) =>
-              _content(context, ref, strings, rows),
+          builder: (BuildContext context, List<PendingChangeRow> rows) =>
+              _content(context, strings, rows),
         ),
       ),
     );
@@ -47,7 +53,6 @@ class SyncFailedPage extends ConsumerWidget {
 
   Widget _content(
     BuildContext context,
-    WidgetRef ref,
     AppLocalizations strings,
     List<PendingChangeRow> rows,
   ) {
@@ -79,7 +84,8 @@ class SyncFailedPage extends ConsumerWidget {
             key: const Key('sync_failed_retry_all'),
             label: strings.syncRetryAll,
             variant: AppButtonVariant.outlined,
-            onPressed: () => _retryAll(ref),
+            loading: _retryingAll,
+            onPressed: _retryingAll ? null : () => _retryAll(strings),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -88,6 +94,7 @@ class SyncFailedPage extends ConsumerWidget {
             key: Key('sync_failed_${row.entity}_${row.id}'),
             row: row,
             strings: strings,
+            disabled: _retryingAll,
           ),
           const SizedBox(height: AppSpacing.md),
         ],
@@ -95,11 +102,35 @@ class SyncFailedPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _retryAll(WidgetRef ref) async {
+  Future<void> _retryAll(AppLocalizations strings) async {
+    if (_retryingAll) {
+      return;
+    }
+    setState(() => _retryingAll = true);
     try {
-      await ref.read(outboxProvider).retryAllFailed();
-      await ref.read(syncRunnerProvider)();
-    } catch (_) {}
+      await ref
+          .read(outboxProvider)
+          .retryAllFailed()
+          .timeout(localWriteTimeout);
+      final SyncResult result = await ref
+          .read(syncRunnerProvider)()
+          .timeout(networkActionTimeout);
+      if (result.error != null && mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(strings.syncErrorBanner)));
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizedErrorMessage(error, strings))),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _retryingAll = false);
+      }
+    }
   }
 }
 
@@ -107,11 +138,13 @@ class _FailedChangeTile extends ConsumerStatefulWidget {
   const _FailedChangeTile({
     required this.row,
     required this.strings,
+    this.disabled = false,
     super.key,
   });
 
   final PendingChangeRow row;
   final AppLocalizations strings;
+  final bool disabled;
 
   @override
   ConsumerState<_FailedChangeTile> createState() => _FailedChangeTileState();
@@ -119,6 +152,7 @@ class _FailedChangeTile extends ConsumerStatefulWidget {
 
 class _FailedChangeTileState extends ConsumerState<_FailedChangeTile> {
   late final Future<String?> _nameFuture = _loadName();
+  bool _busy = false;
 
   Future<String?> _loadName() async {
     final AppDatabase database = ref.read(appDatabaseProvider);
@@ -147,6 +181,7 @@ class _FailedChangeTileState extends ConsumerState<_FailedChangeTile> {
   Widget build(BuildContext context) {
     final AppLocalizations strings = widget.strings;
     final PendingChangeRow row = widget.row;
+    final bool actionsDisabled = _busy || widget.disabled;
     final String error = (row.lastError == null || row.lastError!.isEmpty)
         ? strings.syncUnknownError
         : row.lastError!;
@@ -197,14 +232,14 @@ class _FailedChangeTileState extends ConsumerState<_FailedChangeTile> {
               AppTextButton(
                 key: Key('sync_failed_retry_${row.entity}_${row.id}'),
                 label: strings.retry,
-                onPressed: () => _retry(ref),
+                onPressed: actionsDisabled ? null : _retry,
               ),
               const SizedBox(width: AppSpacing.sm),
               AppTextButton(
                 key: Key('sync_failed_discard_${row.entity}_${row.id}'),
                 label: strings.syncDiscard,
                 variant: AppTextButtonVariant.muted,
-                onPressed: () => _discard(context, ref),
+                onPressed: actionsDisabled ? null : _discard,
               ),
             ],
           ),
@@ -213,53 +248,96 @@ class _FailedChangeTileState extends ConsumerState<_FailedChangeTile> {
     );
   }
 
-  Future<void> _retry(WidgetRef ref) async {
+  Future<void> _retry() async {
+    if (_busy || widget.disabled) {
+      return;
+    }
+    setState(() => _busy = true);
     try {
       await ref
           .read(outboxProvider)
-          .retryFailed(widget.row.entity, widget.row.id);
-      await ref.read(syncRunnerProvider)();
-    } catch (_) {}
+          .retryFailed(widget.row.entity, widget.row.id)
+          .timeout(localWriteTimeout);
+      final SyncResult result = await ref
+          .read(syncRunnerProvider)()
+          .timeout(networkActionTimeout);
+      if (result.error != null && mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(widget.strings.syncErrorBanner)));
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizedErrorMessage(error, widget.strings))),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
   }
 
-  Future<void> _discard(BuildContext context, WidgetRef ref) async {
-    final PendingChangeRow row = widget.row;
-    final AppLocalizations strings = widget.strings;
-    final bool confirmed = await ref
-        .read(appDatabaseProvider)
-        .hasServerVersion(row.entity, row.id);
-    if (!context.mounted) {
+  Future<void> _discard() async {
+    if (_busy || widget.disabled) {
       return;
     }
-    final String message = row.op == 'delete'
-        ? strings.syncDiscardDelete
-        : confirmed
-        ? strings.syncDiscardConfirmed
-        : strings.syncDiscardUnconfirmed;
-    final bool? result = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: Text(strings.syncDiscardTitle),
-          content: Text(message),
-          actions: <Widget>[
-            AppTextButton(
-              key: const Key('sync_discard_cancel'),
-              label: strings.profileLogoutCancel,
-              variant: AppTextButtonVariant.muted,
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-            ),
-            AppTextButton(
-              key: const Key('sync_discard_confirm'),
-              label: strings.syncDiscardConfirm,
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-            ),
-          ],
+    final PendingChangeRow row = widget.row;
+    final AppLocalizations strings = widget.strings;
+    setState(() => _busy = true);
+    try {
+      final bool confirmed = await ref
+          .read(appDatabaseProvider)
+          .hasServerVersion(row.entity, row.id)
+          .timeout(localWriteTimeout);
+      if (!mounted) {
+        return;
+      }
+      final String message = row.op == 'delete'
+          ? strings.syncDiscardDelete
+          : confirmed
+          ? strings.syncDiscardConfirmed
+          : strings.syncDiscardUnconfirmed;
+      final bool? result = await showDialog<bool>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: Text(strings.syncDiscardTitle),
+            content: Text(message),
+            actions: <Widget>[
+              AppTextButton(
+                key: const Key('sync_discard_cancel'),
+                label: strings.profileLogoutCancel,
+                variant: AppTextButtonVariant.muted,
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+              ),
+              AppTextButton(
+                key: const Key('sync_discard_confirm'),
+                label: strings.syncDiscardConfirm,
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+              ),
+            ],
+          );
+        },
+      );
+      if (result != true || !mounted) {
+        return;
+      }
+      await ref
+          .read(outboxProvider)
+          .discardFailed(row.entity, row.id)
+          .timeout(localWriteTimeout);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizedErrorMessage(error, strings))),
         );
-      },
-    );
-    if (result == true) {
-      await ref.read(outboxProvider).discardFailed(row.entity, row.id);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 }

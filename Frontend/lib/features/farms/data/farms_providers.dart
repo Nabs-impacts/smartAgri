@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/stream_async_notifier.dart';
 import '../../../core/network/api_exception.dart';
 import '../domain/farm.dart';
 import '../domain/plot.dart';
@@ -8,17 +9,15 @@ import 'farms_repository.dart';
 
 class FarmsController extends AsyncNotifier<List<Farm>> {
   @override
-  Future<List<Farm>> build() async {
+  Future<List<Farm>> build() {
     final AppDatabase database = ref.watch(appDatabaseProvider);
-    final Stream<List<FarmRow>> stream = database.watchFarms();
-    final subscription = stream.listen((List<FarmRow> rows) {
-      if (ref.mounted) {
-        state = AsyncData<List<Farm>>(rows.map(farmFromRow).toList());
-      }
-    });
-    ref.onDispose(subscription.cancel);
-    final List<FarmRow> rows = await stream.first;
-    return rows.map(farmFromRow).toList();
+    return watchStreamForAsyncNotifier<List<FarmRow>, List<Farm>>(
+      ref: ref,
+      stream: database.watchFarms(),
+      map: (List<FarmRow> rows) => rows.map(farmFromRow).toList(),
+      setState: (AsyncValue<List<Farm>> next) => state = next,
+      onEmptyClose: () => const <Farm>[],
+    );
   }
 
   Future<Farm> createFarm(
@@ -74,17 +73,15 @@ class FarmPlotsController extends AsyncNotifier<List<Plot>> {
   final String farmId;
 
   @override
-  Future<List<Plot>> build() async {
+  Future<List<Plot>> build() {
     final AppDatabase database = ref.watch(appDatabaseProvider);
-    final Stream<List<PlotRow>> stream = database.watchPlots(farmId);
-    final subscription = stream.listen((List<PlotRow> rows) {
-      if (ref.mounted) {
-        state = AsyncData<List<Plot>>(rows.map(plotFromRow).toList());
-      }
-    });
-    ref.onDispose(subscription.cancel);
-    final List<PlotRow> rows = await stream.first;
-    return rows.map(plotFromRow).toList();
+    return watchStreamForAsyncNotifier<List<PlotRow>, List<Plot>>(
+      ref: ref,
+      stream: database.watchPlots(farmId),
+      map: (List<PlotRow> rows) => rows.map(plotFromRow).toList(),
+      setState: (AsyncValue<List<Plot>> next) => state = next,
+      onEmptyClose: () => const <Plot>[],
+    );
   }
 
   Future<Plot> createPlot(
@@ -148,30 +145,21 @@ class PlotController extends AsyncNotifier<Plot> {
   final String plotId;
 
   @override
-  Future<Plot> build() async {
+  Future<Plot> build() {
     final AppDatabase database = ref.watch(appDatabaseProvider);
-    final Stream<PlotRow?> stream = database.watchPlot(plotId);
-    final subscription = stream.listen((PlotRow? row) {
-      if (ref.mounted) {
-        state = _stateFromRow(row);
-      }
-    });
-    ref.onDispose(subscription.cancel);
-    final PlotRow? row = await stream.first;
-    if (row == null || row.deletedAt != null) {
-      throw const ApiException(code: 'NOT_FOUND', message: '');
-    }
-    return plotFromRow(row);
-  }
-
-  AsyncValue<Plot> _stateFromRow(PlotRow? row) {
-    if (row == null || row.deletedAt != null) {
-      return AsyncError<Plot>(
-        const ApiException(code: 'NOT_FOUND', message: ''),
-        StackTrace.current,
-      );
-    }
-    return AsyncData<Plot>(plotFromRow(row));
+    return watchStreamForAsyncNotifier<PlotRow?, Plot>(
+      ref: ref,
+      stream: database.watchPlot(plotId),
+      map: (PlotRow? row) {
+        if (row == null || row.deletedAt != null) {
+          throw const ApiException(code: 'NOT_FOUND', message: '');
+        }
+        return plotFromRow(row);
+      },
+      setState: (AsyncValue<Plot> next) => state = next,
+      onEmptyClose: () =>
+          throw const ApiException(code: 'NOT_FOUND', message: ''),
+    );
   }
 }
 

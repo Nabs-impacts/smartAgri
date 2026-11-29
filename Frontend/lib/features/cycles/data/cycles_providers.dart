@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/stream_async_notifier.dart';
 import '../domain/activity.dart';
 import '../domain/activity_type.dart';
 import '../domain/cycle.dart';
@@ -17,17 +18,15 @@ class CyclesController extends AsyncNotifier<List<Cycle>> {
   final String plotId;
 
   @override
-  Future<List<Cycle>> build() async {
+  Future<List<Cycle>> build() {
     final AppDatabase database = ref.watch(appDatabaseProvider);
-    final Stream<List<CropCycleRow>> stream = database.watchCycles(plotId);
-    final subscription = stream.listen((List<CropCycleRow> rows) {
-      if (ref.mounted) {
-        state = AsyncData<List<Cycle>>(rows.map(cycleFromRow).toList());
-      }
-    });
-    ref.onDispose(subscription.cancel);
-    final List<CropCycleRow> rows = await stream.first;
-    return rows.map(cycleFromRow).toList();
+    return watchStreamForAsyncNotifier<List<CropCycleRow>, List<Cycle>>(
+      ref: ref,
+      stream: database.watchCycles(plotId),
+      map: (List<CropCycleRow> rows) => rows.map(cycleFromRow).toList(),
+      setState: (AsyncValue<List<Cycle>> next) => state = next,
+      onEmptyClose: () => const <Cycle>[],
+    );
   }
 
   Future<Cycle> createCycle(
@@ -101,30 +100,20 @@ class CycleController extends AsyncNotifier<Cycle> {
   final String cycleId;
 
   @override
-  Future<Cycle> build() async {
+  Future<Cycle> build() {
     final AppDatabase database = ref.watch(appDatabaseProvider);
-    final Stream<CropCycleRow?> stream = database.watchCycle(cycleId);
-    final subscription = stream.listen((CropCycleRow? row) {
-      if (ref.mounted) {
-        state = _stateFromRow(row);
-      }
-    });
-    ref.onDispose(subscription.cancel);
-    final CropCycleRow? row = await stream.first;
-    if (row == null) {
-      throw const CycleDomainException('cycle_not_found');
-    }
-    return cycleFromRow(row);
-  }
-
-  AsyncValue<Cycle> _stateFromRow(CropCycleRow? row) {
-    if (row == null) {
-      return AsyncError<Cycle>(
-        const CycleDomainException('cycle_not_found'),
-        StackTrace.current,
-      );
-    }
-    return AsyncData<Cycle>(cycleFromRow(row));
+    return watchStreamForAsyncNotifier<CropCycleRow?, Cycle>(
+      ref: ref,
+      stream: database.watchCycle(cycleId),
+      map: (CropCycleRow? row) {
+        if (row == null) {
+          throw const CycleDomainException('cycle_not_found');
+        }
+        return cycleFromRow(row);
+      },
+      setState: (AsyncValue<Cycle> next) => state = next,
+      onEmptyClose: () => throw const CycleDomainException('cycle_not_found'),
+    );
   }
 
   Future<Cycle> updateCycle({
@@ -161,19 +150,15 @@ class ActivitiesController extends AsyncNotifier<List<Activity>> {
   final String cycleId;
 
   @override
-  Future<List<Activity>> build() async {
+  Future<List<Activity>> build() {
     final AppDatabase database = ref.watch(appDatabaseProvider);
-    final Stream<List<FarmActivityRow>> stream = database.watchActivities(
-      cycleId,
+    return watchStreamForAsyncNotifier<List<FarmActivityRow>, List<Activity>>(
+      ref: ref,
+      stream: database.watchActivities(cycleId),
+      map: (List<FarmActivityRow> rows) => rows.map(activityFromRow).toList(),
+      setState: (AsyncValue<List<Activity>> next) => state = next,
+      onEmptyClose: () => const <Activity>[],
     );
-    final subscription = stream.listen((List<FarmActivityRow> rows) {
-      if (ref.mounted) {
-        state = AsyncData<List<Activity>>(rows.map(activityFromRow).toList());
-      }
-    });
-    ref.onDispose(subscription.cancel);
-    final List<FarmActivityRow> rows = await stream.first;
-    return rows.map(activityFromRow).toList();
   }
 
   Future<Activity> createActivity(
@@ -242,17 +227,15 @@ class HarvestsController extends AsyncNotifier<List<Harvest>> {
   final String cycleId;
 
   @override
-  Future<List<Harvest>> build() async {
+  Future<List<Harvest>> build() {
     final AppDatabase database = ref.watch(appDatabaseProvider);
-    final Stream<List<HarvestRow>> stream = database.watchHarvests(cycleId);
-    final subscription = stream.listen((List<HarvestRow> rows) {
-      if (ref.mounted) {
-        state = AsyncData<List<Harvest>>(rows.map(harvestFromRow).toList());
-      }
-    });
-    ref.onDispose(subscription.cancel);
-    final List<HarvestRow> rows = await stream.first;
-    return rows.map(harvestFromRow).toList();
+    return watchStreamForAsyncNotifier<List<HarvestRow>, List<Harvest>>(
+      ref: ref,
+      stream: database.watchHarvests(cycleId),
+      map: (List<HarvestRow> rows) => rows.map(harvestFromRow).toList(),
+      setState: (AsyncValue<List<Harvest>> next) => state = next,
+      onEmptyClose: () => const <Harvest>[],
+    );
   }
 
   Future<Harvest> createHarvest(
@@ -319,17 +302,17 @@ class PlotTimelineController extends AsyncNotifier<List<TimelineEntry>> {
   final String plotId;
 
   @override
-  Future<List<TimelineEntry>> build() async {
+  Future<List<TimelineEntry>> build() {
     final Stream<List<TimelineEntry>> stream = ref
         .watch(cyclesRepositoryProvider)
         .watchPlotTimeline(plotId);
-    final subscription = stream.listen((List<TimelineEntry> entries) {
-      if (ref.mounted) {
-        state = AsyncData<List<TimelineEntry>>(entries);
-      }
-    });
-    ref.onDispose(subscription.cancel);
-    return stream.first;
+    return watchStreamForAsyncNotifier<List<TimelineEntry>, List<TimelineEntry>>(
+      ref: ref,
+      stream: stream,
+      map: (List<TimelineEntry> entries) => entries,
+      setState: (AsyncValue<List<TimelineEntry>> next) => state = next,
+      onEmptyClose: () => const <TimelineEntry>[],
+    );
   }
 }
 
