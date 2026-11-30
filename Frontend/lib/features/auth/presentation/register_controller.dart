@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/i18n/language_controller.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/error_messages.dart';
 import '../data/auth_repository.dart';
 import '../data/pending_consents_store.dart';
 import '../domain/consent_choice.dart';
@@ -41,12 +44,21 @@ class RegisterController extends Notifier<RegisterState> {
             fullName: fullName,
             language: language,
             password: password,
-          );
-      await ref.read(pendingConsentsStoreProvider).set(phone, consents);
+          )
+          .timeout(networkActionTimeout);
+      await ref
+          .read(pendingConsentsStoreProvider)
+          .set(phone, consents)
+          .timeout(localWriteTimeout);
       if (ref.mounted) {
         state = const RegisterState();
       }
       return true;
+    } on TimeoutException {
+      if (ref.mounted) {
+        state = RegisterState(error: ApiException.timeout());
+      }
+      return false;
     } on ApiException catch (error) {
       if (ref.mounted) {
         state = RegisterState(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +8,7 @@ import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
 import '../../../core/network/api_error_messages.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/error_messages.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_error_banner.dart';
@@ -40,6 +43,9 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
   }
 
   Future<void> _delete() async {
+    if (_submitting) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     final AppLocalizations strings = ref.read(stringsProvider);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
@@ -50,7 +56,8 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
     try {
       await ref
           .read(privacyRepositoryProvider)
-          .deleteAccount(PrivacyRepository.deleteConfirmationApiValue);
+          .deleteAccount(PrivacyRepository.deleteConfirmationApiValue)
+          .timeout(networkActionTimeout);
       messenger.showSnackBar(
         SnackBar(content: Text(strings.privacyDeleteSuccess)),
       );
@@ -62,6 +69,10 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
         setState(() {
           _error = apiErrorMessage(error, strings);
         });
+      }
+    } on TimeoutException {
+      if (mounted) {
+        setState(() => _error = strings.errorTimeout);
       }
     } catch (_) {
       if (mounted) {

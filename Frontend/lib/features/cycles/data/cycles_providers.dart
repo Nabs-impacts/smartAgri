@@ -306,7 +306,10 @@ class PlotTimelineController extends AsyncNotifier<List<TimelineEntry>> {
     final Stream<List<TimelineEntry>> stream = ref
         .watch(cyclesRepositoryProvider)
         .watchPlotTimeline(plotId);
-    return watchStreamForAsyncNotifier<List<TimelineEntry>, List<TimelineEntry>>(
+    return watchStreamForAsyncNotifier<
+      List<TimelineEntry>,
+      List<TimelineEntry>
+    >(
       ref: ref,
       stream: stream,
       map: (List<TimelineEntry> entries) => entries,

@@ -116,9 +116,8 @@ class _SyncFailedPageState extends ConsumerState<SyncFailedPage> {
           .read(syncRunnerProvider)()
           .timeout(networkActionTimeout);
       if (result.error != null && mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(strings.syncErrorBanner)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(strings.syncErrorBanner)));
       }
     } catch (error) {
       if (mounted) {

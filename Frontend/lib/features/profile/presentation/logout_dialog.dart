@@ -62,7 +62,10 @@ Future<void> confirmLogout(
   );
   busy.set(true);
   try {
-    await ref.read(authRepositoryProvider).logout().timeout(networkActionTimeout);
+    await ref
+        .read(authRepositoryProvider)
+        .logout()
+        .timeout(networkActionTimeout);
   } catch (error) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/error_messages.dart';
 import '../../../core/session/session_controller.dart';
 import '../data/auth_repository.dart';
 import '../data/consent_sync_service.dart';
@@ -32,7 +33,8 @@ class OtpController extends Notifier<OtpState> {
     try {
       final AuthSession session = await ref
           .read(authRepositoryProvider)
-          .verifyOtp(phone: phone, code: code, purpose: purpose);
+          .verifyOtp(phone: phone, code: code, purpose: purpose)
+          .timeout(networkActionTimeout);
       await ref
           .read(sessionControllerProvider.notifier)
           .signedIn(session.tokens, true);
@@ -43,6 +45,11 @@ class OtpController extends Notifier<OtpState> {
         state = const OtpState();
       }
       return true;
+    } on TimeoutException {
+      if (ref.mounted) {
+        state = OtpState(error: ApiException.timeout());
+      }
+      return false;
     } on ApiException catch (error) {
       if (ref.mounted) {
         state = OtpState(error: error);
@@ -76,11 +83,17 @@ class OtpController extends Notifier<OtpState> {
     try {
       await ref
           .read(authRepositoryProvider)
-          .requestOtp(phone: phone, purpose: purpose);
+          .requestOtp(phone: phone, purpose: purpose)
+          .timeout(networkActionTimeout);
       if (ref.mounted) {
         state = const OtpState();
       }
       return true;
+    } on TimeoutException {
+      if (ref.mounted) {
+        state = OtpState(error: ApiException.timeout());
+      }
+      return false;
     } on ApiException catch (error) {
       if (ref.mounted) {
         state = OtpState(error: error);

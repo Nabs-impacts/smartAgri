@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/error_messages.dart';
 import '../../../core/session/session_controller.dart';
 import '../data/auth_repository.dart';
 import '../data/consent_sync_service.dart';
@@ -32,7 +33,8 @@ class LoginController extends Notifier<LoginState> {
     try {
       final AuthSession session = await ref
           .read(authRepositoryProvider)
-          .login(phone: phone, password: password);
+          .login(phone: phone, password: password)
+          .timeout(networkActionTimeout);
       await ref
           .read(sessionControllerProvider.notifier)
           .signedIn(session.tokens, rememberMe);
@@ -43,6 +45,11 @@ class LoginController extends Notifier<LoginState> {
         state = const LoginState();
       }
       return true;
+    } on TimeoutException {
+      if (ref.mounted) {
+        state = LoginState(error: ApiException.timeout());
+      }
+      return false;
     } on ApiException catch (error) {
       if (ref.mounted) {
         state = LoginState(error: error);
@@ -76,11 +83,17 @@ class LoginController extends Notifier<LoginState> {
     try {
       await ref
           .read(authRepositoryProvider)
-          .requestOtp(phone: phone, purpose: purpose);
+          .requestOtp(phone: phone, purpose: purpose)
+          .timeout(networkActionTimeout);
       if (ref.mounted) {
         state = const LoginState();
       }
       return true;
+    } on TimeoutException {
+      if (ref.mounted) {
+        state = LoginState(error: ApiException.timeout());
+      }
+      return false;
     } on ApiException catch (error) {
       if (ref.mounted) {
         state = LoginState(error: error);

@@ -633,16 +633,15 @@ class _PrivacySectionState extends ConsumerState<_PrivacySection> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(widget.strings.errorTimeout)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(widget.strings.errorTimeout)));
     } catch (_) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(widget.strings.privacyExportError)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(widget.strings.privacyExportError)),
+      );
     } finally {
       if (mounted) {
         setState(() => _exporting = false);

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/error_messages.dart';
 import '../data/auth_repository.dart';
 import '../domain/auth_purpose.dart';
 
@@ -47,12 +50,18 @@ class ForgotPasswordController extends Notifier<ForgotPasswordState> {
     try {
       await ref
           .read(authRepositoryProvider)
-          .requestOtp(phone: phone, purpose: AuthPurpose.resetPassword);
+          .requestOtp(phone: phone, purpose: AuthPurpose.resetPassword)
+          .timeout(networkActionTimeout);
       if (!ref.mounted) {
         return false;
       }
       state = state.copyWith(step: ForgotPasswordStep.reset, loading: false);
       return true;
+    } on TimeoutException {
+      if (ref.mounted) {
+        state = state.copyWith(loading: false, error: ApiException.timeout());
+      }
+      return false;
     } on ApiException catch (error) {
       if (ref.mounted) {
         state = state.copyWith(loading: false, error: error);
@@ -88,12 +97,18 @@ class ForgotPasswordController extends Notifier<ForgotPasswordState> {
     try {
       await ref
           .read(authRepositoryProvider)
-          .resetPassword(phone: phone, code: code, newPassword: newPassword);
+          .resetPassword(phone: phone, code: code, newPassword: newPassword)
+          .timeout(networkActionTimeout);
       if (!ref.mounted) {
         return false;
       }
       state = state.copyWith(loading: false, success: true);
       return true;
+    } on TimeoutException {
+      if (ref.mounted) {
+        state = state.copyWith(loading: false, error: ApiException.timeout());
+      }
+      return false;
     } on ApiException catch (error) {
       if (ref.mounted) {
         state = state.copyWith(loading: false, error: error);

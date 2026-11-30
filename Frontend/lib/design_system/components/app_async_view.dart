@@ -51,7 +51,8 @@ class _AppAsyncViewState<T> extends State<AppAsyncView<T>> {
   Timer? _timer;
   bool _timedOut = false;
 
-  bool get _isInitialLoading => widget.value.isLoading && !widget.value.hasValue;
+  bool get _isInitialLoading =>
+      widget.value.isLoading && !widget.value.hasValue;
 
   @override
   void initState() {

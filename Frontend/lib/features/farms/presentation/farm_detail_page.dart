@@ -180,8 +180,9 @@ class _FarmDetailPageState extends ConsumerState<FarmDetailPage> {
                     label: strings.plotAdd,
                     onPressed: _deleting
                         ? null
-                        : () =>
-                              context.push('/farms/${currentFarm.id}/plots/new'),
+                        : () => context.push(
+                            '/farms/${currentFarm.id}/plots/new',
+                          ),
                   ),
                 ],
               ),
@@ -210,7 +211,8 @@ class _FarmDetailPageState extends ConsumerState<FarmDetailPage> {
                                 label: strings.retry,
                                 onPressed: () => ref
                                     .read(
-                                      farmPlotsProvider(currentFarm.id).notifier,
+                                      farmPlotsProvider(currentFarm.id)
+                                          .notifier,
                                     )
                                     .refresh(),
                               ),
@@ -294,9 +296,8 @@ class _FarmDetailPageState extends ConsumerState<FarmDetailPage> {
               ? farmsDomainErrorMessage(strings, err)
               : null,
         );
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
       }
     } finally {
       if (mounted) {

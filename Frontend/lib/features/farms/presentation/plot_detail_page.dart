@@ -220,9 +220,8 @@ class _PlotDetailPageState extends ConsumerState<PlotDetailPage> {
               ? farmsDomainErrorMessage(strings, err)
               : null,
         );
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
       }
     } finally {
       if (mounted) {

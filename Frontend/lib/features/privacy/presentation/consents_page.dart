@@ -4,8 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
-import '../../../core/network/api_error_messages.dart';
-import '../../../core/network/api_exception.dart';
+import '../../../core/network/error_messages.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_skeleton.dart';
@@ -27,6 +26,7 @@ class ConsentsPage extends ConsumerStatefulWidget {
 
 class _ConsentsPageState extends ConsumerState<ConsentsPage> {
   String? _updateError;
+  bool _pending = false;
 
   ConsentRecord? _record(List<ConsentRecord> records, ConsentType type) {
     for (final ConsentRecord record in records) {
@@ -38,19 +38,30 @@ class _ConsentsPageState extends ConsumerState<ConsentsPage> {
   }
 
   Future<void> _set(ConsentType type, bool accepted) async {
+    if (_pending) {
+      return;
+    }
     final AppLocalizations strings = ref.read(stringsProvider);
-    setState(() => _updateError = null);
+    setState(() {
+      _pending = true;
+      _updateError = null;
+    });
     try {
-      await ref.read(consentsProvider.notifier).set(type, accepted);
+      await ref
+          .read(consentsProvider.notifier)
+          .set(type, accepted)
+          .timeout(networkActionTimeout);
     } catch (error) {
       if (!mounted) {
         return;
       }
       setState(() {
-        _updateError = error is ApiException
-            ? apiErrorMessage(error, strings)
-            : strings.privacyConsentUpdateError;
+        _updateError = localizedErrorMessage(error, strings);
       });
+    } finally {
+      if (mounted) {
+        setState(() => _pending = false);
+      }
     }
   }
 
@@ -154,7 +165,9 @@ class _ConsentsPageState extends ConsumerState<ConsentsPage> {
           title: strings.privacyDataSharingLabel,
           value: dataSharing?.accepted ?? false,
           switchKey: const Key('privacy_data_switch'),
-          onChanged: (bool value) => _set(ConsentType.dataSharingGov, value),
+          onChanged: _pending
+              ? null
+              : (bool value) => _set(ConsentType.dataSharingGov, value),
         ),
         const SizedBox(height: AppSpacing.md),
         _SwitchRow(
@@ -162,7 +175,9 @@ class _ConsentsPageState extends ConsumerState<ConsentsPage> {
           title: strings.privacyResearchLabel,
           value: research?.accepted ?? false,
           switchKey: const Key('privacy_research_switch'),
-          onChanged: (bool value) => _set(ConsentType.research, value),
+          onChanged: _pending
+              ? null
+              : (bool value) => _set(ConsentType.research, value),
         ),
       ],
     );
@@ -236,7 +251,7 @@ class _SwitchRow extends StatelessWidget {
   final String title;
   final bool value;
   final Key switchKey;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {

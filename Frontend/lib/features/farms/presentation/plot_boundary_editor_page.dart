@@ -125,9 +125,9 @@ class _PlotBoundaryEditorPageState
     });
     try {
       final LocationService service = ref.read(locationServiceProvider);
-      final LocationResult result = await service
-          .currentPosition()
-          .timeout(localWriteTimeout);
+      final LocationResult result = await service.currentPosition().timeout(
+        localWriteTimeout,
+      );
       if (!mounted) {
         return;
       }
@@ -165,9 +165,9 @@ class _PlotBoundaryEditorPageState
   Future<void> _openSettings() async {
     try {
       final LocationService service = ref.read(locationServiceProvider);
-      final bool opened = await service
-          .openAppSettings()
-          .timeout(localWriteTimeout);
+      final bool opened = await service.openAppSettings().timeout(
+        localWriteTimeout,
+      );
       if (!mounted) {
         return;
       }

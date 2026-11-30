@@ -33,9 +33,7 @@ Future<GoRouter> pumpScreenBar(
   );
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(preferences),
-      ],
+      overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
       child: MaterialApp.router(
         theme: AppTheme.light,
         locale: const Locale('fr'),

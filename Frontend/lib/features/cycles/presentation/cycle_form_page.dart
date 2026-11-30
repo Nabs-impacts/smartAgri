@@ -418,6 +418,6 @@ void _goBack(BuildContext context) {
   if (context.canPop()) {
     context.pop();
   } else {
-    context.go('/home');
+    context.push('/home');
   }
 }
