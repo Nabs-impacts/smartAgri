@@ -17,9 +17,9 @@ import 'package:smartagri/features/farms/domain/farm.dart';
 import 'package:smartagri/features/profile/data/me_repository.dart';
 import 'package:smartagri/features/profile/profile_page.dart';
 
-import '../core/storage/fake_token_storage.dart';
-import '../features/app_test_utils.dart';
-import '../features/farms/farms_test_app.dart';
+import '../storage/fake_token_storage.dart';
+import '../../features/app_test_utils.dart';
+import '../../features/farms/farms_test_app.dart';
 
 class NeverLoginAuthRepository extends AuthRepository {
   NeverLoginAuthRepository()
@@ -32,19 +32,13 @@ class NeverLoginAuthRepository extends AuthRepository {
   final Completer<AuthSession> loginCompleter = Completer<AuthSession>();
 
   @override
-  Future<AuthSession> login({
-    required String phone,
-    required String password,
-  }) {
+  Future<AuthSession> login({required String phone, required String password}) {
     return loginCompleter.future;
   }
 }
 
 class NeverWriteFarmsRepository extends LocalFarmsRepository {
-  NeverWriteFarmsRepository({
-    required super.database,
-    required super.outbox,
-  });
+  NeverWriteFarmsRepository({required super.database, required super.outbox});
 
   final Completer<Farm> createFarmCompleter = Completer<Farm>();
   int createFarmCalls = 0;
@@ -69,9 +63,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     final NeverLoginAuthRepository repository = NeverLoginAuthRepository();
     final ProviderContainer container = ProviderContainer(
-      overrides: <Override>[
-        authRepositoryProvider.overrideWithValue(repository),
-      ],
+      overrides: [authRepositoryProvider.overrideWithValue(repository)],
     );
     addTearDown(container.dispose);
     container.listen<LoginState>(

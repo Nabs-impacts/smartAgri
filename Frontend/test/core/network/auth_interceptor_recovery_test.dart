@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartagri/core/network/auth_interceptor.dart';
 import 'package:smartagri/core/session/session_events.dart';
@@ -90,13 +91,15 @@ void main() {
     );
 
     bool failed = false;
-    final Future<Object?> request = api.get<dynamic>('/items').then<Object?>(
-      (Response<dynamic> response) => response,
-      onError: (Object error) {
-        failed = true;
-        return error;
-      },
-    );
+    final Future<Object?> request = api
+        .get<dynamic>('/items')
+        .then<Object?>(
+          (Response<dynamic> response) => response,
+          onError: (Object error) {
+            failed = true;
+            return error;
+          },
+        );
     await tester.pump(const Duration(seconds: 19));
     expect(failed, isFalse);
 
@@ -104,7 +107,10 @@ void main() {
     final Object? result = await request;
     expect(failed, isTrue);
     expect(result, isA<DioException>());
-    expect(adapter.requests.where((RequestSnapshot r) => r.path == '/items'), hasLength(1));
+    expect(
+      adapter.requests.where((RequestSnapshot r) => r.path == '/items'),
+      hasLength(1),
+    );
     final AuthTokens? tokens = await store.read();
     expect(tokens?.accessToken, 'old-access');
   });

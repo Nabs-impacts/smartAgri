@@ -16,10 +16,7 @@ import 'farms_test_app.dart';
 import 'farms_test_data.dart';
 
 class ThrowingFarmsRepository extends LocalFarmsRepository {
-  ThrowingFarmsRepository({
-    required super.database,
-    required super.outbox,
-  });
+  ThrowingFarmsRepository({required super.database, required super.outbox});
 
   int createFarmCalls = 0;
   int createPlotCalls = 0;
@@ -41,8 +38,8 @@ class ThrowingFarmsRepository extends LocalFarmsRepository {
   @override
   Future<Farm> updateFarm(
     String id, {
-    String? name,
-    String? village,
+    Object? name = unchanged,
+    Object? village = unchanged,
     Object? adminAreaId = unchanged,
     Object? location = unchanged,
   }) async {
@@ -54,9 +51,9 @@ class ThrowingFarmsRepository extends LocalFarmsRepository {
     String id,
     String farmId,
     String name, {
-    double? areaHectares,
-    String? soilType,
-    String? irrigation,
+    double? areaHa,
+    SoilType? soilType,
+    IrrigationType? irrigation,
     Object? geometry = unchanged,
   }) async {
     createPlotCalls++;
@@ -66,8 +63,8 @@ class ThrowingFarmsRepository extends LocalFarmsRepository {
   @override
   Future<Plot> updatePlot(
     String id, {
-    String? name,
-    Object? areaHectares = unchanged,
+    Object? name = unchanged,
+    Object? areaHa = unchanged,
     Object? soilType = unchanged,
     Object? irrigation = unchanged,
     Object? geometry = unchanged,
@@ -153,7 +150,6 @@ void main() {
       find.byKey(const Key('farm_name_field')),
       'Ferme test',
     );
-    await tapVisible(tester, const Key('farm_save'));
     await tapVisible(tester, const Key('farm_save'));
     await tester.pumpAndSettle();
 

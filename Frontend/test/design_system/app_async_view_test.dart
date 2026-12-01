@@ -32,7 +32,9 @@ void main() {
   testWidgets('shows the slow loading message after twenty seconds', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(host(asyncView(const AsyncValue<String>.loading())));
+    await tester.pumpWidget(
+      host(asyncView(const AsyncValue<String>.loading())),
+    );
     expect(find.text('chargement'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 20));
@@ -49,10 +51,7 @@ void main() {
     int retries = 0;
     await tester.pumpWidget(
       host(
-        asyncView(
-          const AsyncValue<String>.loading(),
-          onRetry: () => retries++,
-        ),
+        asyncView(const AsyncValue<String>.loading(), onRetry: () => retries++),
       ),
     );
     await tester.pump(const Duration(seconds: 21));
@@ -70,14 +69,14 @@ void main() {
   ) async {
     await tester.pumpWidget(
       host(
-        asyncView(
-          AsyncError<String>(ApiException.network(), StackTrace.empty),
-        ),
+        asyncView(AsyncError<String>(ApiException.network(), StackTrace.empty)),
       ),
     );
 
     expect(
-      find.text('Impossible de joindre le serveur. Vérifiez votre connexion internet.'),
+      find.text(
+        'Impossible de joindre le serveur. Vérifiez votre connexion internet.',
+      ),
       findsOneWidget,
     );
     expect(find.byKey(const Key('async_error_retry')), findsOneWidget);
@@ -99,7 +98,9 @@ void main() {
   testWidgets('cancels the timeout timer when the view is disposed', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(host(asyncView(const AsyncValue<String>.loading())));
+    await tester.pumpWidget(
+      host(asyncView(const AsyncValue<String>.loading())),
+    );
     await tester.pump(const Duration(seconds: 5));
 
     await tester.pumpWidget(host(const SizedBox.shrink()));

@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartagri/core/database/app_database.dart';
@@ -125,8 +127,32 @@ class FakeDiagnosticsRepository extends DiagnosticsRepository {
   }
 }
 
+class UnexpectedDiagnosticsRepository extends FakeDiagnosticsRepository {
+  @override
+  Future<Diagnostic> create({
+    required String id,
+    required List<String> mediaIds,
+    required String idempotencyKey,
+    int? cropId,
+    String? plotId,
+  }) async {
+    throw StateError('creation inattendue');
+  }
+}
+
+class NeverCompressor implements ImageCompressor {
+  final Completer<CompressedImage> completer = Completer<CompressedImage>();
+  int calls = 0;
+
+  @override
+  Future<CompressedImage> compress(Uint8List bytes) {
+    calls++;
+    return completer.future;
+  }
+}
+
 Future<ProviderContainer> buildContainer({
-  required FakeCompressor compressor,
+  required ImageCompressor compressor,
   required FakeUploader uploader,
   required FakeDiagnosticsRepository repository,
 }) async {
@@ -337,6 +363,59 @@ void main() {
           )
           .having((ApiException error) => error.message, 'message', isEmpty),
     );
+    expect(container.read(diagnosticFlowProvider).canSubmit, isFalse);
+  });
+
+  test('shows a generic error when creation fails unexpectedly', () async {
+    final ProviderContainer container = await buildContainer(
+      compressor: FakeCompressor(),
+      uploader: FakeUploader(),
+      repository: UnexpectedDiagnosticsRepository(),
+    );
+    final DiagnosticFlowController flow = container.read(
+      diagnosticFlowProvider.notifier,
+    );
+
+    await flow.addPhoto(Uint8List.fromList(<int>[1, 2, 3]));
+    await flow.submit();
+
+    final DiagnosticFlowState state = container.read(diagnosticFlowProvider);
+    expect(state.submitting, isFalse);
+    expect(state.created, isNull);
+    expect(state.error?.code, ApiException.unknownErrorCode);
+    expect(state.error?.message, ApiException.genericMessage);
+  });
+
+  testWidgets('fails a photo when compression exceeds 30s', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    final NeverCompressor compressor = NeverCompressor();
+    final ProviderContainer container = await buildContainer(
+      compressor: compressor,
+      uploader: FakeUploader(),
+      repository: FakeDiagnosticsRepository(),
+    );
+    final DiagnosticFlowController flow = container.read(
+      diagnosticFlowProvider.notifier,
+    );
+
+    final Future<void> add = flow.addPhoto(Uint8List.fromList(<int>[1, 2, 3]));
+    await tester.pump(const Duration(seconds: 29));
+    expect(
+      container.read(diagnosticFlowProvider).photos.single.status,
+      FlowPhotoStatus.compressing,
+    );
+
+    await tester.pump(const Duration(seconds: 2));
+    await add;
+
+    final FlowPhoto photo = container
+        .read(diagnosticFlowProvider)
+        .photos
+        .single;
+    expect(photo.status, FlowPhotoStatus.failed);
+    expect(photo.error?.code, 'IMAGE_COMPRESSION_TIMEOUT');
     expect(container.read(diagnosticFlowProvider).canSubmit, isFalse);
   });
 }

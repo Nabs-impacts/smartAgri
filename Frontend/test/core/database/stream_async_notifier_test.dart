@@ -34,9 +34,7 @@ final AsyncNotifierProvider<StreamAsyncTestController, int> testAsyncProvider =
 
 ProviderContainer buildContainer(Stream<int> stream) {
   final ProviderContainer container = ProviderContainer(
-    overrides: <Override>[
-      testStreamProvider.overrideWithValue(stream),
-    ],
+    overrides: [testStreamProvider.overrideWithValue(stream)],
   );
   addTearDown(container.dispose);
   container.listen<AsyncValue<int>>(

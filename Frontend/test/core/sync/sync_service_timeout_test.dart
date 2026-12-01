@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartagri/core/database/app_database.dart';
 import 'package:smartagri/core/sync/sync_service.dart';
@@ -19,10 +20,10 @@ class SyncTimeoutHarness {
 
 SyncTimeoutHarness buildHarness() {
   final AppDatabase database = inMemoryAppDatabase();
-  final RecordingAdapter adapter = RecordingAdapter((
-    RequestOptions options,
-    RecordedRequest request,
-  ) => Completer<ResponseBody>().future);
+  final RecordingAdapter adapter = RecordingAdapter(
+    (RequestOptions options, RecordedRequest request) =>
+        Completer<ResponseBody>().future,
+  );
   final Dio dio = Dio(BaseOptions(baseUrl: 'http://test.local/api/v1'));
   dio.httpClientAdapter = adapter;
   return SyncTimeoutHarness(
