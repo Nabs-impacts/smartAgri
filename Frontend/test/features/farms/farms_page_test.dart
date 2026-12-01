@@ -4,6 +4,7 @@ import 'package:smartagri/core/sync/sync_providers.dart';
 import 'package:smartagri/core/sync/sync_service.dart';
 import 'package:smartagri/core/sync/sync_status.dart';
 import 'package:smartagri/design_system/app_icons.dart';
+import 'package:smartagri/design_system/components/app_pressable.dart';
 import 'package:smartagri/features/farms/domain/farm.dart';
 import 'package:smartagri/features/farms/presentation/farm_detail_page.dart';
 import 'package:smartagri/features/farms/presentation/farm_form_page.dart';
@@ -28,6 +29,13 @@ void main() {
     expect(find.text('Niamey'), findsNWidgets(2));
     expect(find.text('Ferme est'), findsOneWidget);
     expect(find.text('Dosso'), findsWidgets);
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is RepaintBoundary && widget.child is AppPressable,
+      ),
+      findsWidgets,
+    );
 
     await tester.tap(find.byKey(const Key('farm_card_farm-1')));
     await tester.pumpAndSettle();

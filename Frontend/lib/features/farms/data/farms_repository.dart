@@ -280,7 +280,9 @@ class LocalFarmsRepository implements FarmsRepository {
     final PlotGeometry? nextGeometry = identical(geometry, unchanged)
         ? null
         : _validatedGeometry(geometry);
-    final double? nextAreaHa = nextGeometry?.areaHectares() ?? areaHa;
+    final double? nextAreaHa = nextGeometry == null
+        ? areaHa
+        : await nextGeometry.areaHectaresAsync();
     final Map<String, dynamic>? nextGeom = nextGeometry?.toGeoJson();
     await database.transaction(() async {
       await database.upsertPlot(
@@ -339,7 +341,9 @@ class LocalFarmsRepository implements FarmsRepository {
         : _validatedGeometry(geometry);
     final bool geometryChanged = !identical(geometry, unchanged);
     final double? nextAreaHa = nextGeometry != null
-        ? (geometryChanged ? nextGeometry.areaHectares() : current.areaHa)
+        ? (geometryChanged
+              ? await nextGeometry.areaHectaresAsync()
+              : current.areaHa)
         : identical(areaHa, unchanged)
         ? current.areaHa
         : areaHa is num

@@ -12,6 +12,7 @@ import '../../../design_system/components/app_button.dart';
 import '../../../core/haptics/app_haptics.dart';
 import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_skeleton.dart';
+import '../../../design_system/components/app_staggered_entrance.dart';
 import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_pressable.dart';
 import '../../../design_system/components/app_status_chip.dart';
@@ -134,99 +135,147 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
     final bool canHarvest =
         cycle.status == CycleStatus.planned ||
         cycle.status == CycleStatus.growing;
-    return ListView(
+    return CustomScrollView(
       key: const Key('cycle_detail_scroll'),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.xl,
-      ),
-      children: <Widget>[
-        _CycleHeader(
-          strings: strings,
-          cycle: cycle,
-          cropName: cropName ?? cycle.cropId.toString(),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: <Widget>[
-            if (cycle.status == CycleStatus.planned)
-              AppButton(
-                key: const Key('cycle_start'),
-                label: strings.cycleStart,
-                size: AppButtonSize.compact,
-                loading: _busy,
-                onPressed: _busy
-                    ? null
-                    : () => _changeStatus(CycleStatus.growing),
-              ),
-            if (cycle.status == CycleStatus.growing)
-              AppButton(
-                key: const Key('cycle_fail'),
-                label: strings.cycleFail,
-                size: AppButtonSize.compact,
-                variant: AppButtonVariant.outlined,
-                onPressed: _busy ? null : _confirmFail,
-              ),
-            if (canHarvest)
-              AppButton(
-                key: const Key('cycle_add_harvest'),
-                label: strings.cycleAddHarvest,
-                size: AppButtonSize.compact,
-                variant: AppButtonVariant.outlined,
-                onPressed: () =>
-                    context.push('/cycles/${cycle.id}/harvests/new'),
-              ),
-            AppButton(
-              key: const Key('cycle_add_activity'),
-              label: strings.cycleAddActivity,
-              size: AppButtonSize.compact,
-              variant: AppButtonVariant.outlined,
-              onPressed: () =>
-                  context.push('/cycles/${cycle.id}/activities/new'),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        Text(strings.cycleSummaryTitle, style: AppTextStyles.title),
-        const SizedBox(height: AppSpacing.md),
-        CycleSummaryCard(strings: strings, summary: summary),
-        if (_comparison?.averageYieldKgPerHa != null) ...<Widget>[
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            strings.cycleComparison(
-              formatKgPerHa(_comparison!.averageYieldKgPerHa!),
-              _comparison!.sampleSize,
-            ),
-            key: const Key('cycle_comparison'),
-            style: AppTextStyles.caption.copyWith(color: context.palette.muted),
+      slivers: <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.xl,
+            0,
           ),
-        ],
-        const SizedBox(height: AppSpacing.xl),
-        Text(strings.cycleJournalTitle, style: AppTextStyles.title),
-        const SizedBox(height: AppSpacing.md),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _CycleHeader(
+                  strings: strings,
+                  cycle: cycle,
+                  cropName: cropName ?? cycle.cropId.toString(),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    if (cycle.status == CycleStatus.planned)
+                      AppButton(
+                        key: const Key('cycle_start'),
+                        label: strings.cycleStart,
+                        size: AppButtonSize.compact,
+                        loading: _busy,
+                        onPressed: _busy
+                            ? null
+                            : () => _changeStatus(CycleStatus.growing),
+                      ),
+                    if (cycle.status == CycleStatus.growing)
+                      AppButton(
+                        key: const Key('cycle_fail'),
+                        label: strings.cycleFail,
+                        size: AppButtonSize.compact,
+                        variant: AppButtonVariant.outlined,
+                        onPressed: _busy ? null : _confirmFail,
+                      ),
+                    if (canHarvest)
+                      AppButton(
+                        key: const Key('cycle_add_harvest'),
+                        label: strings.cycleAddHarvest,
+                        size: AppButtonSize.compact,
+                        variant: AppButtonVariant.outlined,
+                        onPressed: () =>
+                            context.push('/cycles/${cycle.id}/harvests/new'),
+                      ),
+                    AppButton(
+                      key: const Key('cycle_add_activity'),
+                      label: strings.cycleAddActivity,
+                      size: AppButtonSize.compact,
+                      variant: AppButtonVariant.outlined,
+                      onPressed: () =>
+                          context.push('/cycles/${cycle.id}/activities/new'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Text(strings.cycleSummaryTitle, style: AppTextStyles.title),
+                const SizedBox(height: AppSpacing.md),
+                CycleSummaryCard(strings: strings, summary: summary),
+                if (_comparison?.averageYieldKgPerHa != null) ...<Widget>[
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    strings.cycleComparison(
+                      formatKgPerHa(_comparison!.averageYieldKgPerHa!),
+                      _comparison!.sampleSize,
+                    ),
+                    key: const Key('cycle_comparison'),
+                    style: AppTextStyles.caption.copyWith(
+                      color: context.palette.muted,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.xl),
+                Text(strings.cycleJournalTitle, style: AppTextStyles.title),
+                const SizedBox(height: AppSpacing.md),
+              ],
+            ),
+          ),
+        ),
         if (entries.isEmpty)
-          AppCard(
-            child: Text(
-              strings.cycleJournalEmpty,
-              key: const Key('cycle_journal_empty'),
-              style: AppTextStyles.body.copyWith(color: context.palette.muted),
-              textAlign: TextAlign.center,
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            sliver: SliverToBoxAdapter(
+              child: AppCard(
+                child: Text(
+                  strings.cycleJournalEmpty,
+                  key: const Key('cycle_journal_empty'),
+                  style: AppTextStyles.body.copyWith(
+                    color: context.palette.muted,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ),
           )
-        else
-          for (final TimelineEntry entry in entries) ...<Widget>[
-            _JournalTile(
-              strings: strings,
-              entry: entry,
-              onTap: () => _openEntry(entry),
-              onDelete: () => _confirmDeleteEntry(cycle, entry),
+        else ...<Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            sliver: SliverToBoxAdapter(
+              child: AppStaggeredEntrance(
+                children: <Widget>[
+                  for (final TimelineEntry entry in entries.take(8))
+                    _JournalTile(
+                      key: ValueKey<String>('journal_${entry.id}'),
+                      strings: strings,
+                      entry: entry,
+                      onTap: () => _openEntry(entry),
+                      onDelete: () => _confirmDeleteEntry(cycle, entry),
+                    ),
+                ],
+              ),
             ),
-            const SizedBox(height: AppSpacing.md),
-          ],
+          ),
+          if (entries.length > 8)
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+              sliver: SliverList.builder(
+                itemCount: entries.length - 8,
+                itemBuilder: (BuildContext context, int index) {
+                  final TimelineEntry entry = entries[8 + index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: _JournalTile(
+                      key: ValueKey<String>('journal_${entry.id}'),
+                      strings: strings,
+                      entry: entry,
+                      onTap: () => _openEntry(entry),
+                      onDelete: () => _confirmDeleteEntry(cycle, entry),
+                    ),
+                  );
+                },
+              ),
+            ),
+        ],
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
       ],
     );
   }
@@ -668,6 +717,7 @@ class _JournalTile extends StatelessWidget {
     required this.entry,
     required this.onTap,
     required this.onDelete,
+    super.key,
   });
 
   final AppLocalizations strings;
@@ -678,61 +728,63 @@ class _JournalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final _JournalContent content = _content();
-    return AppPressable(
-      key: Key('journal_entry_${entry.id}'),
-      borderRadius: AppRadii.cardBorder,
-      haptics: AppHapticType.tap,
-      onTap: onTap,
-      child: AppCard(
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: context.palette.surface,
-                shape: BoxShape.circle,
+    return RepaintBoundary(
+      child: AppPressable(
+        key: Key('journal_entry_${entry.id}'),
+        borderRadius: AppRadii.cardBorder,
+        haptics: AppHapticType.tap,
+        onTap: onTap,
+        child: AppCard(
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: context.palette.surface,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  content.icon,
+                  color: context.palette.tertiary,
+                  size: AppSizes.icon,
+                ),
               ),
-              child: Icon(
-                content.icon,
-                color: context.palette.tertiary,
-                size: AppSizes.icon,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(content.title, style: AppTextStyles.label),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    formatLongDate(strings, entry.date),
-                    style: AppTextStyles.caption.copyWith(
-                      color: context.palette.muted,
-                    ),
-                  ),
-                  if (content.details.isNotEmpty) ...<Widget>[
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(content.title, style: AppTextStyles.label),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      content.details.join(' · '),
-                      style: AppTextStyles.body,
+                      formatLongDate(strings, entry.date),
+                      style: AppTextStyles.caption.copyWith(
+                        color: context.palette.muted,
+                      ),
                     ),
+                    if (content.details.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        content.details.join(' · '),
+                        style: AppTextStyles.body,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            IconButton(
-              key: Key('journal_delete_${entry.id}'),
-              tooltip: strings.farmDelete,
-              onPressed: onDelete,
-              icon: Icon(
-                AppIcons.delete,
-                color: context.palette.danger,
-                size: AppSizes.icon,
+              IconButton(
+                key: Key('journal_delete_${entry.id}'),
+                tooltip: strings.farmDelete,
+                onPressed: onDelete,
+                icon: Icon(
+                  AppIcons.delete,
+                  color: context.palette.danger,
+                  size: AppSizes.icon,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

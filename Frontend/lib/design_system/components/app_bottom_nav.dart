@@ -183,31 +183,33 @@ class AppBottomNav extends StatelessWidget {
         customBorder: const CircleBorder(),
         haptics: AppHapticType.confirm,
         onTap: action.onPressed,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              width: AppSizes.navAction,
-              height: AppSizes.navAction,
-              decoration: BoxDecoration(
-                color: palette.primary,
-                shape: BoxShape.circle,
-                boxShadow: palette.mediumShadows,
+        child: RepaintBoundary(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: AppSizes.navAction,
+                height: AppSizes.navAction,
+                decoration: BoxDecoration(
+                  color: palette.primary,
+                  shape: BoxShape.circle,
+                  boxShadow: palette.mediumShadows,
+                ),
+                child: Icon(action.icon, color: palette.onPrimary, size: 28),
               ),
-              child: Icon(action.icon, color: palette.onPrimary, size: 28),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              action.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.caption.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: palette.primary,
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                action.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.caption.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: palette.primary,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

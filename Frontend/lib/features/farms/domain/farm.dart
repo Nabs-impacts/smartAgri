@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 class Farm {
   const Farm({
     required this.id,
@@ -28,6 +30,34 @@ class Farm {
       updatedAt: _date(json['updated_at']),
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    return other is Farm &&
+        other.id == id &&
+        other.name == name &&
+        other.village == village &&
+        other.adminAreaId == adminAreaId &&
+        mapEquals(other.location, location) &&
+        other.updatedAt == updatedAt;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    village,
+    adminAreaId,
+    location == null
+        ? null
+        : Object.hashAll(
+            location!.entries.map(
+              (MapEntry<String, dynamic> entry) =>
+                  Object.hash(entry.key, entry.value),
+            ),
+          ),
+    updatedAt,
+  );
 }
 
 DateTime? _date(Object? value) {

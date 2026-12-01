@@ -21,13 +21,15 @@ class AppProgressBar extends StatelessWidget {
     return Semantics(
       label: label,
       value: '${(value.clamp(0, 1) * 100).round()} %',
-      child: ClipRRect(
-        borderRadius: AppRadii.pillBorder,
-        child: LinearProgressIndicator(
-          value: value.clamp(0, 1),
-          minHeight: AppSizes.progress,
-          color: color ?? palette.primary,
-          backgroundColor: palette.line,
+      child: RepaintBoundary(
+        child: ClipRRect(
+          borderRadius: AppRadii.pillBorder,
+          child: LinearProgressIndicator(
+            value: value.clamp(0, 1),
+            minHeight: AppSizes.progress,
+            color: color ?? palette.primary,
+            backgroundColor: palette.line,
+          ),
         ),
       ),
     );

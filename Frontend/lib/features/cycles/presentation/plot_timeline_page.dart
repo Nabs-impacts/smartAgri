@@ -80,64 +80,117 @@ class _TimelineList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> children = <Widget>[
-      Text(
-        strings.plotTimelineDiagnosticsHint,
-        key: const Key('timeline_diagnostics_hint'),
-        style: AppTextStyles.caption.copyWith(color: context.palette.muted),
-      ),
-      const SizedBox(height: AppSpacing.lg),
-    ];
-    if (entries.isEmpty) {
-      children.add(
-        AppCard(
-          child: Text(
-            strings.plotTimelineEmpty,
-            key: const Key('timeline_empty'),
-            style: AppTextStyles.body.copyWith(color: context.palette.muted),
-            textAlign: TextAlign.center,
+    final List<_TimelineItem> items = <_TimelineItem>[];
+    int? currentYear;
+    int? currentMonth;
+    for (final TimelineEntry entry in entries) {
+      if (entry.date.year != currentYear || entry.date.month != currentMonth) {
+        currentYear = entry.date.year;
+        currentMonth = entry.date.month;
+        items.add(
+          _TimelineItem.month(
+            date: entry.date,
+            topSpacing: items.isEmpty ? 0 : AppSpacing.lg,
+          ),
+        );
+      }
+      items.add(_TimelineItem.entry(entry));
+    }
+    return CustomScrollView(
+      key: const Key('timeline_scroll'),
+      slivers: <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.xl,
+            0,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  strings.plotTimelineDiagnosticsHint,
+                  key: const Key('timeline_diagnostics_hint'),
+                  style: AppTextStyles.caption.copyWith(
+                    color: context.palette.muted,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
+            ),
           ),
         ),
-      );
-    } else {
-      int? currentYear;
-      int? currentMonth;
-      for (final TimelineEntry entry in entries) {
-        if (entry.date.year != currentYear ||
-            entry.date.month != currentMonth) {
-          currentYear = entry.date.year;
-          currentMonth = entry.date.month;
-          children.add(
-            Padding(
-              padding: EdgeInsets.only(
-                top: children.length > 2 ? AppSpacing.lg : 0,
-                bottom: AppSpacing.sm,
-              ),
-              child: Text(
-                formatMonthYear(strings, entry.date),
-                key: Key('timeline_month_${currentYear}_$currentMonth'),
-                style: AppTextStyles.title,
+        if (entries.isEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            sliver: SliverToBoxAdapter(
+              child: AppCard(
+                child: Text(
+                  strings.plotTimelineEmpty,
+                  key: const Key('timeline_empty'),
+                  style: AppTextStyles.body.copyWith(
+                    color: context.palette.muted,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
-          );
-        }
-        children.add(
-          _TimelineRow(strings: strings, plotId: plotId, entry: entry),
-        );
-        children.add(const SizedBox(height: AppSpacing.md));
-      }
-    }
-    return ListView(
-      key: const Key('timeline_scroll'),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.xl,
-      ),
-      children: children,
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            sliver: SliverList.builder(
+              itemCount: items.length,
+              itemBuilder: (BuildContext context, int index) {
+                final _TimelineItem item = items[index];
+                if (item.date != null) {
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      top: item.topSpacing,
+                      bottom: AppSpacing.sm,
+                    ),
+                    child: Text(
+                      formatMonthYear(strings, item.date!),
+                      key: Key(
+                        'timeline_month_${item.date!.year}_${item.date!.month}',
+                      ),
+                      style: AppTextStyles.title,
+                    ),
+                  );
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: _TimelineRow(
+                    key: ValueKey<String>('timeline_${item.entry!.id}'),
+                    strings: strings,
+                    plotId: plotId,
+                    entry: item.entry!,
+                  ),
+                );
+              },
+            ),
+          ),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+      ],
     );
   }
+}
+
+class _TimelineItem {
+  const _TimelineItem.month({
+    required DateTime this.date,
+    required this.topSpacing,
+  }) : entry = null;
+
+  const _TimelineItem.entry(TimelineEntry this.entry)
+    : date = null,
+      topSpacing = 0;
+
+  final DateTime? date;
+  final TimelineEntry? entry;
+  final double topSpacing;
 }
 
 class _TimelineRow extends ConsumerWidget {
@@ -145,6 +198,7 @@ class _TimelineRow extends ConsumerWidget {
     required this.strings,
     required this.plotId,
     required this.entry,
+    super.key,
   });
 
   final AppLocalizations strings;
@@ -166,59 +220,61 @@ class _TimelineRow extends ConsumerWidget {
         ? null
         : ref.watch(cultureNameProvider(cycle.cropId)).value;
     final List<String> details = timelineEntryDetails(strings, entry);
-    return AppPressable(
-      key: Key('timeline_entry_${entry.id}'),
-      borderRadius: AppRadii.cardBorder,
-      haptics: AppHapticType.tap,
-      onTap: () => context.push('/cycles/${timelineEntryCycleId(entry)}'),
-      child: AppCard(
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: context.palette.surface,
-                shape: BoxShape.circle,
+    return RepaintBoundary(
+      child: AppPressable(
+        key: Key('timeline_entry_${entry.id}'),
+        borderRadius: AppRadii.cardBorder,
+        haptics: AppHapticType.tap,
+        onTap: () => context.push('/cycles/${timelineEntryCycleId(entry)}'),
+        child: AppCard(
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: context.palette.surface,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  timelineEntryIcon(entry),
+                  color: context.palette.tertiary,
+                  size: AppSizes.icon,
+                ),
               ),
-              child: Icon(
-                timelineEntryIcon(entry),
-                color: context.palette.tertiary,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      <String>[
+                        if (cropName != null && cropName.isNotEmpty) cropName,
+                        timelineEntryTypeLabel(strings, entry),
+                      ].join(' · '),
+                      style: AppTextStyles.label,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      formatLongDate(strings, entry.date),
+                      style: AppTextStyles.caption.copyWith(
+                        color: context.palette.muted,
+                      ),
+                    ),
+                    if (details.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(details.join(' · '), style: AppTextStyles.body),
+                    ],
+                  ],
+                ),
+              ),
+              Icon(
+                AppIcons.chevronRight,
+                color: context.palette.muted,
                 size: AppSizes.icon,
               ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    <String>[
-                      if (cropName != null && cropName.isNotEmpty) cropName,
-                      timelineEntryTypeLabel(strings, entry),
-                    ].join(' · '),
-                    style: AppTextStyles.label,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    formatLongDate(strings, entry.date),
-                    style: AppTextStyles.caption.copyWith(
-                      color: context.palette.muted,
-                    ),
-                  ),
-                  if (details.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(details.join(' · '), style: AppTextStyles.body),
-                  ],
-                ],
-              ),
-            ),
-            Icon(
-              AppIcons.chevronRight,
-              color: context.palette.muted,
-              size: AppSizes.icon,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

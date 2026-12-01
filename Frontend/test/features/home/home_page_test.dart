@@ -18,6 +18,8 @@ import 'package:smartagri/features/diagnostics/presentation/diagnostic_row.dart'
 import 'package:smartagri/features/farms/domain/farm.dart';
 import 'package:smartagri/features/farms/domain/plot.dart';
 import 'package:smartagri/features/home/home_page.dart';
+import 'package:smartagri/features/home/presentation/home_active_cycles_section.dart';
+import 'package:smartagri/features/home/presentation/home_recent_activities_section.dart';
 
 import '../app_test_utils.dart';
 import '../diagnostics/fake_diagnostics_repository.dart';
@@ -707,4 +709,49 @@ void main() {
       },
     );
   }
+  testWidgets('a sync state change does not rebuild cycles or activities', (
+    WidgetTester tester,
+  ) async {
+    int cyclesBuilds = 0;
+    int activitiesBuilds = 0;
+    debugOnRebuildDirtyWidget = (Element element, bool builtOnce) {
+      if (element.widget.runtimeType == HomeActiveCyclesSection) {
+        cyclesBuilds++;
+      } else if (element.widget.runtimeType == HomeRecentActivitiesSection) {
+        activitiesBuilds++;
+      }
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+
+    final HomeHarness harness = await pumpHome(
+      tester,
+      farms: <Farm>[sampleFarm()],
+      plots: <Plot>[samplePlot()],
+      cycles: <CycleSeed>[
+        const CycleSeed(
+          id: 'cycle-1',
+          cropId: 1,
+          sowingDate: '2026-05-01',
+          expectedHarvestDate: '2026-08-01',
+        ),
+      ],
+      activities: <ActivitySeed>[
+        const ActivitySeed(
+          id: 'a1',
+          performedOn: '2026-06-01',
+          type: 'weeding',
+        ),
+      ],
+    );
+    cyclesBuilds = 0;
+    activitiesBuilds = 0;
+
+    harness.container
+        .read(syncStatusControllerProvider.notifier)
+        .set(SyncStatus.offline);
+    await tester.pump();
+
+    expect(cyclesBuilds, 0);
+    expect(activitiesBuilds, 0);
+  });
 }

@@ -18,4 +18,27 @@ class Harvest {
   final HarvestQuality? quality;
   final double soldKg;
   final double? avgPriceXofPerKg;
+
+  @override
+  bool operator ==(Object other) {
+    return other is Harvest &&
+        other.id == id &&
+        other.cycleId == cycleId &&
+        other.harvestedOn == harvestedOn &&
+        other.quantityKg == quantityKg &&
+        other.quality == quality &&
+        other.soldKg == soldKg &&
+        other.avgPriceXofPerKg == avgPriceXofPerKg;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    cycleId,
+    harvestedOn,
+    quantityKg,
+    quality,
+    soldKg,
+    avgPriceXofPerKg,
+  );
 }

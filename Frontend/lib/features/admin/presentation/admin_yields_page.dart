@@ -49,115 +49,118 @@ class AdminYieldsPage extends ConsumerWidget {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () => ref.refresh(yieldsProvider.future),
-          child: ListView(
+          child: CustomScrollView(
             key: const Key('admin_yields_scroll'),
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.lg,
-              AppSpacing.xl,
-              AppSpacing.xl,
-            ),
-            children: <Widget>[
-              Text(strings.adminYieldsTitle, style: AppTextStyles.headline),
-              const SizedBox(height: AppSpacing.xl),
-              _filterLabel(context, strings.adminFilterCrop),
-              const SizedBox(height: AppSpacing.xs),
-              AppSelectField<int>(
-                key: const Key('admin_yields_crop'),
-                hintText: strings.adminFilterAll,
-                options: crops
-                    .map(
-                      (Crop crop) => AppSelectOption<int>(
-                        value: crop.id,
-                        label: crop.localizedName(language),
+            slivers: <Widget>[
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.lg,
+                  AppSpacing.xl,
+                  0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Text(
+                        strings.adminYieldsTitle,
+                        style: AppTextStyles.headline,
                       ),
-                    )
-                    .toList(),
-                value: filter.cropId,
-                allowEmpty: true,
-                emptyLabel: strings.adminFilterAll,
-                onChanged: (int? value) =>
-                    ref.read(yieldsFilterProvider.notifier).setCrop(value),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _filterLabel(context, strings.adminFilterRegion),
-              const SizedBox(height: AppSpacing.xs),
-              AppSelectField<int>(
-                key: const Key('admin_yields_region'),
-                hintText: strings.adminFilterAll,
-                options: regions
-                    .map(
-                      (AdminArea region) => AppSelectOption<int>(
-                        value: region.id,
-                        label: region.name,
+                      const SizedBox(height: AppSpacing.xl),
+                      _filterLabel(context, strings.adminFilterCrop),
+                      const SizedBox(height: AppSpacing.xs),
+                      AppSelectField<int>(
+                        key: const Key('admin_yields_crop'),
+                        hintText: strings.adminFilterAll,
+                        options: crops
+                            .map(
+                              (Crop crop) => AppSelectOption<int>(
+                                value: crop.id,
+                                label: crop.localizedName(language),
+                              ),
+                            )
+                            .toList(),
+                        value: filter.cropId,
+                        allowEmpty: true,
+                        emptyLabel: strings.adminFilterAll,
+                        onChanged: (int? value) => ref
+                            .read(yieldsFilterProvider.notifier)
+                            .setCrop(value),
                       ),
-                    )
-                    .toList(),
-                value: filter.regionId,
-                allowEmpty: true,
-                emptyLabel: strings.adminFilterAll,
-                onChanged: (int? value) =>
-                    ref.read(yieldsFilterProvider.notifier).setRegion(value),
+                      const SizedBox(height: AppSpacing.md),
+                      _filterLabel(context, strings.adminFilterRegion),
+                      const SizedBox(height: AppSpacing.xs),
+                      AppSelectField<int>(
+                        key: const Key('admin_yields_region'),
+                        hintText: strings.adminFilterAll,
+                        options: regions
+                            .map(
+                              (AdminArea region) => AppSelectOption<int>(
+                                value: region.id,
+                                label: region.name,
+                              ),
+                            )
+                            .toList(),
+                        value: filter.regionId,
+                        allowEmpty: true,
+                        emptyLabel: strings.adminFilterAll,
+                        onChanged: (int? value) => ref
+                            .read(yieldsFilterProvider.notifier)
+                            .setRegion(value),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _filterLabel(context, strings.adminFilterSeason),
+                      const SizedBox(height: AppSpacing.xs),
+                      AppChoiceChips<SeasonType?>(
+                        value: filter.seasonType,
+                        options: <AppChoiceOption<SeasonType?>>[
+                          AppChoiceOption<SeasonType?>(
+                            value: null,
+                            label: strings.adminFilterAll,
+                          ),
+                          AppChoiceOption<SeasonType?>(
+                            value: SeasonType.rainy,
+                            label: strings.adminSeasonRainy,
+                          ),
+                          AppChoiceOption<SeasonType?>(
+                            value: SeasonType.dry,
+                            label: strings.adminSeasonDry,
+                          ),
+                        ],
+                        onChanged: (SeasonType? value) => ref
+                            .read(yieldsFilterProvider.notifier)
+                            .setSeason(value),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _filterLabel(context, strings.adminFilterYear),
+                      const SizedBox(height: AppSpacing.xs),
+                      AppSelectField<int>(
+                        key: const Key('admin_yields_year'),
+                        hintText: strings.adminFilterAll,
+                        options: years
+                            .map(
+                              (int year) => AppSelectOption<int>(
+                                value: year,
+                                label: '$year',
+                              ),
+                            )
+                            .toList(),
+                        value: filter.seasonYear,
+                        allowEmpty: true,
+                        emptyLabel: strings.adminFilterAll,
+                        onChanged: (int? value) => ref
+                            .read(yieldsFilterProvider.notifier)
+                            .setYear(value),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: AppSpacing.md),
-              _filterLabel(context, strings.adminFilterSeason),
-              const SizedBox(height: AppSpacing.xs),
-              AppChoiceChips<SeasonType?>(
-                value: filter.seasonType,
-                options: <AppChoiceOption<SeasonType?>>[
-                  AppChoiceOption<SeasonType?>(
-                    value: null,
-                    label: strings.adminFilterAll,
-                  ),
-                  AppChoiceOption<SeasonType?>(
-                    value: SeasonType.rainy,
-                    label: strings.adminSeasonRainy,
-                  ),
-                  AppChoiceOption<SeasonType?>(
-                    value: SeasonType.dry,
-                    label: strings.adminSeasonDry,
-                  ),
-                ],
-                onChanged: (SeasonType? value) =>
-                    ref.read(yieldsFilterProvider.notifier).setSeason(value),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _filterLabel(context, strings.adminFilterYear),
-              const SizedBox(height: AppSpacing.xs),
-              AppSelectField<int>(
-                key: const Key('admin_yields_year'),
-                hintText: strings.adminFilterAll,
-                options: years
-                    .map(
-                      (int year) =>
-                          AppSelectOption<int>(value: year, label: '$year'),
-                    )
-                    .toList(),
-                value: filter.seasonYear,
-                allowEmpty: true,
-                emptyLabel: strings.adminFilterAll,
-                onChanged: (int? value) =>
-                    ref.read(yieldsFilterProvider.notifier).setYear(value),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              if (yields.isLoading && yields.value == null)
-                ..._skeleton(context)
-              else if (yields.hasError && yields.value == null)
-                _error(context, ref, strings, yields.error)
-              else if ((yields.value ?? const <YieldCell>[]).isEmpty)
-                AppCard(
-                  child: Text(
-                    strings.adminYieldEmpty,
-                    key: const Key('admin_yields_empty'),
-                    style: AppTextStyles.body.copyWith(
-                      color: context.palette.muted,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                )
-              else
-                ..._cards(context, strings, yields.value!),
+              ..._yieldSlivers(context, ref, strings, yields),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
             ],
           ),
         ),
@@ -172,11 +175,55 @@ class AdminYieldsPage extends ConsumerWidget {
     );
   }
 
-  List<Widget> _cards(
+  List<Widget> _yieldSlivers(
     BuildContext context,
+    WidgetRef ref,
     AppLocalizations strings,
-    List<YieldCell> cells,
+    AsyncValue<List<YieldCell>> yields,
   ) {
+    if (yields.isLoading && yields.value == null) {
+      return <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: _skeleton(context),
+            ),
+          ),
+        ),
+      ];
+    }
+    if (yields.hasError && yields.value == null) {
+      return <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          sliver: SliverToBoxAdapter(
+            child: _error(context, ref, strings, yields.error),
+          ),
+        ),
+      ];
+    }
+    final List<YieldCell> cells = yields.value ?? const <YieldCell>[];
+    if (cells.isEmpty) {
+      return <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          sliver: SliverToBoxAdapter(
+            child: AppCard(
+              child: Text(
+                strings.adminYieldEmpty,
+                key: const Key('admin_yields_empty'),
+                style: AppTextStyles.body.copyWith(
+                  color: context.palette.muted,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
+      ];
+    }
     final Map<int, double> maxByCrop = <int, double>{};
     for (final YieldCell cell in cells) {
       if (cell.masked) {
@@ -189,12 +236,26 @@ class AdminYieldsPage extends ConsumerWidget {
       }
     }
     return <Widget>[
-      for (final YieldCell cell in cells) ...<Widget>[
-        cell.masked
-            ? _maskedCard(context, strings, cell)
-            : _yieldCard(context, strings, cell, maxByCrop[cell.cropId] ?? 0),
-        const SizedBox(height: AppSpacing.md),
-      ],
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+        sliver: SliverList.builder(
+          itemCount: cells.length,
+          itemBuilder: (BuildContext context, int index) {
+            final YieldCell cell = cells[index];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: cell.masked
+                  ? _maskedCard(context, strings, cell)
+                  : _yieldCard(
+                      context,
+                      strings,
+                      cell,
+                      maxByCrop[cell.cropId] ?? 0,
+                    ),
+            );
+          },
+        ),
+      ),
     ];
   }
 
@@ -209,52 +270,60 @@ class AdminYieldsPage extends ConsumerWidget {
     final String season = cell.seasonType == SeasonType.rainy
         ? strings.adminSeasonRainy
         : strings.adminSeasonDry;
-    return AppCard(
-      key: Key(
-        'admin_yield_card_${cell.cropId}_${cell.regionId}_${cell.seasonYear}_${cell.seasonType.apiCode}',
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            strings.adminYieldTitle(cell.cropName, cell.regionName),
-            style: AppTextStyles.title,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            strings.adminYieldSeason(season, '${cell.seasonYear}'),
-            style: AppTextStyles.caption.copyWith(color: context.palette.muted),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            strings.adminYieldUnit(formatAdminNumber(avg)),
-            key: Key('admin_yield_avg_${cell.cropId}_${cell.regionId}'),
-            style: AppTextStyles.headline,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          AppProgressBar(
-            key: Key(
-              'admin_yield_bar_${cell.cropId}_${cell.regionId}_${cell.seasonYear}_${cell.seasonType.apiCode}',
+    return RepaintBoundary(
+      child: AppCard(
+        key: Key(
+          'admin_yield_card_${cell.cropId}_${cell.regionId}_${cell.seasonYear}_${cell.seasonType.apiCode}',
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              strings.adminYieldTitle(cell.cropName, cell.regionName),
+              style: AppTextStyles.title,
             ),
-            value: ratio,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            strings.adminYieldMinMax(
-              formatAdminNumber(cell.minYieldKgPerHa ?? 0),
-              formatAdminNumber(cell.maxYieldKgPerHa ?? 0),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              strings.adminYieldSeason(season, '${cell.seasonYear}'),
+              style: AppTextStyles.caption.copyWith(
+                color: context.palette.muted,
+              ),
             ),
-            style: AppTextStyles.caption.copyWith(color: context.palette.muted),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            strings.adminYieldCyclesFarmers(
-              formatAdminNumber(cell.cycles ?? 0),
-              formatAdminNumber(cell.farmers ?? 0),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              strings.adminYieldUnit(formatAdminNumber(avg)),
+              key: Key('admin_yield_avg_${cell.cropId}_${cell.regionId}'),
+              style: AppTextStyles.headline,
             ),
-            style: AppTextStyles.caption.copyWith(color: context.palette.muted),
-          ),
-        ],
+            const SizedBox(height: AppSpacing.sm),
+            AppProgressBar(
+              key: Key(
+                'admin_yield_bar_${cell.cropId}_${cell.regionId}_${cell.seasonYear}_${cell.seasonType.apiCode}',
+              ),
+              value: ratio,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              strings.adminYieldMinMax(
+                formatAdminNumber(cell.minYieldKgPerHa ?? 0),
+                formatAdminNumber(cell.maxYieldKgPerHa ?? 0),
+              ),
+              style: AppTextStyles.caption.copyWith(
+                color: context.palette.muted,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              strings.adminYieldCyclesFarmers(
+                formatAdminNumber(cell.cycles ?? 0),
+                formatAdminNumber(cell.farmers ?? 0),
+              ),
+              style: AppTextStyles.caption.copyWith(
+                color: context.palette.muted,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -343,36 +412,38 @@ class AdminYieldsPage extends ConsumerWidget {
     Object? error,
   ) {
     final bool forbidden = error is ApiException && error.statusCode == 403;
-    return AppCard(
-      child: Column(
-        children: <Widget>[
-          if (forbidden) ...<Widget>[
-            Icon(
-              AppIcons.lock,
-              color: context.palette.muted,
-              size: AppSizes.icon,
+    return RepaintBoundary(
+      child: AppCard(
+        child: Column(
+          children: <Widget>[
+            if (forbidden) ...<Widget>[
+              Icon(
+                AppIcons.lock,
+                color: context.palette.muted,
+                size: AppSizes.icon,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            Text(
+              forbidden
+                  ? strings.adminAccessDenied
+                  : error is ApiException
+                  ? apiErrorMessage(error, strings)
+                  : strings.errorGeneric,
+              key: forbidden ? const Key('admin_yields_forbidden') : null,
+              style: AppTextStyles.body,
+              textAlign: TextAlign.center,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            if (!forbidden) ...<Widget>[
+              const SizedBox(height: AppSpacing.lg),
+              AppButton(
+                key: const Key('admin_yields_retry'),
+                label: strings.retry,
+                onPressed: () => ref.invalidate(yieldsProvider),
+              ),
+            ],
           ],
-          Text(
-            forbidden
-                ? strings.adminAccessDenied
-                : error is ApiException
-                ? apiErrorMessage(error, strings)
-                : strings.errorGeneric,
-            key: forbidden ? const Key('admin_yields_forbidden') : null,
-            style: AppTextStyles.body,
-            textAlign: TextAlign.center,
-          ),
-          if (!forbidden) ...<Widget>[
-            const SizedBox(height: AppSpacing.lg),
-            AppButton(
-              key: const Key('admin_yields_retry'),
-              label: strings.retry,
-              onPressed: () => ref.invalidate(yieldsProvider),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

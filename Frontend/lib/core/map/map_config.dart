@@ -23,6 +23,8 @@ final Provider<MapTileLayerBuilder> mapTileLayerBuilderProvider =
           userAgentPackageName: MapConfig.userAgentPackageName,
           maxNativeZoom: MapConfig.maxZoom.toInt(),
           maxZoom: MapConfig.maxZoom,
+          keepBuffer: 0,
+          panBuffer: 0,
           errorTileCallback: (TileImage tile, Object error, StackTrace? stack) {
             onTileError();
           },

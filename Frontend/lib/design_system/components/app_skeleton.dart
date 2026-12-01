@@ -45,7 +45,9 @@ class _AppSkeletonScopeState extends State<AppSkeletonScope>
 
   @override
   Widget build(BuildContext context) {
-    return _SkeletonInherited(animation: _controller, child: widget.child);
+    return RepaintBoundary(
+      child: _SkeletonInherited(animation: _controller, child: widget.child),
+    );
   }
 }
 

@@ -75,6 +75,31 @@ class Plot {
       updatedAt: _date(json['updated_at']),
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    return other is Plot &&
+        other.id == id &&
+        other.farmId == farmId &&
+        other.name == name &&
+        other.areaHa == areaHa &&
+        other.soilType == soilType &&
+        other.irrigation == irrigation &&
+        other.geometry == geometry &&
+        other.updatedAt == updatedAt;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    farmId,
+    name,
+    areaHa,
+    soilType,
+    irrigation,
+    geometry,
+    updatedAt,
+  );
 }
 
 PlotGeometry? _geometry(Object? value) {

@@ -33,7 +33,12 @@ class FarmsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations strings = ref.watch(stringsProvider);
     final AsyncValue<List<Farm>> farms = ref.watch(farmsProvider);
-    final SyncSnapshot sync = ref.watch(syncStatusProvider);
+    final ({DateTime? lastSyncAt, SyncStatus status}) sync = ref.watch(
+      syncStatusProvider.select(
+        (SyncSnapshot value) =>
+            (lastSyncAt: value.lastSyncAt, status: value.status),
+      ),
+    );
     final List<Farm> farmsValue = farms.value ?? const <Farm>[];
     final bool firstSyncLoading =
         farmsValue.isEmpty &&
@@ -49,56 +54,76 @@ class FarmsPage extends ConsumerWidget {
           onRefresh: () async {
             await ref.read(syncRunnerProvider)();
           },
-          child: ListView(
+          child: CustomScrollView(
             key: const Key('farms_scroll'),
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.lg,
-              AppSpacing.xl,
-              AppSpacing.xl,
-            ),
-            children: <Widget>[
-              AppTabHeader(
-                key: const Key('farms_header'),
-                title: strings.farmsTitle,
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: AppButton(
-                  key: const Key('farms_add'),
-                  label: strings.farmAdd,
-                  icon: const Icon(AppIcons.add),
-                  onPressed: () => context.push('/farms/new'),
+            slivers: <Widget>[
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.lg,
+                  AppSpacing.xl,
+                  0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      AppTabHeader(
+                        key: const Key('farms_header'),
+                        title: strings.farmsTitle,
+                      ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: AppButton(
+                          key: const Key('farms_add'),
+                          label: strings.farmAdd,
+                          icon: const Icon(AppIcons.add),
+                          onPressed: () => context.push('/farms/new'),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.xl),
               if ((farms.isLoading && farms.value == null) || firstSyncLoading)
-                ..._skeleton(context)
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                  ),
+                  sliver: SliverToBoxAdapter(child: _skeleton(context)),
+                )
               else if (farms.hasError && farms.value == null)
-                _error(context, ref, strings, farms.error)
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: _error(context, ref, strings, farms.error),
+                  ),
+                )
               else if (farmsValue.isEmpty)
-                AppCard(
-                  child: Text(
-                    strings.farmsEmpty,
-                    key: const Key('farms_empty'),
-                    style: AppTextStyles.body.copyWith(
-                      color: context.palette.muted,
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: AppCard(
+                      child: Text(
+                        strings.farmsEmpty,
+                        key: const Key('farms_empty'),
+                        style: AppTextStyles.body.copyWith(
+                          color: context.palette.muted,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
-                    textAlign: TextAlign.center,
                   ),
                 )
               else
-                AppStaggeredEntrance(
-                  children: <Widget>[
-                    for (final Farm farm in farmsValue)
-                      _FarmTile(
-                        farm: farm,
-                        region: farmRegionName(farm, areas),
-                        onTap: () => context.push('/farms/${farm.id}'),
-                      ),
-                  ],
-                ),
+                ..._farmSlivers(context, strings, farmsValue, areas),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
             ],
           ),
         ),
@@ -106,8 +131,55 @@ class FarmsPage extends ConsumerWidget {
     );
   }
 
-  List<Widget> _skeleton(BuildContext context) {
-    return <Widget>[const SkeletonList(keyPrefix: 'farms_skeleton')];
+  Widget _skeleton(BuildContext context) {
+    return const SkeletonList(keyPrefix: 'farms_skeleton');
+  }
+
+  List<Widget> _farmSlivers(
+    BuildContext context,
+    AppLocalizations strings,
+    List<Farm> farms,
+    List<AdminArea> areas,
+  ) {
+    final int animated = farms.length > 8 ? 8 : farms.length;
+    final int rest = farms.length - animated;
+    return <Widget>[
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+        sliver: SliverToBoxAdapter(
+          child: AppStaggeredEntrance(
+            children: <Widget>[
+              for (final Farm farm in farms.take(animated))
+                _FarmTile(
+                  key: ValueKey<String>('farm_${farm.id}'),
+                  farm: farm,
+                  region: farmRegionName(farm, areas),
+                  onTap: () => context.push('/farms/${farm.id}'),
+                ),
+            ],
+          ),
+        ),
+      ),
+      if (rest > 0)
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          sliver: SliverList.builder(
+            itemCount: rest,
+            itemBuilder: (BuildContext context, int index) {
+              final Farm farm = farms[animated + index];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: _FarmTile(
+                  key: ValueKey<String>('farm_${farm.id}'),
+                  farm: farm,
+                  region: farmRegionName(farm, areas),
+                  onTap: () => context.push('/farms/${farm.id}'),
+                ),
+              );
+            },
+          ),
+        ),
+    ];
   }
 
   Widget _error(
@@ -141,6 +213,7 @@ class _FarmTile extends StatelessWidget {
     required this.farm,
     required this.region,
     required this.onTap,
+    super.key,
   });
 
   final Farm farm;
@@ -149,56 +222,58 @@ class _FarmTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPressable(
-      key: Key('farm_card_${farm.id}'),
-      borderRadius: AppRadii.cardBorder,
-      haptics: AppHapticType.tap,
-      onTap: onTap,
-      child: AppCard(
-        child: Row(
-          children: <Widget>[
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: context.palette.primaryContainer,
-                shape: BoxShape.circle,
+    return RepaintBoundary(
+      child: AppPressable(
+        key: Key('farm_card_${farm.id}'),
+        borderRadius: AppRadii.cardBorder,
+        haptics: AppHapticType.tap,
+        onTap: onTap,
+        child: AppCard(
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: context.palette.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  AppIcons.harvest,
+                  color: context.palette.primary,
+                  size: AppSizes.icon,
+                ),
               ),
-              child: Icon(
-                AppIcons.harvest,
-                color: context.palette.primary,
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(farm.name, style: AppTextStyles.title),
+                    if (farm.village != null &&
+                        farm.village!.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(farm.village!, style: AppTextStyles.body),
+                    ],
+                    if (region != null && region!.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        region!,
+                        style: AppTextStyles.caption.copyWith(
+                          color: context.palette.muted,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Icon(
+                AppIcons.chevronRight,
+                color: context.palette.muted,
                 size: AppSizes.icon,
               ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(farm.name, style: AppTextStyles.title),
-                  if (farm.village != null &&
-                      farm.village!.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(farm.village!, style: AppTextStyles.body),
-                  ],
-                  if (region != null && region!.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      region!,
-                      style: AppTextStyles.caption.copyWith(
-                        color: context.palette.muted,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            Icon(
-              AppIcons.chevronRight,
-              color: context.palette.muted,
-              size: AppSizes.icon,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

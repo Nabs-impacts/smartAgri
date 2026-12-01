@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
@@ -24,6 +25,7 @@ class CyclesController extends AsyncNotifier<List<Cycle>> {
       ref: ref,
       stream: database.watchCycles(plotId),
       map: (List<CropCycleRow> rows) => rows.map(cycleFromRow).toList(),
+      equals: listEquals,
       setState: (AsyncValue<List<Cycle>> next) => state = next,
       onEmptyClose: () => const <Cycle>[],
     );
@@ -111,6 +113,7 @@ class CycleController extends AsyncNotifier<Cycle> {
         }
         return cycleFromRow(row);
       },
+      equals: (Cycle previous, Cycle next) => previous == next,
       setState: (AsyncValue<Cycle> next) => state = next,
       onEmptyClose: () => throw const CycleDomainException('cycle_not_found'),
     );
@@ -156,6 +159,7 @@ class ActivitiesController extends AsyncNotifier<List<Activity>> {
       ref: ref,
       stream: database.watchActivities(cycleId),
       map: (List<FarmActivityRow> rows) => rows.map(activityFromRow).toList(),
+      equals: listEquals,
       setState: (AsyncValue<List<Activity>> next) => state = next,
       onEmptyClose: () => const <Activity>[],
     );
@@ -233,6 +237,7 @@ class HarvestsController extends AsyncNotifier<List<Harvest>> {
       ref: ref,
       stream: database.watchHarvests(cycleId),
       map: (List<HarvestRow> rows) => rows.map(harvestFromRow).toList(),
+      equals: listEquals,
       setState: (AsyncValue<List<Harvest>> next) => state = next,
       onEmptyClose: () => const <Harvest>[],
     );
@@ -313,6 +318,7 @@ class PlotTimelineController extends AsyncNotifier<List<TimelineEntry>> {
       ref: ref,
       stream: stream,
       map: (List<TimelineEntry> entries) => entries,
+      equals: listEquals,
       setState: (AsyncValue<List<TimelineEntry>> next) => state = next,
       onEmptyClose: () => const <TimelineEntry>[],
     );

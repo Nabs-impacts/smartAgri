@@ -13,6 +13,9 @@ class BoundaryEditorController extends ChangeNotifier {
   final List<LatLng> _ring;
   final bool _readOnly;
   bool _deleted = false;
+  bool _cacheDirty = true;
+  PlotGeometryError? _cachedValidationError;
+  double? _cachedAreaHectares;
 
   List<LatLng> get ring => List<LatLng>.unmodifiable(_ring);
 
@@ -39,19 +42,30 @@ class BoundaryEditorController extends ChangeNotifier {
   }
 
   PlotGeometryError? get validationError {
-    if (_readOnly) {
-      return null;
-    }
-    return PlotGeometry(_ring).validate();
+    _ensureCache();
+    return _cachedValidationError;
   }
 
   bool get isValid => !_deleted && validationError == null;
 
   double? get areaHectares {
-    if (_ring.length < 3) {
-      return null;
+    _ensureCache();
+    return _cachedAreaHectares;
+  }
+
+  void _ensureCache() {
+    if (!_cacheDirty) {
+      return;
     }
-    return PlotGeometry(_ring).areaHectares();
+    _cacheDirty = false;
+    _cachedValidationError = _readOnly ? null : PlotGeometry(_ring).validate();
+    _cachedAreaHectares = _ring.length < 3
+        ? null
+        : PlotGeometry(_ring).areaHectares();
+  }
+
+  void _invalidateCache() {
+    _cacheDirty = true;
   }
 
   void addVertex(LatLng point) {
@@ -59,6 +73,7 @@ class BoundaryEditorController extends ChangeNotifier {
       return;
     }
     _ring.add(point);
+    _invalidateCache();
     notifyListeners();
   }
 
@@ -67,6 +82,7 @@ class BoundaryEditorController extends ChangeNotifier {
       return;
     }
     _ring.removeLast();
+    _invalidateCache();
     notifyListeners();
   }
 
@@ -75,6 +91,7 @@ class BoundaryEditorController extends ChangeNotifier {
       return;
     }
     _ring.clear();
+    _invalidateCache();
     notifyListeners();
   }
 
@@ -84,6 +101,7 @@ class BoundaryEditorController extends ChangeNotifier {
     }
     _deleted = true;
     _ring.clear();
+    _invalidateCache();
     notifyListeners();
   }
 }

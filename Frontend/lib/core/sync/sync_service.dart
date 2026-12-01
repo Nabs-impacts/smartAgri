@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 
 import '../database/app_database.dart';
+import '../performance/geometry_isolate.dart';
 import 'outbox.dart';
 
 const int syncBatchSize = 200;
@@ -334,7 +335,7 @@ class SyncService {
                   adminAreaId: _asInt(changeData['admin_area_id']),
                   location: changeData['location'] == null
                       ? null
-                      : jsonEncode(changeData['location']),
+                      : await encodeGeometryJson(changeData['location']),
                   updatedAt: updatedAt,
                 );
               }
@@ -351,7 +352,7 @@ class SyncService {
                   irrigation: changeData['irrigation'] as String?,
                   geom: changeData['geom'] == null
                       ? null
-                      : jsonEncode(changeData['geom']),
+                      : await encodeGeometryJson(changeData['geom']),
                   updatedAt: updatedAt,
                 );
               }

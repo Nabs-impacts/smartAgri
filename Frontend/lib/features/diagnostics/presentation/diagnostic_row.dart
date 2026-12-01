@@ -33,84 +33,87 @@ class DiagnosticRow extends ConsumerWidget {
     final String title = label == null || label.trim().isEmpty
         ? strings.diagnosticsHistoryUntitled
         : label;
-    return AppPressable(
-      key: Key('diagnostic_row_${summary.id}'),
-      borderRadius: AppRadii.cardBorder,
-      haptics: AppHapticType.tap,
-      onTap: () => context.push('/diagnostic/${summary.id}'),
-      child: AppCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            _Thumbnail(url: summary.thumbnailUrl),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    title,
-                    style: AppTextStyles.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    formatDiagnosticDate(
-                      summary.createdAt,
-                      Localizations.localeOf(context).languageCode,
+    return RepaintBoundary(
+      child: AppPressable(
+        key: Key('diagnostic_row_${summary.id}'),
+        borderRadius: AppRadii.cardBorder,
+        haptics: AppHapticType.tap,
+        onTap: () => context.push('/diagnostic/${summary.id}'),
+        child: AppCard(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _Thumbnail(url: summary.thumbnailUrl),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: AppTextStyles.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    key: Key('diagnostic_row_date_${summary.id}'),
-                    style: AppTextStyles.caption.copyWith(
-                      color: context.palette.muted,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
-                    children: <Widget>[
-                      AppStatusChip(
-                        key: Key('diagnostic_row_status_${summary.id}'),
-                        label: _statusLabel(strings, summary.status),
-                        variant: _statusVariant(summary.status),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      formatDiagnosticDate(
+                        summary.createdAt,
+                        Localizations.localeOf(context).languageCode,
                       ),
-                      if (summary.severity != null)
-                        AppStatusChip(
-                          key: Key('diagnostic_row_severity_${summary.id}'),
-                          label: _severityLabel(strings, summary.severity!),
-                          variant: _severityVariant(summary.severity!),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            if (onDelete != null)
-              PopupMenuButton<String>(
-                key: Key('diagnostic_row_menu_${summary.id}'),
-                icon: Icon(
-                  AppIcons.more,
-                  color: context.palette.muted,
-                  size: AppSizes.icon,
-                ),
-                onSelected: (String value) {
-                  if (value == 'delete') {
-                    onDelete!.call();
-                  }
-                },
-                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                  PopupMenuItem<String>(
-                    value: 'delete',
-                    child: Text(
-                      strings.diagnosticsHistoryDelete,
-                      key: Key('diagnostic_row_delete_${summary.id}'),
+                      key: Key('diagnostic_row_date_${summary.id}'),
+                      style: AppTextStyles.caption.copyWith(
+                        color: context.palette.muted,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: <Widget>[
+                        AppStatusChip(
+                          key: Key('diagnostic_row_status_${summary.id}'),
+                          label: _statusLabel(strings, summary.status),
+                          variant: _statusVariant(summary.status),
+                        ),
+                        if (summary.severity != null)
+                          AppStatusChip(
+                            key: Key('diagnostic_row_severity_${summary.id}'),
+                            label: _severityLabel(strings, summary.severity!),
+                            variant: _severityVariant(summary.severity!),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-          ],
+              if (onDelete != null)
+                PopupMenuButton<String>(
+                  key: Key('diagnostic_row_menu_${summary.id}'),
+                  icon: Icon(
+                    AppIcons.more,
+                    color: context.palette.muted,
+                    size: AppSizes.icon,
+                  ),
+                  onSelected: (String value) {
+                    if (value == 'delete') {
+                      onDelete!.call();
+                    }
+                  },
+                  itemBuilder: (BuildContext context) =>
+                      <PopupMenuEntry<String>>[
+                        PopupMenuItem<String>(
+                          value: 'delete',
+                          child: Text(
+                            strings.diagnosticsHistoryDelete,
+                            key: Key('diagnostic_row_delete_${summary.id}'),
+                          ),
+                        ),
+                      ],
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -174,11 +177,16 @@ class _Thumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final int cacheWidth = (56 * MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(1, 512);
     final Widget child = url == null || url!.trim().isEmpty
         ? Icon(AppIcons.plant, color: context.palette.primary, size: 28)
         : Image.network(
             url!,
             fit: BoxFit.cover,
+            cacheWidth: cacheWidth,
+            gaplessPlayback: true,
             errorBuilder: (_, _, _) =>
                 Icon(AppIcons.plant, color: context.palette.primary, size: 28),
           );

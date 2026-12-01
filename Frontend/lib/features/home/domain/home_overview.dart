@@ -22,6 +22,31 @@ class ActiveCycleOverview {
   final CycleStatus status;
   final DateTime? sowingDate;
   final DateTime? expectedHarvestDate;
+
+  @override
+  bool operator ==(Object other) {
+    return other is ActiveCycleOverview &&
+        other.cycleId == cycleId &&
+        other.cropId == cropId &&
+        other.cropName == cropName &&
+        other.plotName == plotName &&
+        other.farmName == farmName &&
+        other.status == status &&
+        other.sowingDate == sowingDate &&
+        other.expectedHarvestDate == expectedHarvestDate;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    cycleId,
+    cropId,
+    cropName,
+    plotName,
+    farmName,
+    status,
+    sowingDate,
+    expectedHarvestDate,
+  );
 }
 
 class RecentActivityOverview {
@@ -40,6 +65,21 @@ class RecentActivityOverview {
   final DateTime performedOn;
   final String cropName;
   final String plotName;
+
+  @override
+  bool operator ==(Object other) {
+    return other is RecentActivityOverview &&
+        other.activityId == activityId &&
+        other.cycleId == cycleId &&
+        other.type == type &&
+        other.performedOn == performedOn &&
+        other.cropName == cropName &&
+        other.plotName == plotName;
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(activityId, cycleId, type, performedOn, cropName, plotName);
 }
 
 enum CycleProgressKind {

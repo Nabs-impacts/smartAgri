@@ -34,39 +34,61 @@ class TipsPage extends ConsumerWidget {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () => ref.read(recommendationsProvider.notifier).refresh(),
-          child: ListView(
+          child: CustomScrollView(
             key: const Key('tips_scroll'),
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.lg,
-              AppSpacing.xl,
-              AppSpacing.xl,
-            ),
-            children: <Widget>[
-              AppTabHeader(title: strings.tipsTitle),
-              _SoonCard(strings: strings),
-              const SizedBox(height: AppSpacing.xl),
-              Text(
-                strings.tipsRecommendationsTitle,
-                style: AppTextStyles.title,
+            slivers: <Widget>[
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.lg,
+                  AppSpacing.xl,
+                  0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      AppTabHeader(title: strings.tipsTitle),
+                      _SoonCard(strings: strings),
+                      const SizedBox(height: AppSpacing.xl),
+                      Text(
+                        strings.tipsRecommendationsTitle,
+                        style: AppTextStyles.title,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: AppSpacing.md),
               if (state == null && recommendations.isLoading)
-                const SkeletonList(
-                  count: 3,
-                  itemHeight: 104,
-                  tile: false,
-                  keyPrefix: 'tips_skeleton',
+                const SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                  sliver: SliverToBoxAdapter(
+                    child: SkeletonList(
+                      count: 3,
+                      itemHeight: 104,
+                      tile: false,
+                      keyPrefix: 'tips_skeleton',
+                    ),
+                  ),
                 )
               else if (state == null && recommendations.hasError)
-                _ErrorView(
-                  strings: strings,
-                  onRetry: () =>
-                      ref.read(recommendationsProvider.notifier).refresh(),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: _ErrorView(
+                      strings: strings,
+                      onRetry: () =>
+                          ref.read(recommendationsProvider.notifier).refresh(),
+                    ),
+                  ),
                 )
               else
-                _content(context, ref, strings, state!),
+                ..._contentSlivers(context, ref, strings, state!),
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
             ],
           ),
         ),
@@ -74,58 +96,100 @@ class TipsPage extends ConsumerWidget {
     );
   }
 
-  Widget _content(
+  List<Widget> _contentSlivers(
     BuildContext context,
     WidgetRef ref,
     AppLocalizations strings,
     RecommendationsState state,
   ) {
     if (state.items.isEmpty) {
-      return AppCard(
-        child: Column(
-          children: <Widget>[
-            Text(
-              strings.tipsEmpty,
-              key: const Key('tips_empty'),
-              style: AppTextStyles.body,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            SizedBox(
-              width: double.infinity,
-              child: AppButton(
-                key: const Key('tips_analyze'),
-                label: strings.tipsAnalyze,
-                onPressed: () => context.push('/diagnostic/new'),
+      return <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          sliver: SliverToBoxAdapter(
+            child: AppCard(
+              child: Column(
+                children: <Widget>[
+                  Text(
+                    strings.tipsEmpty,
+                    key: const Key('tips_empty'),
+                    style: AppTextStyles.body,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  SizedBox(
+                    width: double.infinity,
+                    child: AppButton(
+                      key: const Key('tips_analyze'),
+                      label: strings.tipsAnalyze,
+                      onPressed: () => context.push('/diagnostic/new'),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        AppStaggeredEntrance(
-          children: <Widget>[
-            for (final Recommendation recommendation in state.items)
-              _RecommendationRow(recommendation: recommendation),
-          ],
-        ),
-        if (state.hasMore) ...<Widget>[
-          const SizedBox(height: AppSpacing.lg),
-          AppButton(
-            key: const Key('tips_load_more'),
-            label: strings.tipsLoadMore,
-            variant: AppButtonVariant.outlined,
-            loading: state.loadingMore,
-            onPressed: state.loadingMore
-                ? null
-                : () => ref.read(recommendationsProvider.notifier).loadMore(),
           ),
-        ],
-      ],
-    );
+        ),
+      ];
+    }
+    final int animated = state.items.length > 8 ? 8 : state.items.length;
+    final int rest = state.items.length - animated;
+    return <Widget>[
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+        sliver: SliverToBoxAdapter(
+          child: AppStaggeredEntrance(
+            children: <Widget>[
+              for (final Recommendation recommendation in state.items.take(
+                animated,
+              ))
+                _RecommendationRow(
+                  key: ValueKey<String>('tip_${recommendation.id}'),
+                  recommendation: recommendation,
+                ),
+            ],
+          ),
+        ),
+      ),
+      if (rest > 0)
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          sliver: SliverList.builder(
+            itemCount: rest,
+            itemBuilder: (BuildContext context, int index) {
+              final Recommendation recommendation =
+                  state.items[animated + index];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: _RecommendationRow(
+                  key: ValueKey<String>('tip_${recommendation.id}'),
+                  recommendation: recommendation,
+                ),
+              );
+            },
+          ),
+        ),
+      if (state.hasMore)
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.xl,
+            0,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: AppButton(
+              key: const Key('tips_load_more'),
+              label: strings.tipsLoadMore,
+              variant: AppButtonVariant.outlined,
+              loading: state.loadingMore,
+              onPressed: state.loadingMore
+                  ? null
+                  : () => ref.read(recommendationsProvider.notifier).loadMore(),
+            ),
+          ),
+        ),
+    ];
   }
 }
 
@@ -168,47 +232,51 @@ class _SoonCard extends StatelessWidget {
 }
 
 class _RecommendationRow extends StatelessWidget {
-  const _RecommendationRow({required this.recommendation});
+  const _RecommendationRow({required this.recommendation, super.key});
 
   final Recommendation recommendation;
 
   @override
   Widget build(BuildContext context) {
-    return AppPressable(
-      key: Key('tips_row_${recommendation.id}'),
-      borderRadius: AppRadii.cardBorder,
-      haptics: AppHapticType.tap,
-      onTap: () => context.push('/tips/${recommendation.id}'),
-      child: AppCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              recommendation.title,
-              style: AppTextStyles.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              recommendation.body,
-              style: AppTextStyles.body.copyWith(color: context.palette.muted),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              formatRecommendationDate(
-                recommendation.createdAt,
-                Localizations.localeOf(context).languageCode,
+    return RepaintBoundary(
+      child: AppPressable(
+        key: Key('tips_row_${recommendation.id}'),
+        borderRadius: AppRadii.cardBorder,
+        haptics: AppHapticType.tap,
+        onTap: () => context.push('/tips/${recommendation.id}'),
+        child: AppCard(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                recommendation.title,
+                style: AppTextStyles.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              key: Key('tips_date_${recommendation.id}'),
-              style: AppTextStyles.caption.copyWith(
-                color: context.palette.muted,
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                recommendation.body,
+                style: AppTextStyles.body.copyWith(
+                  color: context.palette.muted,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                formatRecommendationDate(
+                  recommendation.createdAt,
+                  Localizations.localeOf(context).languageCode,
+                ),
+                key: Key('tips_date_${recommendation.id}'),
+                style: AppTextStyles.caption.copyWith(
+                  color: context.palette.muted,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

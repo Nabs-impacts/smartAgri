@@ -24,4 +24,33 @@ class Cycle {
   final DateTime? harvestDate;
   final CycleStatus status;
   final String? notes;
+
+  @override
+  bool operator ==(Object other) {
+    return other is Cycle &&
+        other.id == id &&
+        other.plotId == plotId &&
+        other.cropId == cropId &&
+        other.variety == variety &&
+        other.season == season &&
+        other.sowingDate == sowingDate &&
+        other.expectedHarvestDate == expectedHarvestDate &&
+        other.harvestDate == harvestDate &&
+        other.status == status &&
+        other.notes == notes;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    plotId,
+    cropId,
+    variety,
+    season,
+    sowingDate,
+    expectedHarvestDate,
+    harvestDate,
+    status,
+    notes,
+  );
 }

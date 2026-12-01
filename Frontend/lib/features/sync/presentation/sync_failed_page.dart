@@ -69,35 +69,48 @@ class _SyncFailedPageState extends ConsumerState<SyncFailedPage> {
         ),
       );
     }
-    return ListView(
+    return CustomScrollView(
       key: const Key('sync_failed_scroll'),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.xl,
-      ),
-      children: <Widget>[
-        SizedBox(
-          width: double.infinity,
-          child: AppButton(
-            key: const Key('sync_failed_retry_all'),
-            label: strings.syncRetryAll,
-            variant: AppButtonVariant.outlined,
-            loading: _retryingAll,
-            onPressed: _retryingAll ? null : () => _retryAll(strings),
+      slivers: <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.xl,
+            AppSpacing.lg,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: SizedBox(
+              width: double.infinity,
+              child: AppButton(
+                key: const Key('sync_failed_retry_all'),
+                label: strings.syncRetryAll,
+                variant: AppButtonVariant.outlined,
+                loading: _retryingAll,
+                onPressed: _retryingAll ? null : () => _retryAll(strings),
+              ),
+            ),
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        for (final PendingChangeRow row in rows) ...<Widget>[
-          _FailedChangeTile(
-            key: Key('sync_failed_${row.entity}_${row.id}'),
-            row: row,
-            strings: strings,
-            disabled: _retryingAll,
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          sliver: SliverList.builder(
+            itemCount: rows.length,
+            itemBuilder: (BuildContext context, int index) {
+              final PendingChangeRow row = rows[index];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: _FailedChangeTile(
+                  key: ValueKey<String>('sync_failed_${row.entity}_${row.id}'),
+                  row: row,
+                  strings: strings,
+                  disabled: _retryingAll,
+                ),
+              );
+            },
           ),
-          const SizedBox(height: AppSpacing.md),
-        ],
+        ),
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
       ],
     );
   }
@@ -184,65 +197,67 @@ class _FailedChangeTileState extends ConsumerState<_FailedChangeTile> {
     final String error = (row.lastError == null || row.lastError!.isEmpty)
         ? strings.syncUnknownError
         : row.lastError!;
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  _entityLabel(),
-                  style: AppTextStyles.label.copyWith(
+    return RepaintBoundary(
+      child: AppCard(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    _entityLabel(),
+                    style: AppTextStyles.label.copyWith(
+                      color: context.palette.muted,
+                    ),
+                  ),
+                ),
+                Text(
+                  _operationLabel(),
+                  style: AppTextStyles.caption.copyWith(
                     color: context.palette.muted,
                   ),
                 ),
-              ),
-              Text(
-                _operationLabel(),
-                style: AppTextStyles.caption.copyWith(
-                  color: context.palette.muted,
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            FutureBuilder<String?>(
+              future: _nameFuture,
+              builder: (BuildContext context, AsyncSnapshot<String?> snapshot) {
+                final String name = snapshot.data ?? strings.syncDeletedItem;
+                return Text(
+                  name,
+                  key: Key('sync_failed_name_${row.entity}_${row.id}'),
+                  style: AppTextStyles.title,
+                );
+              },
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              error,
+              style: AppTextStyles.body.copyWith(color: context.palette.danger),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: <Widget>[
+                AppTextButton(
+                  key: Key('sync_failed_retry_${row.entity}_${row.id}'),
+                  label: strings.retry,
+                  onPressed: actionsDisabled ? null : _retry,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          FutureBuilder<String?>(
-            future: _nameFuture,
-            builder: (BuildContext context, AsyncSnapshot<String?> snapshot) {
-              final String name = snapshot.data ?? strings.syncDeletedItem;
-              return Text(
-                name,
-                key: Key('sync_failed_name_${row.entity}_${row.id}'),
-                style: AppTextStyles.title,
-              );
-            },
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            error,
-            style: AppTextStyles.body.copyWith(color: context.palette.danger),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: <Widget>[
-              AppTextButton(
-                key: Key('sync_failed_retry_${row.entity}_${row.id}'),
-                label: strings.retry,
-                onPressed: actionsDisabled ? null : _retry,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              AppTextButton(
-                key: Key('sync_failed_discard_${row.entity}_${row.id}'),
-                label: strings.syncDiscard,
-                variant: AppTextButtonVariant.muted,
-                onPressed: actionsDisabled ? null : _discard,
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(width: AppSpacing.sm),
+                AppTextButton(
+                  key: Key('sync_failed_discard_${row.entity}_${row.id}'),
+                  label: strings.syncDiscard,
+                  variant: AppTextButtonVariant.muted,
+                  onPressed: actionsDisabled ? null : _discard,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
@@ -19,35 +20,37 @@ final StreamProvider<List<ActiveCycleOverview>> activeCyclesOverviewProvider =
       final AppLanguage language = ref.watch(languageControllerProvider);
       final AppLocalizations strings = ref.watch(stringsProvider);
       final Map<int, String> names = <int, String>{};
-      return database.watchActiveCycleOverview().asyncMap((
-        List<ActiveCycleOverviewRow> rows,
-      ) async {
-        for (final ActiveCycleOverviewRow row in rows) {
-          if (names.containsKey(row.cropId)) {
-            continue;
-          }
-          final String? name = await catalog.cultureNameFor(
-            row.cropId,
-            language: language,
-          );
-          names[row.cropId] = name == null || name.trim().isEmpty
-              ? strings.homeCropFallback('${row.cropId}')
-              : name;
-        }
-        return rows.map((ActiveCycleOverviewRow row) {
-          return ActiveCycleOverview(
-            cycleId: row.id,
-            cropId: row.cropId,
-            cropName:
-                names[row.cropId] ?? strings.homeCropFallback('${row.cropId}'),
-            plotName: row.plotName,
-            farmName: row.farmName,
-            status: CycleStatus.fromCode(row.status),
-            sowingDate: _parseDate(row.sowingDate),
-            expectedHarvestDate: _parseDate(row.expectedHarvestDate),
-          );
-        }).toList();
-      });
+      return database
+          .watchActiveCycleOverview()
+          .asyncMap((List<ActiveCycleOverviewRow> rows) async {
+            for (final ActiveCycleOverviewRow row in rows) {
+              if (names.containsKey(row.cropId)) {
+                continue;
+              }
+              final String? name = await catalog.cultureNameFor(
+                row.cropId,
+                language: language,
+              );
+              names[row.cropId] = name == null || name.trim().isEmpty
+                  ? strings.homeCropFallback('${row.cropId}')
+                  : name;
+            }
+            return rows.map((ActiveCycleOverviewRow row) {
+              return ActiveCycleOverview(
+                cycleId: row.id,
+                cropId: row.cropId,
+                cropName:
+                    names[row.cropId] ??
+                    strings.homeCropFallback('${row.cropId}'),
+                plotName: row.plotName,
+                farmName: row.farmName,
+                status: CycleStatus.fromCode(row.status),
+                sowingDate: _parseDate(row.sowingDate),
+                expectedHarvestDate: _parseDate(row.expectedHarvestDate),
+              );
+            }).toList();
+          })
+          .distinct(listEquals);
     });
 
 final StreamProvider<List<RecentActivityOverview>> recentActivitiesProvider =
@@ -57,40 +60,41 @@ final StreamProvider<List<RecentActivityOverview>> recentActivitiesProvider =
       final AppLanguage language = ref.watch(languageControllerProvider);
       final AppLocalizations strings = ref.watch(stringsProvider);
       final Map<int, String> names = <int, String>{};
-      return database.watchRecentActivities(homeRecentActivitiesLimit).asyncMap(
-        (List<RecentActivityOverviewRow> rows) async {
-          for (final RecentActivityOverviewRow row in rows) {
-            if (names.containsKey(row.cropId)) {
-              continue;
+      return database
+          .watchRecentActivities(homeRecentActivitiesLimit)
+          .asyncMap((List<RecentActivityOverviewRow> rows) async {
+            for (final RecentActivityOverviewRow row in rows) {
+              if (names.containsKey(row.cropId)) {
+                continue;
+              }
+              final String? name = await catalog.cultureNameFor(
+                row.cropId,
+                language: language,
+              );
+              names[row.cropId] = name == null || name.trim().isEmpty
+                  ? strings.homeCropFallback('${row.cropId}')
+                  : name;
             }
-            final String? name = await catalog.cultureNameFor(
-              row.cropId,
-              language: language,
-            );
-            names[row.cropId] = name == null || name.trim().isEmpty
-                ? strings.homeCropFallback('${row.cropId}')
-                : name;
-          }
-          return rows.map((RecentActivityOverviewRow row) {
-            return RecentActivityOverview(
-              activityId: row.id,
-              cycleId: row.cropCycleId,
-              type: ActivityType.fromCode(row.type),
-              performedOn:
-                  _parseDate(row.performedOn) ??
-                  DateTime.fromMillisecondsSinceEpoch(0),
-              cropName:
-                  names[row.cropId] ??
-                  strings.homeCropFallback('${row.cropId}'),
-              plotName: row.plotName,
-            );
-          }).toList();
-        },
-      );
+            return rows.map((RecentActivityOverviewRow row) {
+              return RecentActivityOverview(
+                activityId: row.id,
+                cycleId: row.cropCycleId,
+                type: ActivityType.fromCode(row.type),
+                performedOn:
+                    _parseDate(row.performedOn) ??
+                    DateTime.fromMillisecondsSinceEpoch(0),
+                cropName:
+                    names[row.cropId] ??
+                    strings.homeCropFallback('${row.cropId}'),
+                plotName: row.plotName,
+              );
+            }).toList();
+          })
+          .distinct(listEquals);
     });
 
 final StreamProvider<bool> hasFarmsProvider = StreamProvider<bool>((Ref ref) {
-  return ref.watch(appDatabaseProvider).watchHasFarms();
+  return ref.watch(appDatabaseProvider).watchHasFarms().distinct();
 });
 
 DateTime? _parseDate(String? value) {

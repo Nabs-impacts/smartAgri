@@ -20,17 +20,19 @@ class AppCountUp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: value.toDouble()),
-      duration: AppMotion.duration(context, duration),
-      curve: AppMotion.enter,
-      builder: (BuildContext context, double current, Widget? child) {
-        return Text(
-          format(value is int ? current.round() : current),
-          style: style,
-          textAlign: textAlign,
-        );
-      },
+    return RepaintBoundary(
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: value.toDouble()),
+        duration: AppMotion.duration(context, duration),
+        curve: AppMotion.enter,
+        builder: (BuildContext context, double current, Widget? child) {
+          return Text(
+            format(value is int ? current.round() : current),
+            style: style,
+            textAlign: textAlign,
+          );
+        },
+      ),
     );
   }
 }

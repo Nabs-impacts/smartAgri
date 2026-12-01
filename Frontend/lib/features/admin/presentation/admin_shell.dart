@@ -16,7 +16,9 @@ class AdminShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(meProvider);
+    ref.watch(
+      meProvider.select((AsyncValue<MeData?> value) => value.value?.user.role),
+    );
     final AppLocalizations strings = ref.watch(stringsProvider);
     final List<AppNavItem> items = <AppNavItem>[
       AppNavItem(icon: AppIcons.dashboard, label: strings.adminNavOverview),

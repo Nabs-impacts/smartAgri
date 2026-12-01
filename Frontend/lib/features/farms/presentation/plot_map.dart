@@ -51,7 +51,12 @@ class _PlotMapState extends ConsumerState<PlotMap> {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations strings = ref.watch(stringsProvider);
+    final ({String attribution, String offline}) labels = ref.watch(
+      stringsProvider.select(
+        (AppLocalizations value) =>
+            (attribution: value.mapAttribution, offline: value.mapOffline),
+      ),
+    );
     final MapTileLayerBuilder tileLayer = ref.watch(
       mapTileLayerBuilderProvider,
     );
@@ -111,7 +116,7 @@ class _PlotMapState extends ConsumerState<PlotMap> {
     );
     final Widget content = Stack(
       children: <Widget>[
-        Positioned.fill(child: map),
+        Positioned.fill(child: RepaintBoundary(child: map)),
         Positioned(
           right: AppSpacing.sm,
           bottom: AppSpacing.sm,
@@ -126,7 +131,7 @@ class _PlotMapState extends ConsumerState<PlotMap> {
                 borderRadius: AppRadii.smallBorder,
               ),
               child: Text(
-                strings.mapAttribution,
+                labels.attribution,
                 key: const Key('map_attribution'),
                 style: AppTextStyles.caption.copyWith(
                   color: context.palette.muted,
@@ -151,7 +156,7 @@ class _PlotMapState extends ConsumerState<PlotMap> {
                   borderRadius: AppRadii.smallBorder,
                 ),
                 child: Text(
-                  strings.mapOffline,
+                  labels.offline,
                   key: const Key('map_offline'),
                   textAlign: TextAlign.center,
                   style: AppTextStyles.caption.copyWith(

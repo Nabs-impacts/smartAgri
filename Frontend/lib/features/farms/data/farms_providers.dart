@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
@@ -15,6 +16,7 @@ class FarmsController extends AsyncNotifier<List<Farm>> {
       ref: ref,
       stream: database.watchFarms(),
       map: (List<FarmRow> rows) => rows.map(farmFromRow).toList(),
+      equals: listEquals,
       setState: (AsyncValue<List<Farm>> next) => state = next,
       onEmptyClose: () => const <Farm>[],
     );
@@ -79,6 +81,7 @@ class FarmPlotsController extends AsyncNotifier<List<Plot>> {
       ref: ref,
       stream: database.watchPlots(farmId),
       map: (List<PlotRow> rows) => rows.map(plotFromRow).toList(),
+      equals: listEquals,
       setState: (AsyncValue<List<Plot>> next) => state = next,
       onEmptyClose: () => const <Plot>[],
     );
@@ -156,6 +159,7 @@ class PlotController extends AsyncNotifier<Plot> {
         }
         return plotFromRow(row);
       },
+      equals: (Plot previous, Plot next) => previous == next,
       setState: (AsyncValue<Plot> next) => state = next,
       onEmptyClose: () =>
           throw const ApiException(code: 'NOT_FOUND', message: ''),

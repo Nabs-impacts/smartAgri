@@ -112,59 +112,79 @@ class _PlotDetailPageState extends ConsumerState<PlotDetailPage> {
                       ),
                     ),
                   ),
-          builder: (BuildContext context, Plot data) => ListView(
+          builder: (BuildContext context, Plot data) => CustomScrollView(
             key: const Key('plot_detail_scroll'),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.lg,
-              AppSpacing.xl,
-              AppSpacing.xl,
-            ),
-            children: <Widget>[
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(data.name, style: AppTextStyles.title),
-                    if (data.areaHa != null) ...<Widget>[
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        formatAreaHa(data.areaHa!),
-                        key: const Key('plot_detail_area'),
-                        style: AppTextStyles.body,
-                      ),
-                    ],
-                    if (data.soilType != null) ...<Widget>[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        '${strings.plotSoilLabel} : ${soilTypeLabel(strings, data.soilType!)}',
-                        style: AppTextStyles.body,
-                      ),
-                    ],
-                    if (data.irrigation != null) ...<Widget>[
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        '${strings.plotIrrigationLabel} : ${irrigationTypeLabel(strings, data.irrigation!)}',
-                        style: AppTextStyles.body,
-                      ),
-                    ],
-                  ],
+            slivers: <Widget>[
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.lg,
+                  AppSpacing.xl,
+                  0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(data.name, style: AppTextStyles.title),
+                        if (data.areaHa != null) ...<Widget>[
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            formatAreaHa(data.areaHa!),
+                            key: const Key('plot_detail_area'),
+                            style: AppTextStyles.body,
+                          ),
+                        ],
+                        if (data.soilType != null) ...<Widget>[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            '${strings.plotSoilLabel} : ${soilTypeLabel(strings, data.soilType!)}',
+                            style: AppTextStyles.body,
+                          ),
+                        ],
+                        if (data.irrigation != null) ...<Widget>[
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            '${strings.plotIrrigationLabel} : ${irrigationTypeLabel(strings, data.irrigation!)}',
+                            style: AppTextStyles.body,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              if (data.geometry != null) ...<Widget>[
-                const SizedBox(height: AppSpacing.lg),
-                PlotMap(
-                  key: const Key('plot_detail_map'),
-                  points: data.geometry!.ring,
-                  height: 220,
+              if (data.geometry != null)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.lg,
+                    AppSpacing.xl,
+                    0,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: PlotMap(
+                      key: const Key('plot_detail_map'),
+                      points: data.geometry!.ring,
+                      height: 220,
+                    ),
+                  ),
                 ),
-              ],
-              const SizedBox(height: AppSpacing.xl),
               _CyclesSection(plotId: widget.plotId, strings: strings),
-              const SizedBox(height: AppSpacing.xl),
-              _ComingSoonSection(
-                title: strings.plotDiagnosticsTitle,
-                message: strings.comingSoon,
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.xl,
+                  AppSpacing.xl,
+                  AppSpacing.xl,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: _ComingSoonSection(
+                    title: strings.plotDiagnosticsTitle,
+                    message: strings.comingSoon,
+                  ),
+                ),
               ),
             ],
           ),
@@ -240,79 +260,158 @@ class _CyclesSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AsyncValue<List<Cycle>> cycles = ref.watch(cyclesProvider(plotId));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(strings.plotCyclesTitle, style: AppTextStyles.title),
-            ),
-            AppTextButton(
-              key: const Key('plot_add_cycle'),
-              label: strings.cycleAdd,
-              onPressed: () => context.push('/plots/$plotId/cycles/new'),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.md),
-        AppAsyncView<List<Cycle>>(
-          value: cycles,
-          onRetry: () => ref.invalidate(cyclesProvider(plotId)),
-          loadingBuilder: (BuildContext context) =>
-              const SkeletonList(count: 2, keyPrefix: 'plot_cycles_skeleton'),
-          errorBuilder:
-              (BuildContext context, Object error, StackTrace? stackTrace) =>
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      AppErrorBanner(
-                        message: localizedErrorMessage(error, strings),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Center(
-                        child: AppTextButton(
-                          key: const Key('plot_cycles_retry'),
-                          label: strings.retry,
-                          onPressed: () =>
-                              ref.invalidate(cyclesProvider(plotId)),
-                        ),
-                      ),
-                    ],
+    return SliverMainAxisGroup(
+      slivers: <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.xl,
+            AppSpacing.xl,
+            AppSpacing.md,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    strings.plotCyclesTitle,
+                    style: AppTextStyles.title,
                   ),
-          isEmpty: (List<Cycle> items) => items.isEmpty,
-          emptyBuilder: (BuildContext context) => AppCard(
-            child: Text(
-              strings.plotCyclesEmpty,
-              key: const Key('plot_cycles_empty'),
-              style: AppTextStyles.body.copyWith(color: context.palette.muted),
-              textAlign: TextAlign.center,
+                ),
+                AppTextButton(
+                  key: const Key('plot_add_cycle'),
+                  label: strings.cycleAdd,
+                  onPressed: () => context.push('/plots/$plotId/cycles/new'),
+                ),
+              ],
             ),
           ),
-          builder: (BuildContext context, List<Cycle> items) =>
-              AppStaggeredEntrance(
-                children: <Widget>[
-                  for (final Cycle cycle in items)
-                    _CycleTile(strings: strings, cycle: cycle),
-                ],
-              ),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: AppTextButton(
-            key: const Key('plot_timeline_link'),
-            label: strings.plotTimelineLink,
-            onPressed: () => context.push('/plots/$plotId/timeline'),
+        ..._cycleSlivers(context, ref, cycles),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.xs,
+            AppSpacing.xl,
+            0,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: AppTextButton(
+                key: const Key('plot_timeline_link'),
+                label: strings.plotTimelineLink,
+                onPressed: () => context.push('/plots/$plotId/timeline'),
+              ),
+            ),
           ),
         ),
       ],
     );
   }
+
+  List<Widget> _cycleSlivers(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<List<Cycle>> cycles,
+  ) {
+    if (cycles.isLoading && cycles.value == null) {
+      return <Widget>[
+        const SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          sliver: SliverToBoxAdapter(
+            child: SkeletonList(count: 2, keyPrefix: 'plot_cycles_skeleton'),
+          ),
+        ),
+      ];
+    }
+    if (cycles.hasError && cycles.value == null) {
+      return <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                AppErrorBanner(
+                  message: localizedErrorMessage(cycles.error!, strings),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Center(
+                  child: AppTextButton(
+                    key: const Key('plot_cycles_retry'),
+                    label: strings.retry,
+                    onPressed: () => ref.invalidate(cyclesProvider(plotId)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ];
+    }
+    final List<Cycle> items = cycles.value ?? const <Cycle>[];
+    if (items.isEmpty) {
+      return <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          sliver: SliverToBoxAdapter(
+            child: AppCard(
+              child: Text(
+                strings.plotCyclesEmpty,
+                key: const Key('plot_cycles_empty'),
+                style: AppTextStyles.body.copyWith(
+                  color: context.palette.muted,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
+      ];
+    }
+    final int animated = items.length > 8 ? 8 : items.length;
+    final int rest = items.length - animated;
+    return <Widget>[
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+        sliver: SliverToBoxAdapter(
+          child: AppStaggeredEntrance(
+            children: <Widget>[
+              for (final Cycle cycle in items.take(animated))
+                _CycleTile(
+                  key: ValueKey<String>('cycle_${cycle.id}'),
+                  strings: strings,
+                  cycle: cycle,
+                ),
+            ],
+          ),
+        ),
+      ),
+      if (rest > 0)
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          sliver: SliverList.builder(
+            itemCount: rest,
+            itemBuilder: (BuildContext context, int index) {
+              final Cycle cycle = items[animated + index];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: _CycleTile(
+                  key: ValueKey<String>('cycle_${cycle.id}'),
+                  strings: strings,
+                  cycle: cycle,
+                ),
+              );
+            },
+          ),
+        ),
+    ];
+  }
 }
 
 class _CycleTile extends ConsumerWidget {
-  const _CycleTile({required this.strings, required this.cycle});
+  const _CycleTile({required this.strings, required this.cycle, super.key});
 
   final AppLocalizations strings;
   final Cycle cycle;
@@ -320,56 +419,59 @@ class _CycleTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String? cropName = ref.watch(cultureNameProvider(cycle.cropId)).value;
-    return AppPressable(
-      key: Key('cycle_card_${cycle.id}'),
-      borderRadius: AppRadii.cardBorder,
-      haptics: AppHapticType.tap,
-      onTap: () => context.push('/cycles/${cycle.id}'),
-      child: AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    cropName ?? cycle.cropId.toString(),
-                    style: AppTextStyles.title,
+    return RepaintBoundary(
+      child: AppPressable(
+        key: Key('cycle_card_${cycle.id}'),
+        borderRadius: AppRadii.cardBorder,
+        haptics: AppHapticType.tap,
+        onTap: () => context.push('/cycles/${cycle.id}'),
+        child: AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      cropName ?? cycle.cropId.toString(),
+                      style: AppTextStyles.title,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  AppStatusChip(
+                    label: cycleStatusLabel(strings, cycle.status),
+                    variant: cycleStatusVariant(cycle.status),
+                  ),
+                ],
+              ),
+              if (cycle.variety != null &&
+                  cycle.variety!.isNotEmpty) ...<Widget>[
+                const SizedBox(height: AppSpacing.xs),
+                Text(cycle.variety!, style: AppTextStyles.body),
+              ],
+              if (cycle.sowingDate != null) ...<Widget>[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${strings.cycleSowingDate} : '
+                  '${formatLongDate(strings, cycle.sowingDate!)}',
+                  style: AppTextStyles.caption.copyWith(
+                    color: context.palette.muted,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                AppStatusChip(
-                  label: cycleStatusLabel(strings, cycle.status),
-                  variant: cycleStatusVariant(cycle.status),
+              ],
+              if (cycle.expectedHarvestDate != null) ...<Widget>[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${strings.cycleExpectedHarvestDate} : '
+                  '${formatLongDate(strings, cycle.expectedHarvestDate!)}',
+                  style: AppTextStyles.caption.copyWith(
+                    color: context.palette.muted,
+                  ),
                 ),
               ],
-            ),
-            if (cycle.variety != null && cycle.variety!.isNotEmpty) ...<Widget>[
-              const SizedBox(height: AppSpacing.xs),
-              Text(cycle.variety!, style: AppTextStyles.body),
             ],
-            if (cycle.sowingDate != null) ...<Widget>[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '${strings.cycleSowingDate} : '
-                '${formatLongDate(strings, cycle.sowingDate!)}',
-                style: AppTextStyles.caption.copyWith(
-                  color: context.palette.muted,
-                ),
-              ),
-            ],
-            if (cycle.expectedHarvestDate != null) ...<Widget>[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '${strings.cycleExpectedHarvestDate} : '
-                '${formatLongDate(strings, cycle.expectedHarvestDate!)}',
-                style: AppTextStyles.caption.copyWith(
-                  color: context.palette.muted,
-                ),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

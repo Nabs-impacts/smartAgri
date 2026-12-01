@@ -64,9 +64,12 @@ class _DiagnosticNewPageState extends ConsumerState<DiagnosticNewPage> {
   Widget build(BuildContext context) {
     final AppLocalizations strings = ref.watch(stringsProvider);
     final DiagnosticFlowState state = ref.watch(diagnosticFlowProvider);
-    final AsyncValue<MeData?> me = ref.watch(meProvider);
-    final bool quotaExhausted =
-        _quotaExhausted(me.value) || state.quotaExceeded;
+    final bool quotaExhaustedFromMe = ref.watch(
+      meProvider.select(
+        (AsyncValue<MeData?> value) => _quotaExhausted(value.value),
+      ),
+    );
+    final bool quotaExhausted = quotaExhaustedFromMe || state.quotaExceeded;
     ref.listen<DiagnosticFlowState>(diagnosticFlowProvider, (
       DiagnosticFlowState? previous,
       DiagnosticFlowState next,
@@ -304,7 +307,7 @@ class _DiagnosticNewPageState extends ConsumerState<DiagnosticNewPage> {
     return null;
   }
 
-  bool _quotaExhausted(MeData? data) {
+  static bool _quotaExhausted(MeData? data) {
     if (data == null) {
       return false;
     }

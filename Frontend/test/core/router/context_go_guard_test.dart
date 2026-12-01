@@ -42,7 +42,12 @@ const List<AllowedGo> allowedContextGo = <AllowedGo>[
     'suppression de compte',
   ),
   AllowedGo(
-    'lib/features/home/home_page.dart',
+    'lib/features/home/presentation/home_shortcuts.dart',
+    "'/farms'",
+    "changement d'onglet",
+  ),
+  AllowedGo(
+    'lib/features/home/presentation/home_active_cycles_section.dart',
     "'/farms'",
     "changement d'onglet",
   ),

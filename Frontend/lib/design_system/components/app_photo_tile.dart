@@ -80,6 +80,9 @@ class AppPhotoTile extends StatelessWidget {
       );
     }
     final ImageProvider? provider = _provider;
+    final int cacheWidth = (size * MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(1, 1024);
     return SizedBox(
       width: size,
       height: size,
@@ -97,7 +100,7 @@ class AppPhotoTile extends StatelessWidget {
                         size: AppSizes.icon,
                       )
                     : Image(
-                        image: provider,
+                        image: ResizeImage(provider, width: cacheWidth),
                         fit: BoxFit.cover,
                         gaplessPlayback: true,
                         errorBuilder:

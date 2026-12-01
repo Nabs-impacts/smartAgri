@@ -1054,4 +1054,48 @@ void main() {
     expect(result.error, 'Accès refusé.');
     expect(await harness.database.readMeta(SyncService.lastSyncAtKey), isNull);
   });
+  test('applies a pull page in a single stream emission', () async {
+    final Harness harness = buildHarness((
+      RequestOptions options,
+      RecordedRequest request,
+    ) async {
+      if (options.path == '/sync/push') {
+        return body(200, <String, dynamic>{'results': <dynamic>[]});
+      }
+      return body(200, <String, dynamic>{
+        'changes': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'entity': 'farm',
+            'id': 'f1',
+            'data': <String, dynamic>{'name': 'Agadez'},
+            'updated_at': '2026-11-08T09:00:00Z',
+            'deleted_at': null,
+          },
+          <String, dynamic>{
+            'entity': 'farm',
+            'id': 'f2',
+            'data': <String, dynamic>{'name': 'Dosso'},
+            'updated_at': '2026-11-08T09:01:00Z',
+            'deleted_at': null,
+          },
+        ],
+        'next_cursor': 'cursor-1',
+        'has_more': false,
+      });
+    });
+    addTearDown(harness.close);
+    final List<List<FarmRow>> emissions = <List<FarmRow>>[];
+    final StreamSubscription<List<FarmRow>> subscription = harness.database
+        .watchFarms()
+        .listen(emissions.add);
+    addTearDown(subscription.cancel);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    emissions.clear();
+
+    await harness.service.syncNow();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(emissions, hasLength(1));
+    expect(emissions.single, hasLength(2));
+  });
 }

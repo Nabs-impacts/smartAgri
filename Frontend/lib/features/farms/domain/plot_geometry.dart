@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:latlong2/latlong.dart';
@@ -7,6 +8,7 @@ const double _authalicRadiusMeters = 6371007.180918475;
 const double _hectareSquareMeters = 10000;
 const int maxPlotVertices = 500;
 const double maxPlotAreaHa = 10000;
+const int isolateAreaVertexThreshold = 200;
 
 enum PlotGeometryError {
   tooFewVertices,
@@ -70,6 +72,13 @@ class PlotGeometry {
   double areaHectares() {
     final double hectares = _rawAreaHectares();
     return (hectares * 1000).roundToDouble() / 1000;
+  }
+
+  Future<double> areaHectaresAsync() async {
+    if (ring.length < isolateAreaVertexThreshold) {
+      return areaHectares();
+    }
+    return Isolate.run<double>(areaHectares);
   }
 
   PlotGeometryError? validate() {

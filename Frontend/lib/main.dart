@@ -20,9 +20,12 @@ import 'features/auth/data/consent_sync_service.dart';
 Future<void> main() async {
   AppConfig.validate(isRelease: kReleaseMode, url: AppConfig.apiBaseUrl);
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('fr');
-  await initializeDateFormatting('en');
-  final SharedPreferences preferences = await SharedPreferences.getInstance();
+  final Future<void> frenchDates = initializeDateFormatting('fr');
+  final Future<void> englishDates = initializeDateFormatting('en');
+  final Future<SharedPreferences> preferencesFuture =
+      SharedPreferences.getInstance();
+  await Future.wait<void>(<Future<void>>[frenchDates, englishDates]);
+  final SharedPreferences preferences = await preferencesFuture;
   if (preferences.getString(LanguageController.storageKey) == null &&
       WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'en') {
     await preferences.setString(LanguageController.storageKey, 'en');
@@ -40,30 +43,58 @@ class GonataApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(consentSyncStartupProvider);
-    ref.watch(databaseOwnerGuardProvider);
-    ref.watch(syncSchedulerProvider);
-    ref.watch(hapticsControllerProvider);
-    return MaterialApp.router(
-      onGenerateTitle: (BuildContext context) =>
-          AppLocalizations.of(context).appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ref.watch(themeModeControllerProvider),
-      builder: (BuildContext context, Widget? child) {
-        final bool isDark = Theme.of(context).brightness == Brightness.dark;
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: isDark
-              ? AppTheme.darkOverlayStyle
-              : AppTheme.lightOverlayStyle,
-          child: AppSkeletonScope(child: child ?? const SizedBox.shrink()),
-        );
-      },
-      locale: Locale(ref.watch(languageControllerProvider).apiCode),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      routerConfig: ref.watch(routerProvider),
+    return _DeferredStartup(
+      child: MaterialApp.router(
+        onGenerateTitle: (BuildContext context) =>
+            AppLocalizations.of(context).appName,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ref.watch(themeModeControllerProvider),
+        builder: (BuildContext context, Widget? child) {
+          final bool isDark = Theme.of(context).brightness == Brightness.dark;
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: isDark
+                ? AppTheme.darkOverlayStyle
+                : AppTheme.lightOverlayStyle,
+            child: AppSkeletonScope(child: child ?? const SizedBox.shrink()),
+          );
+        },
+        locale: Locale(ref.watch(languageControllerProvider).apiCode),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: ref.watch(routerProvider),
+      ),
     );
+  }
+}
+
+class _DeferredStartup extends ConsumerStatefulWidget {
+  const _DeferredStartup({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_DeferredStartup> createState() => _DeferredStartupState();
+}
+
+class _DeferredStartupState extends ConsumerState<_DeferredStartup> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (!mounted) {
+        return;
+      }
+      ref.read(consentSyncStartupProvider);
+      ref.read(databaseOwnerGuardProvider);
+      ref.read(syncSchedulerProvider);
+      ref.read(hapticsControllerProvider);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return widget.child;
   }
 }

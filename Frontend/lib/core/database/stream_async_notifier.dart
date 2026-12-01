@@ -8,8 +8,11 @@ Future<T> watchStreamForAsyncNotifier<S, T>({
   required T Function(S event) map,
   required void Function(AsyncValue<T> next) setState,
   required T Function() onEmptyClose,
+  bool Function(T previous, T next)? equals,
 }) {
   final Completer<T> initial = Completer<T>();
+  T? lastValue;
+  bool hasValue = false;
   late final StreamSubscription<S> subscription;
   subscription = stream.listen(
     (S event) {
@@ -28,8 +31,15 @@ Future<T> watchStreamForAsyncNotifier<S, T>({
       }
       if (!initial.isCompleted) {
         initial.complete(value);
+        lastValue = value;
+        hasValue = true;
         return;
       }
+      if (equals != null && hasValue && equals(lastValue as T, value)) {
+        return;
+      }
+      lastValue = value;
+      hasValue = true;
       if (ref.mounted) {
         setState(AsyncData<T>(value));
       }

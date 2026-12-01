@@ -61,4 +61,20 @@ void main() {
     expect(find.byKey(const Key('photo_tile_add')), findsNothing);
     expect(find.byKey(const Key('photo_tile_delete')), findsNothing);
   });
+
+  testWidgets('resizes bytes to the displayed size and pixel ratio', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(AppPhotoTile(key: const Key('photo_tile'), bytes: sampleBytes())),
+    );
+    await tester.pump();
+
+    final Image image = tester.widget<Image>(find.byType(Image));
+    final ResizeImage resized = image.image as ResizeImage;
+    final double pixelRatio = MediaQuery.devicePixelRatioOf(
+      tester.element(find.byKey(const Key('photo_tile'))),
+    );
+    expect(resized.width, (104 * pixelRatio).round().clamp(1, 1024));
+  });
 }
