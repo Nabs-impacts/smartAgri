@@ -5,8 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/haptics/app_haptics.dart';
 import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
-import '../../../core/network/api_error_messages.dart';
-import '../../../core/network/api_exception.dart';
 import '../../../core/phone/niger_phone.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../../core/sync/sync_status.dart';
@@ -16,6 +14,8 @@ import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_pressable.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_tab_header.dart';
+import '../../../design_system/components/app_text_button.dart';
+import '../../../design_system/nav_inset.dart';
 import '../../../design_system/tokens.dart';
 import '../../profile/data/me_repository.dart';
 import '../../profile/presentation/logout_dialog.dart';
@@ -35,11 +35,11 @@ class MorePage extends ConsumerWidget {
       body: SafeArea(
         child: ListView(
           key: const Key('more_scroll'),
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppSpacing.xl,
             AppSpacing.lg,
             AppSpacing.xl,
-            AppSpacing.xl,
+            AppSpacing.xl + appBottomNavInset(context),
           ),
           children: <Widget>[
             AppTabHeader(title: strings.moreTitle),
@@ -51,27 +51,37 @@ class MorePage extends ConsumerWidget {
               )
             else if (me.hasError)
               AppCard(
-                child: Column(
+                key: const Key('more_account_placeholder'),
+                child: Row(
                   children: <Widget>[
-                    Text(
-                      me.error is ApiException
-                          ? apiErrorMessage(me.error! as ApiException, strings)
-                          : strings.errorGeneric,
-                      style: AppTextStyles.body,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    AppPressable(
-                      key: const Key('more_account_retry'),
-                      borderRadius: AppRadii.smallBorder,
-                      haptics: AppHapticType.tap,
-                      onTap: () => ref.read(meProvider.notifier).refresh(),
+                    Container(
+                      width: 48,
+                      height: 48,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: context.palette.inputFill,
+                        shape: BoxShape.circle,
+                      ),
                       child: Text(
-                        strings.retry,
-                        style: AppTextStyles.label.copyWith(
-                          color: context.palette.primary,
+                        '?',
+                        style: AppTextStyles.title.copyWith(
+                          color: context.palette.muted,
                         ),
                       ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Text(
+                        strings.moreAccountNotLoaded,
+                        style: AppTextStyles.label.copyWith(
+                          color: context.palette.muted,
+                        ),
+                      ),
+                    ),
+                    AppTextButton(
+                      key: const Key('more_account_retry'),
+                      label: strings.retry,
+                      onPressed: () => ref.read(meProvider.notifier).refresh(),
                     ),
                   ],
                 ),

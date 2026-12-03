@@ -21,6 +21,7 @@ const Set<String> knownApiErrorCodes = <String>{
   'INTERNAL_ERROR',
   'NETWORK_ERROR',
   'TIMEOUT',
+  'SERVICE_UNAVAILABLE',
   'INVALID_PHONE',
   'PLOT_NOT_SYNCED',
   'IMAGE_PROCESSING',
@@ -106,6 +107,8 @@ String? apiErrorMessageForCode(
       return strings.errorNetwork;
     case 'TIMEOUT':
       return strings.errorTimeout;
+    case 'SERVICE_UNAVAILABLE':
+      return strings.errorServiceUnavailable;
     case 'INVALID_PHONE':
       return strings.authErrorInvalidPhone;
     case 'PLOT_NOT_SYNCED':
@@ -135,6 +138,10 @@ String? apiErrorMessageForStatus(int? statusCode, AppLocalizations strings) {
       return strings.errorConflict;
     case 429:
       return strings.errorRateLimited;
+    case 502:
+    case 503:
+    case 504:
+      return strings.errorServiceUnavailable;
     default:
       if (statusCode != null && statusCode >= 500) {
         return strings.errorInternal;

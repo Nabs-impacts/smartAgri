@@ -307,6 +307,7 @@ Widget testRouterApp(
   ProviderContainer container,
   GoRouter router, {
   ThemeData? theme,
+  double textScale = 1,
 }) {
   return UncontrolledProviderScope(
     container: container,
@@ -316,6 +317,13 @@ Widget testRouterApp(
       supportedLocales: const <Locale>[Locale('fr'), Locale('en')],
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: router,
+      builder: (BuildContext context, Widget? child) {
+        return MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
     ),
   );
 }

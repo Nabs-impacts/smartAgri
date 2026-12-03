@@ -8,6 +8,7 @@ import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
 import '../../../core/network/error_messages.dart';
 import '../../../design_system/components/app_async_view.dart';
+import '../../../design_system/components/app_empty_state.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../core/haptics/app_haptics.dart';
 import '../../../design_system/components/app_card.dart';
@@ -225,13 +226,10 @@ class _CycleDetailPageState extends ConsumerState<CycleDetailPage> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
             sliver: SliverToBoxAdapter(
               child: AppCard(
-                child: Text(
-                  strings.cycleJournalEmpty,
-                  key: const Key('cycle_journal_empty'),
-                  style: AppTextStyles.body.copyWith(
-                    color: context.palette.muted,
-                  ),
-                  textAlign: TextAlign.center,
+                child: AppEmptyState.full(
+                  illustration: 'assets/illustrations/empty_crop.svg',
+                  title: strings.cycleJournalEmpty,
+                  titleKey: const Key('cycle_journal_empty'),
                 ),
               ),
             ),

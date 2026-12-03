@@ -7,6 +7,7 @@ import '../../core/i18n/app_localizations.dart';
 import '../../core/i18n/strings_provider.dart';
 import '../app_icons.dart';
 import '../app_palette.dart';
+import '../tokens.dart';
 
 class AppScreenBar extends ConsumerWidget implements PreferredSizeWidget {
   const AppScreenBar({
@@ -30,6 +31,8 @@ class AppScreenBar extends ConsumerWidget implements PreferredSizeWidget {
     final AppLocalizations strings = ref.watch(stringsProvider);
     return AppBar(
       automaticallyImplyLeading: false,
+      leadingWidth: AppSizes.touchTarget,
+      titleSpacing: AppSpacing.none,
       leading: _ScreenBarAction(
         key: const Key('screen_bar_back'),
         icon: AppIcons.chevronLeft,

@@ -21,6 +21,7 @@ class AppSelectField<T> extends StatelessWidget {
     this.errorText,
     this.allowEmpty = false,
     this.emptyLabel,
+    this.placeholder,
     this.enabled = true,
     super.key,
   });
@@ -32,6 +33,7 @@ class AppSelectField<T> extends StatelessWidget {
   final String? errorText;
   final bool allowEmpty;
   final String? emptyLabel;
+  final String? placeholder;
   final bool enabled;
 
   bool get _enabled => enabled && onChanged != null;
@@ -67,7 +69,7 @@ class AppSelectField<T> extends StatelessWidget {
         Semantics(
           button: true,
           enabled: _enabled,
-          label: selected?.label ?? hintText,
+          label: selected?.label ?? placeholder ?? hintText,
           child: Opacity(
             opacity: _enabled ? 1 : AppOpacity.disabled,
             child: Material(
@@ -91,7 +93,7 @@ class AppSelectField<T> extends StatelessWidget {
                       children: <Widget>[
                         Expanded(
                           child: Text(
-                            selected?.label ?? '',
+                            selected?.label ?? placeholder ?? '',
                             style: AppTextStyles.body.copyWith(
                               color: selected == null
                                   ? palette.muted

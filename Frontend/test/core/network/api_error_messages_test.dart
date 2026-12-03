@@ -71,4 +71,47 @@ void main() {
       strings.errorGeneric,
     );
   });
+
+  test('maps 502, 503 and 504 to the service unavailable message', () {
+    for (final int status in <int>[502, 503, 504]) {
+      expect(
+        apiErrorMessage(
+          ApiException(
+            statusCode: status,
+            code: ApiException.serviceUnavailableCode,
+            message: '',
+          ),
+          strings,
+        ),
+        strings.errorServiceUnavailable,
+      );
+    }
+    expect(
+      apiErrorMessage(
+        const ApiException(
+          statusCode: 500,
+          code: ApiException.unknownErrorCode,
+          message: '',
+        ),
+        strings,
+      ),
+      strings.errorInternal,
+    );
+  });
+
+  test('localizes the service unavailable message in English', () {
+    final AppLocalizations english = lookupAppLocalizations(const Locale('en'));
+    expect(
+      apiErrorMessage(
+        const ApiException(
+          statusCode: 503,
+          code: ApiException.serviceUnavailableCode,
+          message: '',
+        ),
+        english,
+      ),
+      english.errorServiceUnavailable,
+    );
+    expect(english.errorServiceUnavailable, contains('temporarily'));
+  });
 }

@@ -51,6 +51,7 @@ flutter:
   assets:
     - assets/logo/
     - assets/icons/
+    - assets/illustrations/
   fonts:
     - family: Anton
       fonts:

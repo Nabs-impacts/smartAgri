@@ -27,12 +27,16 @@ class HomeRecentActivitiesSection extends ConsumerWidget {
     );
     final List<RecentActivityOverview> recent =
         activities.value ?? const <RecentActivityOverview>[];
+    final bool loading = activities.isLoading && activities.value == null;
+    if (!loading && recent.isEmpty) {
+      return const SizedBox.shrink(key: Key('home_recent_activities_absent'));
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(strings.homeRecentActivitiesTitle, style: AppTextStyles.title),
         const SizedBox(height: AppSpacing.md),
-        if (activities.isLoading && activities.value == null)
+        if (loading)
           const SkeletonList(count: 2, keyPrefix: 'home_activities_skeleton')
         else
           AppStaggeredEntrance(

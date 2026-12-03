@@ -21,6 +21,13 @@ class HomeSyncPill extends ConsumerWidget {
     final AppLocalizations strings = ref.watch(stringsProvider);
     final SyncSnapshot snapshot = ref.watch(syncStatusProvider);
     final bool failed = snapshot.failedCount > 0;
+    final bool coveredByBanner =
+        failed ||
+        snapshot.status == SyncStatus.offline ||
+        snapshot.status == SyncStatus.error;
+    if (coveredByBanner) {
+      return const SizedBox.shrink(key: Key('home_sync_pill_absent'));
+    }
     final String label;
     final IconData icon;
     final Color background;

@@ -7,9 +7,10 @@ import '../../../core/i18n/app_localizations.dart';
 import '../../../core/i18n/strings_provider.dart';
 import '../../../core/network/api_error_messages.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../design_system/app_icons.dart';
 import '../../../design_system/app_palette.dart';
-import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_card.dart';
+import '../../../design_system/components/app_empty_state.dart';
 import '../../../design_system/components/app_pressable.dart';
 import '../../../design_system/components/app_progress_bar.dart';
 import '../../../design_system/components/app_skeleton.dart';
@@ -72,20 +73,12 @@ class HomeActiveCyclesSection extends ConsumerWidget {
   Widget _cyclesEmptyCard(BuildContext context, AppLocalizations strings) {
     return AppCard(
       key: const Key('home_cycles_empty'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(strings.homeActiveCyclesEmpty, style: AppTextStyles.body),
-          const SizedBox(height: AppSpacing.lg),
-          SizedBox(
-            width: double.infinity,
-            child: AppButton(
-              key: const Key('home_cycles_farms'),
-              label: strings.homeActiveCyclesSeeFarms,
-              onPressed: () => context.go('/farms'),
-            ),
-          ),
-        ],
+      child: AppEmptyState.compact(
+        icon: AppIcons.plant,
+        message: strings.homeActiveCyclesEmpty,
+        actionLabel: strings.homeActiveCyclesSeeFarms,
+        actionKey: const Key('home_cycles_farms'),
+        onAction: () => context.go('/farms'),
       ),
     );
   }
@@ -95,39 +88,56 @@ class HomeActiveCyclesSection extends ConsumerWidget {
     AppLocalizations strings,
     List<ActiveCycleOverview> cycles,
   ) {
-    final double cardWidth = MediaQuery.sizeOf(context).width * 0.8;
     final DateTime today = DateTime.now();
-    return SingleChildScrollView(
-      key: const Key('home_active_cycles'),
-      scrollDirection: Axis.horizontal,
-      clipBehavior: Clip.none,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          for (int index = 0; index < cycles.length; index++) ...<Widget>[
-            SizedBox(
-              width: cardWidth,
-              child: _ActiveCycleCard(
-                cycle: cycles[index],
-                strings: strings,
-                progressText: cycleProgressText(
-                  strings,
-                  sowingDate: cycles[index].sowingDate,
-                  expectedHarvestDate: cycles[index].expectedHarvestDate,
-                  today: today,
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool single = cycles.length == 1;
+        final double cardWidth = single
+            ? constraints.maxWidth
+            : constraints.maxWidth * 0.8;
+        return SingleChildScrollView(
+          key: const Key('home_active_cycles'),
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              for (int index = 0; index < cycles.length; index++) ...<Widget>[
+                SizedBox(
+                  width: cardWidth,
+                  child: _ActiveCycleCard(
+                    cycle: cycles[index],
+                    strings: strings,
+                    progressText: cycleProgressText(
+                      strings,
+                      sowingDate: cycles[index].sowingDate,
+                      expectedHarvestDate: cycles[index].expectedHarvestDate,
+                      today: today,
+                    ),
+                    fraction: cycleProgressFraction(
+                      sowingDate: cycles[index].sowingDate,
+                      expectedHarvestDate: cycles[index].expectedHarvestDate,
+                      today: today,
+                    ),
+                    late:
+                        cycleProgress(
+                          sowingDate: cycles[index].sowingDate,
+                          expectedHarvestDate:
+                              cycles[index].expectedHarvestDate,
+                          today: today,
+                        ).kind ==
+                        CycleProgressKind.harvestLate,
+                    onTap: () =>
+                        context.push('/cycles/${cycles[index].cycleId}'),
+                  ),
                 ),
-                fraction: cycleProgressFraction(
-                  sowingDate: cycles[index].sowingDate,
-                  expectedHarvestDate: cycles[index].expectedHarvestDate,
-                  today: today,
-                ),
-                onTap: () => context.push('/cycles/${cycles[index].cycleId}'),
-              ),
-            ),
-            if (index < cycles.length - 1) const SizedBox(width: AppSpacing.md),
-          ],
-        ],
-      ),
+                if (index < cycles.length - 1)
+                  const SizedBox(width: AppSpacing.md),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -163,6 +173,7 @@ class _ActiveCycleCard extends StatelessWidget {
     required this.strings,
     required this.progressText,
     required this.fraction,
+    required this.late,
     required this.onTap,
   });
 
@@ -170,6 +181,7 @@ class _ActiveCycleCard extends StatelessWidget {
   final AppLocalizations strings;
   final String progressText;
   final double fraction;
+  final bool late;
   final VoidCallback onTap;
 
   @override
@@ -206,9 +218,18 @@ class _ActiveCycleCard extends StatelessWidget {
                 variant: cycleStatusVariant(cycle.status),
               ),
               const SizedBox(height: AppSpacing.md),
-              AppProgressBar(value: fraction, label: progressText),
+              AppProgressBar(
+                value: fraction,
+                color: late ? context.palette.secondary : null,
+                label: progressText,
+              ),
               const SizedBox(height: AppSpacing.xs),
-              Text(progressText, style: AppTextStyles.label),
+              Text(
+                progressText,
+                style: AppTextStyles.label.copyWith(
+                  color: late ? context.palette.secondaryText : null,
+                ),
+              ),
             ],
           ),
         ),

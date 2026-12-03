@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartagri/design_system/components/app_empty_state.dart';
 import 'package:smartagri/core/database/app_database.dart';
 
 import 'cycles_test_app.dart';
@@ -86,6 +87,7 @@ void main() {
     );
 
     expect(find.text('Aucun événement pour cette parcelle.'), findsOneWidget);
+    expect(find.byType(AppEmptyState), findsOneWidget);
     expect(
       find.text("Les diagnostics sont dans l'onglet Diagnostics."),
       findsOneWidget,

@@ -132,6 +132,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unable to reach the server. Check your internet connection.';
 
   @override
+  String get errorServiceUnavailable =>
+      'The server is temporarily unavailable. Try again in a few minutes.';
+
+  @override
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override
@@ -303,6 +307,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeCycleDatesMissing => 'Dates to fill in';
+
+  @override
+  String get homeShortcutsTitle => 'Shortcuts';
 
   @override
   String get homeRecentActivitiesTitle => 'Recent activities';
@@ -534,6 +541,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagnosticTipOnePlant => 'One plant per photo, up to 3 photos';
 
   @override
+  String get diagnosticCropPlaceholder => 'Choose a crop';
+
+  @override
+  String get diagnosticPlotPlaceholder => 'Choose a plot';
+
+  @override
+  String get diagnosticNoPlots => 'No plot';
+
+  @override
+  String get diagnosticAnalyzeHint => 'Add at least one photo.';
+
+  @override
   String get diagnosticCropLabel => 'Crop (optional)';
 
   @override
@@ -689,6 +708,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diagnosticsHistoryUntitled => 'Analyzing…';
+
+  @override
+  String get diagnosticsOfflineHint => 'Available with an internet connection.';
 
   @override
   String get diagnosticsLatestTitle => 'Latest diagnoses';
@@ -1589,6 +1611,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hapticsDescription => 'Haptic feedback on actions';
+
+  @override
+  String get moreAccountNotLoaded => 'Account not loaded';
 
   @override
   String get moreTitle => 'More';

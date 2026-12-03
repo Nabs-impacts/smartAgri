@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartagri/core/network/api_exception.dart';
@@ -93,5 +95,43 @@ void main() {
 
     expect(exception.isQuotaExceeded, isTrue);
     expect(exception.statusCode, 403);
+  });
+
+  test('maps connection failures without a response to NETWORK_ERROR', () {
+    final List<Object> failures = <Object>[
+      const SocketException('refused'),
+      const HttpException('Connection closed'),
+      const HandshakeException('handshake failed'),
+      const TlsException('tls failed'),
+    ];
+    for (final Object failure in failures) {
+      final ApiException direct = ApiException.fromDioException(
+        DioException(
+          requestOptions: RequestOptions(path: '/items'),
+          type: DioExceptionType.unknown,
+          error: failure,
+        ),
+      );
+      expect(direct.code, ApiException.networkErrorCode, reason: '$failure');
+      expect(direct.isNetwork, isTrue);
+    }
+
+    final ApiException connection = ApiException.fromDioException(
+      DioException(
+        requestOptions: RequestOptions(path: '/items'),
+        type: DioExceptionType.connectionError,
+      ),
+    );
+    expect(connection.code, ApiException.networkErrorCode);
+  });
+
+  test('maps 502, 503 and 504 to SERVICE_UNAVAILABLE', () {
+    for (final int status in <int>[502, 503, 504]) {
+      final ApiException exception = ApiException.fromResponse(status, null);
+      expect(exception.code, ApiException.serviceUnavailableCode);
+      expect(exception.statusCode, status);
+    }
+    final ApiException serverError = ApiException.fromResponse(500, null);
+    expect(serverError.code, ApiException.unknownErrorCode);
   });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartagri/design_system/components/app_empty_state.dart';
 import 'package:smartagri/core/sync/sync_providers.dart';
 import 'package:smartagri/core/sync/sync_service.dart';
 import 'package:smartagri/core/sync/sync_status.dart';
@@ -103,6 +104,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('farms_empty')), findsOneWidget);
+    expect(find.byType(AppEmptyState), findsOneWidget);
   });
 
   testWidgets('the refresh gesture runs a synchronization', (

@@ -23,34 +23,41 @@ class HomeShortcuts extends ConsumerWidget {
     final List<ActiveCycleOverview> cycles =
         ref.watch(activeCyclesOverviewProvider).value ??
         const <ActiveCycleOverview>[];
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Expanded(
-          child: _ShortcutTile(
-            key: const Key('home_shortcut_activity'),
-            icon: AppIcons.note,
-            label: strings.homeShortcutAddActivity,
-            onTap: () => _startActivity(context, strings, cycles),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: _ShortcutTile(
-            key: const Key('home_shortcut_harvest'),
-            icon: AppIcons.harvest,
-            label: strings.homeShortcutAddHarvest,
-            onTap: () => _startHarvest(context, strings, cycles),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: _ShortcutTile(
-            key: const Key('home_shortcut_farm'),
-            icon: AppIcons.farm,
-            label: strings.homeShortcutNewFarm,
-            onTap: () => context.push('/farms/new'),
-          ),
+        Text(strings.homeShortcutsTitle, style: AppTextStyles.title),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(
+              child: _ShortcutTile(
+                key: const Key('home_shortcut_activity'),
+                icon: AppIcons.note,
+                label: strings.homeShortcutAddActivity,
+                onTap: () => _startActivity(context, strings, cycles),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: _ShortcutTile(
+                key: const Key('home_shortcut_harvest'),
+                icon: AppIcons.harvest,
+                label: strings.homeShortcutAddHarvest,
+                onTap: () => _startHarvest(context, strings, cycles),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: _ShortcutTile(
+                key: const Key('home_shortcut_farm'),
+                icon: AppIcons.farm,
+                label: strings.homeShortcutNewFarm,
+                onTap: () => context.push('/farms/new'),
+              ),
+            ),
+          ],
         ),
       ],
     );

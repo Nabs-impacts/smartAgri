@@ -77,4 +77,15 @@ void main() {
 
     expect(find.text('accueil'), findsOneWidget);
   });
+
+  testWidgets('places the title immediately after the back arrow', (
+    WidgetTester tester,
+  ) async {
+    await pumpScreenBar(tester, initialLocation: '/detail');
+
+    final Rect arrow = tester.getRect(find.byIcon(AppIcons.chevronLeft));
+    final Rect title = tester.getRect(find.text('Détail'));
+    expect(title.left, greaterThanOrEqualTo(arrow.right));
+    expect(title.left - arrow.right, lessThanOrEqualTo(16));
+  });
 }

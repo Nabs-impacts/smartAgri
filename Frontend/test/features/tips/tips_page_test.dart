@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartagri/design_system/components/app_empty_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartagri/core/network/api_exception.dart';
 import 'package:smartagri/features/tips/domain/recommendation.dart';
@@ -103,6 +104,7 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.byType(AppEmptyState), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('tips_analyze')));
     await tester.pumpAndSettle();
@@ -126,6 +128,7 @@ void main() {
       find.text('Les conseils nécessitent une connexion Internet.'),
       findsOneWidget,
     );
+    expect(find.byType(AppEmptyState), findsOneWidget);
 
     repo.error = null;
     await tester.tap(find.byKey(const Key('tips_retry')));

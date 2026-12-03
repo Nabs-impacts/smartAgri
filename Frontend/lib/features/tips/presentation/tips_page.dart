@@ -10,11 +10,13 @@ import '../../../design_system/app_icons.dart';
 import '../../../design_system/app_palette.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_card.dart';
+import '../../../design_system/components/app_empty_state.dart';
 import '../../../design_system/components/app_pressable.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_staggered_entrance.dart';
 import '../../../design_system/components/app_status_chip.dart';
 import '../../../design_system/components/app_tab_header.dart';
+import '../../../design_system/nav_inset.dart';
 import '../../../design_system/tokens.dart';
 import '../data/recommendations_provider.dart';
 import '../domain/recommendation.dart';
@@ -88,7 +90,11 @@ class TipsPage extends ConsumerWidget {
                 )
               else
                 ..._contentSlivers(context, ref, strings, state!),
-              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: AppSpacing.xl + appBottomNavInset(context),
+                ),
+              ),
             ],
           ),
         ),
@@ -108,24 +114,18 @@ class TipsPage extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
           sliver: SliverToBoxAdapter(
             child: AppCard(
-              child: Column(
-                children: <Widget>[
-                  Text(
-                    strings.tipsEmpty,
-                    key: const Key('tips_empty'),
-                    style: AppTextStyles.body,
-                    textAlign: TextAlign.center,
+              child: AppEmptyState.full(
+                illustration: 'assets/illustrations/empty_tips.svg',
+                title: strings.tipsEmpty,
+                titleKey: const Key('tips_empty'),
+                action: SizedBox(
+                  width: double.infinity,
+                  child: AppButton(
+                    key: const Key('tips_analyze'),
+                    label: strings.tipsAnalyze,
+                    onPressed: () => context.push('/diagnostic/new'),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  SizedBox(
-                    width: double.infinity,
-                    child: AppButton(
-                      key: const Key('tips_analyze'),
-                      label: strings.tipsAnalyze,
-                      onPressed: () => context.push('/diagnostic/new'),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -293,23 +293,17 @@ class _ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       key: const Key('tips_error'),
-      child: Column(
-        children: <Widget>[
-          Text(
-            strings.tipsOffline,
-            style: AppTextStyles.body,
-            textAlign: TextAlign.center,
+      child: AppEmptyState.full(
+        illustration: 'assets/illustrations/offline.svg',
+        title: strings.tipsOffline,
+        action: SizedBox(
+          width: double.infinity,
+          child: AppButton(
+            key: const Key('tips_retry'),
+            label: strings.retry,
+            onPressed: onRetry,
           ),
-          const SizedBox(height: AppSpacing.lg),
-          SizedBox(
-            width: double.infinity,
-            child: AppButton(
-              key: const Key('tips_retry'),
-              label: strings.retry,
-              onPressed: onRetry,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

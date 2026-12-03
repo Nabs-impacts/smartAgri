@@ -37,6 +37,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.text("Voir l'historique de la parcelle"), findsOneWidget);
+    await tester.drag(
+      find.byKey(const Key('plot_detail_scroll')),
+      const Offset(0, -400),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Diagnostics'), findsOneWidget);
     expect(find.text('Disponible prochainement'), findsOneWidget);
   });

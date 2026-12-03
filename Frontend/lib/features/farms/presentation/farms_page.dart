@@ -15,8 +15,10 @@ import '../../../design_system/components/app_pressable.dart';
 import '../../../design_system/components/app_staggered_entrance.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_error_banner.dart';
+import '../../../design_system/components/app_empty_state.dart';
 import '../../../design_system/components/app_tab_header.dart';
 import '../../../design_system/components/app_text_button.dart';
+import '../../../design_system/nav_inset.dart';
 import '../../../design_system/tokens.dart';
 import '../../../design_system/app_palette.dart';
 import '../../catalog/data/catalog_repository.dart';
@@ -110,20 +112,21 @@ class FarmsPage extends ConsumerWidget {
                   ),
                   sliver: SliverToBoxAdapter(
                     child: AppCard(
-                      child: Text(
-                        strings.farmsEmpty,
-                        key: const Key('farms_empty'),
-                        style: AppTextStyles.body.copyWith(
-                          color: context.palette.muted,
-                        ),
-                        textAlign: TextAlign.center,
+                      child: AppEmptyState.full(
+                        illustration: 'assets/illustrations/empty_farm.svg',
+                        title: strings.farmsEmpty,
+                        titleKey: const Key('farms_empty'),
                       ),
                     ),
                   ),
                 )
               else
                 ..._farmSlivers(context, strings, farmsValue, areas),
-              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: AppSpacing.xl + appBottomNavInset(context),
+                ),
+              ),
             ],
           ),
         ),

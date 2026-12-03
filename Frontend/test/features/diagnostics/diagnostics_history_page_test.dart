@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartagri/design_system/components/app_empty_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartagri/core/network/api_exception.dart';
 import 'package:smartagri/features/diagnostics/data/diagnostics_history_provider.dart';
@@ -130,6 +131,7 @@ void main() {
     await pumpHistory(tester, FakeDiagnosticsRepository());
 
     expect(find.text("Aucun diagnostic pour l'instant"), findsOneWidget);
+    expect(find.byType(AppEmptyState), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('diagnostics_history_new')));
     await tester.pumpAndSettle();

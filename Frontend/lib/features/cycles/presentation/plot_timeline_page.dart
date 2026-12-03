@@ -9,6 +9,7 @@ import '../../../design_system/components/app_card.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_pressable.dart';
 import '../../../design_system/components/app_error_banner.dart';
+import '../../../design_system/components/app_empty_state.dart';
 import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_text_button.dart';
 import '../../../design_system/tokens.dart';
@@ -127,13 +128,10 @@ class _TimelineList extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
             sliver: SliverToBoxAdapter(
               child: AppCard(
-                child: Text(
-                  strings.plotTimelineEmpty,
-                  key: const Key('timeline_empty'),
-                  style: AppTextStyles.body.copyWith(
-                    color: context.palette.muted,
-                  ),
-                  textAlign: TextAlign.center,
+                child: AppEmptyState.full(
+                  illustration: 'assets/illustrations/empty_crop.svg',
+                  title: strings.plotTimelineEmpty,
+                  titleKey: const Key('timeline_empty'),
                 ),
               ),
             ),

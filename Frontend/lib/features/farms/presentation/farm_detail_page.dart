@@ -13,6 +13,7 @@ import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_staggered_entrance.dart';
 import '../../../design_system/components/app_pressable.dart';
 import '../../../design_system/components/app_error_banner.dart';
+import '../../../design_system/components/app_empty_state.dart';
 import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_text_button.dart';
 import '../../../design_system/tokens.dart';
@@ -261,13 +262,10 @@ class _FarmDetailPageState extends ConsumerState<FarmDetailPage> {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
           sliver: SliverToBoxAdapter(
             child: AppCard(
-              child: Text(
-                strings.plotsEmpty,
-                key: const Key('farm_plots_empty'),
-                style: AppTextStyles.body.copyWith(
-                  color: context.palette.muted,
-                ),
-                textAlign: TextAlign.center,
+              child: AppEmptyState.full(
+                illustration: 'assets/illustrations/empty_crop.svg',
+                title: strings.plotsEmpty,
+                titleKey: const Key('farm_plots_empty'),
               ),
             ),
           ),

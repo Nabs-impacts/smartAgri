@@ -133,6 +133,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de joindre le serveur. Vérifiez votre connexion internet.';
 
   @override
+  String get errorServiceUnavailable =>
+      'Le serveur est momentanément indisponible. Réessayez dans quelques minutes.';
+
+  @override
   String get errorGeneric => 'Une erreur est survenue. Veuillez réessayer.';
 
   @override
@@ -304,6 +308,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeCycleDatesMissing => 'Dates à renseigner';
+
+  @override
+  String get homeShortcutsTitle => 'Raccourcis';
 
   @override
   String get homeRecentActivitiesTitle => 'Dernières activités';
@@ -539,6 +546,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une seule plante par photo, jusqu\'à 3 photos';
 
   @override
+  String get diagnosticCropPlaceholder => 'Choisir une culture';
+
+  @override
+  String get diagnosticPlotPlaceholder => 'Choisir une parcelle';
+
+  @override
+  String get diagnosticNoPlots => 'Aucune parcelle';
+
+  @override
+  String get diagnosticAnalyzeHint => 'Ajoutez au moins une photo.';
+
+  @override
   String get diagnosticCropLabel => 'Culture (facultatif)';
 
   @override
@@ -696,6 +715,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diagnosticsHistoryUntitled => 'Analyse en cours…';
+
+  @override
+  String get diagnosticsOfflineHint =>
+      'Disponible avec une connexion Internet.';
 
   @override
   String get diagnosticsLatestTitle => 'Derniers diagnostics';
@@ -1604,6 +1627,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get hapticsDescription => 'Retour haptique lors des actions';
+
+  @override
+  String get moreAccountNotLoaded => 'Compte non chargé';
 
   @override
   String get moreTitle => 'Plus';

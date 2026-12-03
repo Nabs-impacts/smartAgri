@@ -17,6 +17,7 @@ class AppButton extends StatelessWidget {
     this.size = AppButtonSize.regular,
     this.loading = false,
     this.icon,
+    this.disabledOpacity = AppOpacity.disabled,
     super.key,
   });
 
@@ -26,6 +27,7 @@ class AppButton extends StatelessWidget {
   final AppButtonSize size;
   final bool loading;
   final Widget? icon;
+  final double disabledOpacity;
 
   bool get _enabled => onPressed != null && !loading;
 
@@ -121,7 +123,7 @@ class AppButton extends StatelessWidget {
       enabled: _enabled,
       label: label,
       child: Opacity(
-        opacity: _enabled || loading ? 1 : AppOpacity.disabled,
+        opacity: _enabled || loading ? 1 : disabledOpacity,
         child: Material(
           color: _background(palette),
           shape: RoundedRectangleBorder(

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 
@@ -12,6 +13,7 @@ class ApiException implements Exception {
 
   static const String networkErrorCode = 'NETWORK_ERROR';
   static const String timeoutCode = 'TIMEOUT';
+  static const String serviceUnavailableCode = 'SERVICE_UNAVAILABLE';
   static const String unknownErrorCode = 'UNKNOWN_ERROR';
   static const String genericMessage = '';
 
@@ -45,7 +47,7 @@ class ApiException implements Exception {
     final Object? rawMessage = error?['message'] ?? body?['message'];
     return ApiException(
       statusCode: statusCode,
-      code: unknownErrorCode,
+      code: _codeForStatus(statusCode),
       message: rawMessage is String ? rawMessage : genericMessage,
     );
   }
@@ -62,6 +64,9 @@ class ApiException implements Exception {
     final Object? error = exception.error;
     if (error is ApiException) {
       return error;
+    }
+    if (_isConnectionFailure(error)) {
+      return ApiException.network();
     }
     switch (exception.type) {
       case DioExceptionType.connectionError:
@@ -84,6 +89,20 @@ class ApiException implements Exception {
           message: genericMessage,
         );
     }
+  }
+
+  static String _codeForStatus(int? statusCode) {
+    if (statusCode == 502 || statusCode == 503 || statusCode == 504) {
+      return serviceUnavailableCode;
+    }
+    return unknownErrorCode;
+  }
+
+  static bool _isConnectionFailure(Object? error) {
+    return error is SocketException ||
+        error is HttpException ||
+        error is HandshakeException ||
+        error is TlsException;
   }
 
   static Map<String, dynamic>? _asMap(Object? value) {

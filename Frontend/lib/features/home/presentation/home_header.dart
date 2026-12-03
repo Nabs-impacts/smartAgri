@@ -42,7 +42,11 @@ class HomeHeader extends ConsumerWidget {
           key: Key('home_logo'),
           width: 120,
         );
-        if (constraints.maxWidth < 380) {
+        final double textScale = MediaQuery.textScalerOf(context).scale(1);
+        final bool twoRows =
+            constraints.maxWidth < 340 ||
+            (textScale >= 1.3 && constraints.maxWidth < 360);
+        if (twoRows) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -54,8 +58,8 @@ class HomeHeader extends ConsumerWidget {
         }
         return Row(
           children: <Widget>[
-            logo,
-            const Spacer(),
+            Flexible(child: logo),
+            const SizedBox(width: AppSpacing.sm),
             switcher,
             const SizedBox(width: AppSpacing.sm),
             profile,

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartagri/core/database/app_database.dart';
 import 'package:smartagri/core/i18n/app_language.dart';
@@ -11,13 +12,20 @@ import 'package:smartagri/core/network/api_exception.dart';
 import 'package:smartagri/core/sync/sync_providers.dart';
 import 'package:smartagri/core/sync/sync_service.dart';
 import 'package:smartagri/core/sync/sync_status.dart';
+import 'package:smartagri/design_system/app_palette.dart';
+import 'package:smartagri/design_system/components/app_empty_state.dart';
+import 'package:smartagri/design_system/components/app_progress_bar.dart';
+import 'package:smartagri/design_system/components/language_switcher.dart';
 import 'package:smartagri/design_system/theme.dart';
+import 'package:smartagri/design_system/tokens.dart';
 import 'package:smartagri/features/catalog/domain/crop.dart';
 import 'package:smartagri/features/diagnostics/domain/diagnostic_summary.dart';
 import 'package:smartagri/features/diagnostics/presentation/diagnostic_row.dart';
 import 'package:smartagri/features/farms/domain/farm.dart';
 import 'package:smartagri/features/farms/domain/plot.dart';
 import 'package:smartagri/features/home/home_page.dart';
+import 'package:smartagri/features/profile/data/me_cache.dart';
+import 'package:smartagri/features/profile/domain/me_data.dart';
 import 'package:smartagri/features/home/presentation/home_active_cycles_section.dart';
 import 'package:smartagri/features/home/presentation/home_recent_activities_section.dart';
 
@@ -217,6 +225,13 @@ Future<HomeHarness> pumpHome(
   );
 }
 
+Future<String> meCacheRaw(MeData data) async {
+  SharedPreferences.setMockInitialValues(<String, Object>{});
+  final SharedPreferences preferences = await SharedPreferences.getInstance();
+  await MeCache(preferences: preferences).write(data);
+  return preferences.getString(MeCache.storageKey)!;
+}
+
 void main() {
   testWidgets('shows greeting weather diagnostic and profile', (
     WidgetTester tester,
@@ -340,11 +355,13 @@ void main() {
     ) async {
       await pumpHome(tester, syncStatus: syncCase.snapshot);
 
-      expect(find.text(syncCase.label), findsOneWidget);
-      if (syncCase.failed) {
-        await tester.tap(find.byKey(const Key('home_sync_pill')));
-        await tester.pumpAndSettle();
-        expect(find.text('route sync'), findsOneWidget);
+      final bool covered =
+          syncCase.name == 'failed changes' || syncCase.name == 'offline';
+      if (covered) {
+        expect(find.byKey(const Key('home_sync_pill')), findsNothing);
+        expect(find.text(syncCase.label), findsNothing);
+      } else {
+        expect(find.text(syncCase.label), findsOneWidget);
       }
     });
   }
@@ -415,6 +432,7 @@ void main() {
     );
 
     expect(find.byKey(const Key('home_cycles_empty')), findsOneWidget);
+    expect(find.byType(AppEmptyState), findsOneWidget);
     await tester.tap(find.byKey(const Key('home_cycles_farms')));
     await tester.pumpAndSettle();
     expect(find.text('route champs'), findsOneWidget);
@@ -610,6 +628,12 @@ void main() {
     await pumpHome(tester, diagnostics: diagnostics);
 
     expect(find.byKey(const Key('home_diagnostics_retry')), findsOneWidget);
+    expect(find.byKey(const Key('home_diagnostics_offline')), findsOneWidget);
+    expect(find.byType(AppEmptyState), findsOneWidget);
+    expect(
+      find.text('Disponible avec une connexion Internet.'),
+      findsOneWidget,
+    );
 
     diagnostics.listError = null;
     diagnostics.items = <DiagnosticSummary>[
@@ -753,5 +777,122 @@ void main() {
 
     expect(cyclesBuilds, 0);
     expect(activitiesBuilds, 0);
+  });
+
+  testWidgets('header uses one row at 390 and two rows at 320 with 1.3', (
+    WidgetTester tester,
+  ) async {
+    await pumpHome(tester, size: const Size(390, 2400));
+    final double logoY = tester
+        .getCenter(find.byKey(const Key('home_logo')))
+        .dy;
+    final double switcherY = tester.getCenter(find.byType(LanguageSwitcher)).dy;
+    final double profileY = tester
+        .getCenter(find.byKey(const Key('home_profile')))
+        .dy;
+    expect((switcherY - profileY).abs(), lessThan(2));
+    expect((switcherY - logoY).abs(), lessThan(2));
+
+    await pumpHome(tester, size: const Size(320, 2400), textScale: 1.3);
+    final double logoBottom = tester
+        .getBottomLeft(find.byKey(const Key('home_logo')))
+        .dy;
+    final double switcherTop = tester
+        .getTopLeft(find.byType(LanguageSwitcher))
+        .dy;
+    expect(switcherTop, greaterThan(logoBottom));
+  });
+
+  testWidgets(
+    'hides the activities title without activity and shows shortcuts',
+    (WidgetTester tester) async {
+      await pumpHome(
+        tester,
+        farms: <Farm>[sampleFarm()],
+        plots: <Plot>[samplePlot()],
+      );
+
+      expect(find.text('Dernières activités'), findsNothing);
+      expect(find.text('Raccourcis'), findsOneWidget);
+    },
+  );
+
+  testWidgets('uses the full width for one cycle and eighty percent for many', (
+    WidgetTester tester,
+  ) async {
+    await pumpHome(
+      tester,
+      farms: <Farm>[sampleFarm()],
+      plots: <Plot>[samplePlot()],
+      cycles: <CycleSeed>[const CycleSeed(id: 'cycle-1')],
+    );
+    final double single = tester
+        .getSize(find.byKey(const Key('home_cycle_cycle-1')))
+        .width;
+    expect(single, closeTo(800 - AppSpacing.xl * 2, 1));
+
+    await pumpHome(
+      tester,
+      farms: <Farm>[sampleFarm()],
+      plots: <Plot>[samplePlot()],
+      cycles: <CycleSeed>[
+        const CycleSeed(id: 'cycle-1'),
+        const CycleSeed(id: 'cycle-2'),
+      ],
+    );
+    final double multiple = tester
+        .getSize(find.byKey(const Key('home_cycle_cycle-1')))
+        .width;
+    expect(multiple, closeTo((800 - AppSpacing.xl * 2) * 0.8, 1));
+  });
+
+  testWidgets('shows a full alert bar and alert text for a late harvest', (
+    WidgetTester tester,
+  ) async {
+    final DateTime now = DateTime.now();
+    await pumpHome(
+      tester,
+      farms: <Farm>[sampleFarm()],
+      plots: <Plot>[samplePlot()],
+      cycles: <CycleSeed>[
+        CycleSeed(
+          id: 'cycle-1',
+          sowingDate: isoDate(now.subtract(const Duration(days: 60))),
+          expectedHarvestDate: isoDate(now.subtract(const Duration(days: 3))),
+        ),
+      ],
+    );
+
+    final AppProgressBar bar = tester.widget<AppProgressBar>(
+      find.descendant(
+        of: find.byKey(const Key('home_cycle_cycle-1')),
+        matching: find.byType(AppProgressBar),
+      ),
+    );
+    expect(bar.value, 1);
+    expect(bar.color, AppPalette.light.secondary);
+    final Text late = tester.widget<Text>(
+      find.textContaining('Récolte en retard de 3 jours'),
+    );
+    expect(late.style?.color, AppPalette.light.secondaryText);
+  });
+
+  testWidgets('uses the cached first name offline', (
+    WidgetTester tester,
+  ) async {
+    final String raw = await meCacheRaw(
+      sampleMeData(fullName: 'Fatima Oumarou'),
+    );
+    final FakeMeRepository repository = FakeMeRepository(
+      sampleMeData(fullName: 'Donnée réseau'),
+    )..error = ApiException.network();
+    await pumpHome(
+      tester,
+      meRepository: repository,
+      initialPreferences: <String, Object>{MeCache.storageKey: raw},
+    );
+
+    expect(find.text('FATIMA'), findsOneWidget);
+    expect(find.text('Agriculteur'), findsNothing);
   });
 }

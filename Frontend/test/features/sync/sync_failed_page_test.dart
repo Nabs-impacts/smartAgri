@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smartagri/design_system/components/app_empty_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartagri/core/database/app_database.dart';
 import 'package:smartagri/core/router/app_router.dart';
@@ -86,6 +87,7 @@ void main() {
     await pumpFailedPage(tester, database);
 
     expect(find.text('Aucune modification en échec.'), findsOneWidget);
+    expect(find.byType(AppEmptyState), findsOneWidget);
   });
 
   testWidgets('retries one failed change and starts a sync', (

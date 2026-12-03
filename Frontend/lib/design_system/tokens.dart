@@ -100,6 +100,7 @@ abstract final class AppSizes {
 
 abstract final class AppOpacity {
   static const double disabled = 0.45;
+  static const double disabledReadable = 0.7;
 }
 
 abstract final class AppDurations {

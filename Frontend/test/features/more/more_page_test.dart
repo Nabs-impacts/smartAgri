@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:smartagri/core/network/api_exception.dart';
 import 'package:smartagri/core/sync/sync_providers.dart';
 import 'package:smartagri/core/sync/sync_service.dart';
 import 'package:smartagri/core/sync/sync_status.dart';
 import 'package:smartagri/features/more/presentation/more_page.dart';
+import 'package:smartagri/features/profile/data/me_cache.dart';
+import 'package:smartagri/features/profile/data/me_repository.dart';
 
 import '../app_test_utils.dart';
 
@@ -42,6 +46,13 @@ GoRouter moreRouter() {
   );
 }
 
+Future<String> meCacheRaw(MeData data) async {
+  SharedPreferences.setMockInitialValues(<String, Object>{});
+  final SharedPreferences preferences = await SharedPreferences.getInstance();
+  await MeCache(preferences: preferences).write(data);
+  return preferences.getString(MeCache.storageKey)!;
+}
+
 Future<void> pumpMore(
   WidgetTester tester, {
   SyncSnapshot syncStatus = const SyncSnapshot(
@@ -51,12 +62,15 @@ Future<void> pumpMore(
   ),
   SyncRunner? syncRunner,
   RecordingAuthRepository? authRepository,
+  FakeMeRepository? meRepository,
+  Map<String, Object> initialPreferences = const <String, Object>{},
 }) async {
   final ProviderContainer container = await buildTestContainer(
-    meRepository: FakeMeRepository(sampleMeData()),
+    meRepository: meRepository ?? FakeMeRepository(sampleMeData()),
     syncStatus: syncStatus,
     syncRunner: syncRunner,
     authRepository: authRepository,
+    initialPreferences: initialPreferences,
   );
   await tester.pumpWidget(testRouterApp(container, moreRouter()));
   await tester.pumpAndSettle();
@@ -200,5 +214,36 @@ void main() {
     await tester.tap(find.byKey(const Key('profile_logout_confirm')));
     await tester.pumpAndSettle();
     expect(auth.logoutCalls, 1);
+  });
+
+  testWidgets('shows the cached account offline', (WidgetTester tester) async {
+    final String raw = await meCacheRaw(
+      sampleMeData(fullName: 'Fatima Oumarou', phone: '+22790304050'),
+    );
+    final FakeMeRepository repository = FakeMeRepository(
+      sampleMeData(fullName: 'Donnée réseau'),
+    )..error = ApiException.network();
+    await pumpMore(
+      tester,
+      meRepository: repository,
+      initialPreferences: <String, Object>{MeCache.storageKey: raw},
+    );
+
+    expect(find.text('Fatima Oumarou'), findsOneWidget);
+    expect(find.textContaining('••'), findsOneWidget);
+  });
+
+  testWidgets('shows a compact placeholder without a cache', (
+    WidgetTester tester,
+  ) async {
+    final FakeMeRepository repository = FakeMeRepository(sampleMeData())
+      ..error = ApiException.network();
+    await pumpMore(tester, meRepository: repository);
+
+    expect(find.byKey(const Key('more_account_placeholder')), findsOneWidget);
+    expect(find.text('Compte non chargé'), findsOneWidget);
+    expect(find.text('?'), findsOneWidget);
+    expect(find.byKey(const Key('more_account_retry')), findsOneWidget);
+    expect(find.text('Amina Diallo'), findsNothing);
   });
 }

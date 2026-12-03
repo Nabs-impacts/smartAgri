@@ -320,6 +320,12 @@ abstract class AppLocalizations {
   /// **'Impossible de joindre le serveur. Vérifiez votre connexion internet.'**
   String get errorNetwork;
 
+  /// No description provided for @errorServiceUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur est momentanément indisponible. Réessayez dans quelques minutes.'**
+  String get errorServiceUnavailable;
+
   /// No description provided for @errorGeneric.
   ///
   /// In fr, this message translates to:
@@ -547,6 +553,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Dates à renseigner'**
   String get homeCycleDatesMissing;
+
+  /// No description provided for @homeShortcutsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raccourcis'**
+  String get homeShortcutsTitle;
 
   /// No description provided for @homeRecentActivitiesTitle.
   ///
@@ -980,6 +992,30 @@ abstract class AppLocalizations {
   /// **'Une seule plante par photo, jusqu\'à 3 photos'**
   String get diagnosticTipOnePlant;
 
+  /// No description provided for @diagnosticCropPlaceholder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une culture'**
+  String get diagnosticCropPlaceholder;
+
+  /// No description provided for @diagnosticPlotPlaceholder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une parcelle'**
+  String get diagnosticPlotPlaceholder;
+
+  /// No description provided for @diagnosticNoPlots.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune parcelle'**
+  String get diagnosticNoPlots;
+
+  /// No description provided for @diagnosticAnalyzeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez au moins une photo.'**
+  String get diagnosticAnalyzeHint;
+
   /// No description provided for @diagnosticCropLabel.
   ///
   /// In fr, this message translates to:
@@ -1279,6 +1315,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Analyse en cours…'**
   String get diagnosticsHistoryUntitled;
+
+  /// No description provided for @diagnosticsOfflineHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible avec une connexion Internet.'**
+  String get diagnosticsOfflineHint;
 
   /// No description provided for @diagnosticsLatestTitle.
   ///
@@ -2839,6 +2881,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Retour haptique lors des actions'**
   String get hapticsDescription;
+
+  /// No description provided for @moreAccountNotLoaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte non chargé'**
+  String get moreAccountNotLoaded;
 
   /// No description provided for @moreTitle.
   ///

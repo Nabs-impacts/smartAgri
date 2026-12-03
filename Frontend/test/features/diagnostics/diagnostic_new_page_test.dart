@@ -148,6 +148,7 @@ Future<ProviderContainer> pumpNewPage(
   FakeFlowController? controller,
   bool settle = true,
   GoRouter? router,
+  ThemeData? theme,
 }) async {
   tester.view.physicalSize = const Size(1200, 2400);
   tester.view.devicePixelRatio = 1;
@@ -179,7 +180,7 @@ Future<ProviderContainer> pumpNewPage(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp.router(
-        theme: AppTheme.light,
+        theme: theme ?? AppTheme.light,
         routerConfig: router ?? buildNewRouter(),
       ),
     ),
@@ -206,11 +207,42 @@ void main() {
     expect(find.byKey(const Key('diagnostic_crop_field')), findsOneWidget);
     expect(find.byKey(const Key('diagnostic_plot_field')), findsOneWidget);
     expect(find.byKey(const Key('photo_tile_add')), findsOneWidget);
+    expect(find.text('Choisir une culture'), findsOneWidget);
+    expect(find.text('Choisir une parcelle'), findsOneWidget);
+    expect(find.text('Aucune parcelle'), findsOneWidget);
+    expect(find.text('Ajoutez au moins une photo.'), findsOneWidget);
 
     final AppButton analyze = tester.widget<AppButton>(
       find.byKey(const Key('diagnostic_analyze')),
     );
     expect(analyze.onPressed, isNull);
+  });
+
+  testWidgets('offers the cached crops and the empty option', (
+    WidgetTester tester,
+  ) async {
+    await pumpNewPage(tester);
+
+    await tester.tap(find.byKey(const Key('diagnostic_crop_field')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mil'), findsOneWidget);
+    expect(find.text('Aucune'), findsOneWidget);
+
+    await tester.tap(find.text('Mil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mil'), findsOneWidget);
+  });
+
+  testWidgets('renders the placeholders in dark mode without overflow', (
+    WidgetTester tester,
+  ) async {
+    await pumpNewPage(tester, theme: AppTheme.dark);
+
+    expect(find.text('Choisir une culture'), findsOneWidget);
+    expect(find.text('Choisir une parcelle'), findsOneWidget);
+    expect(find.byKey(const Key('photo_tile_add')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('picks a photo, shows it and enables the analysis', (

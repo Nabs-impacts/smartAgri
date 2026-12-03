@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/sync/sync_providers.dart';
 import '../../design_system/app_palette.dart';
+import '../../design_system/nav_inset.dart';
 import '../../design_system/tokens.dart';
 import '../diagnostics/data/diagnostics_history_provider.dart';
 import '../profile/data/me_repository.dart';
@@ -29,11 +30,11 @@ class HomePage extends ConsumerWidget {
           child: ListView(
             key: const Key('home_scroll'),
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               AppSpacing.xl,
               AppSpacing.lg,
               AppSpacing.xl,
-              AppSpacing.xl,
+              AppSpacing.xl + appBottomNavInset(context),
             ),
             children: const <Widget>[
               HomeHeader(),

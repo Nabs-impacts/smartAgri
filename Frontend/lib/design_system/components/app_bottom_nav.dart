@@ -81,7 +81,12 @@ class AppBottomNav extends StatelessWidget {
               top: 0,
               left: 0,
               right: 0,
-              child: Center(child: _action(context, centralAction!)),
+              child: Center(
+                child: SizedBox(
+                  width: AppSizes.navAction + AppSpacing.xl,
+                  child: _action(context, centralAction!),
+                ),
+              ),
             ),
         ],
       ),

@@ -8,6 +8,7 @@ import '../../../core/network/api_error_messages.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../design_system/components/app_button.dart';
 import '../../../design_system/components/app_card.dart';
+import '../../../design_system/components/app_empty_state.dart';
 import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/tokens.dart';
@@ -56,24 +57,18 @@ class _DiagnosticsHistoryPageState
           padding: const EdgeInsets.all(AppSpacing.xl),
           children: <Widget>[
             AppCard(
-              child: Column(
-                children: <Widget>[
-                  Text(
-                    strings.diagnosticsHistoryEmpty,
-                    key: const Key('diagnostics_history_empty'),
-                    style: AppTextStyles.body,
-                    textAlign: TextAlign.center,
+              child: AppEmptyState.full(
+                illustration: 'assets/illustrations/empty_scan.svg',
+                title: strings.diagnosticsHistoryEmpty,
+                titleKey: const Key('diagnostics_history_empty'),
+                action: SizedBox(
+                  width: double.infinity,
+                  child: AppButton(
+                    key: const Key('diagnostics_history_new'),
+                    label: strings.diagnosticsHistoryNew,
+                    onPressed: () => context.push('/diagnostic/new'),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  SizedBox(
-                    width: double.infinity,
-                    child: AppButton(
-                      key: const Key('diagnostics_history_new'),
-                      label: strings.diagnosticsHistoryNew,
-                      onPressed: () => context.push('/diagnostic/new'),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ],

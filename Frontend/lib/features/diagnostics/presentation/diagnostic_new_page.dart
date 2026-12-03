@@ -166,10 +166,22 @@ class _DiagnosticNewPageState extends ConsumerState<DiagnosticNewPage> {
                 key: const Key('diagnostic_analyze'),
                 label: strings.diagnosticAnalyze,
                 loading: state.submitting,
+                disabledOpacity: AppOpacity.disabledReadable,
                 onPressed: state.canSubmit && !quotaExhausted
                     ? () => ref.read(diagnosticFlowProvider.notifier).submit()
                     : null,
               ),
+              if (state.photos.isEmpty && !state.submitting) ...<Widget>[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  strings.diagnosticAnalyzeHint,
+                  key: const Key('diagnostic_analyze_hint'),
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.caption.copyWith(
+                    color: context.palette.muted,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -193,8 +205,9 @@ class _DiagnosticNewPageState extends ConsumerState<DiagnosticNewPage> {
           )
           .toList(),
       value: state.cropId,
+      placeholder: strings.diagnosticCropPlaceholder,
       allowEmpty: true,
-      emptyLabel: strings.cancel,
+      emptyLabel: strings.selectEmptyLabel,
       enabled: !state.submitting,
       onChanged: state.submitting
           ? null
@@ -219,18 +232,32 @@ class _DiagnosticNewPageState extends ConsumerState<DiagnosticNewPage> {
         );
       }
     }
-    return AppSelectField<String>(
-      key: const Key('diagnostic_plot_field'),
-      hintText: strings.diagnosticPlotLabel,
-      options: options,
-      value: state.plotId,
-      allowEmpty: true,
-      emptyLabel: strings.cancel,
-      enabled: !state.submitting,
-      onChanged: state.submitting
-          ? null
-          : (String? value) =>
-                ref.read(diagnosticFlowProvider.notifier).selectPlot(value),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        AppSelectField<String>(
+          key: const Key('diagnostic_plot_field'),
+          hintText: strings.diagnosticPlotLabel,
+          options: options,
+          value: state.plotId,
+          placeholder: strings.diagnosticPlotPlaceholder,
+          allowEmpty: true,
+          emptyLabel: strings.selectEmptyLabel,
+          enabled: !state.submitting,
+          onChanged: state.submitting
+              ? null
+              : (String? value) =>
+                    ref.read(diagnosticFlowProvider.notifier).selectPlot(value),
+        ),
+        if (options.isEmpty) ...<Widget>[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            strings.diagnosticNoPlots,
+            key: const Key('diagnostic_no_plots'),
+            style: AppTextStyles.caption.copyWith(color: context.palette.muted),
+          ),
+        ],
+      ],
     );
   }
 

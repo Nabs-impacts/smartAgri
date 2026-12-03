@@ -52,6 +52,7 @@ class HomeShell extends ConsumerWidget {
         navigationShell.goBranch(0);
       },
       child: Scaffold(
+        extendBody: true,
         body: Column(
           children: <Widget>[
             const SyncBanner(),

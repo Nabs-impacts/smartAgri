@@ -10,7 +10,9 @@ import '../../../core/sync/sync_providers.dart';
 import '../../../core/sync/sync_service.dart';
 import '../../../design_system/components/app_async_view.dart';
 import '../../../design_system/components/app_button.dart';
+import '../../../design_system/app_icons.dart';
 import '../../../design_system/components/app_card.dart';
+import '../../../design_system/components/app_empty_state.dart';
 import '../../../design_system/components/app_screen_bar.dart';
 import '../../../design_system/components/app_skeleton.dart';
 import '../../../design_system/components/app_text_button.dart';
@@ -60,11 +62,12 @@ class _SyncFailedPageState extends ConsumerState<SyncFailedPage> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Text(
-            strings.syncFailedEmpty,
-            key: const Key('sync_failed_empty'),
-            style: AppTextStyles.body,
-            textAlign: TextAlign.center,
+          child: AppCard(
+            child: AppEmptyState.compact(
+              key: const Key('sync_failed_empty'),
+              icon: AppIcons.checkCircle,
+              message: strings.syncFailedEmpty,
+            ),
           ),
         ),
       );
