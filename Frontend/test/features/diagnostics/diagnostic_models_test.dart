@@ -6,6 +6,8 @@ import 'package:smartagri/features/diagnostics/domain/severity.dart';
 Map<String, dynamic> diagnosticJson({
   String status = 'done',
   String? error,
+  String? errorCode,
+  String? inferenceSource,
   Object? confidence = '0.92',
   String? severity = 'high',
   bool withRecommendation = true,
@@ -15,6 +17,8 @@ Map<String, dynamic> diagnosticJson({
     'id': 'diag-1',
     'status': status,
     'error': error,
+    'error_code': errorCode,
+    'inference_source': inferenceSource,
     'confidence': confidence,
     'severity': severity,
     'crop_id': 3,
@@ -117,10 +121,16 @@ void main() {
 
   test('parses the detail, prediction, media and recommendation', () {
     final Diagnostic diagnostic = Diagnostic.fromJson(
-      diagnosticJson(withOnDevice: true),
+      diagnosticJson(
+        withOnDevice: true,
+        inferenceSource: 'gemini:gemini-2.5-flash',
+        errorCode: 'INFERENCE_RATE_LIMITED',
+      ),
     );
 
     expect(diagnostic.id, 'diag-1');
+    expect(diagnostic.inferenceSource, 'gemini:gemini-2.5-flash');
+    expect(diagnostic.errorCode, 'INFERENCE_RATE_LIMITED');
     expect(diagnostic.status, DiagnosticStatus.done);
     expect(diagnostic.confidence, 0.92);
     expect(diagnostic.severity, Severity.high);
@@ -147,6 +157,13 @@ void main() {
 
     expect(diagnostic.recommendation, isNull);
     expect(diagnostic.onDevicePrediction, isNull);
+  });
+
+  test('keeps a null inference source for a legacy diagnostic', () {
+    final Diagnostic diagnostic = Diagnostic.fromJson(diagnosticJson());
+
+    expect(diagnostic.inferenceSource, isNull);
+    expect(diagnostic.errorCode, isNull);
   });
 
   test('accepts a failed diagnostic with an error and no confidence', () {

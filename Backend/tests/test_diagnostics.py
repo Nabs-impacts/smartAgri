@@ -290,6 +290,8 @@ async def test_roundtrip_pipeline_then_detail(
     assert detail.status_code == 200, detail.text
     body = detail.json()
     assert body["status"] == "done"
+    assert body["inference_source"] == "stub"
+    assert body["error_code"] is None
     assert [item["rank"] for item in body["predictions"]] == [1, 2, 3]
     assert body["predictions"][0]["label"]["name"]
     assert body["recommendation"] is not None

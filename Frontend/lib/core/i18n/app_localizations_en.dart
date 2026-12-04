@@ -610,6 +610,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagnosticDemoBanner => 'Demo result: the analysis is simulated.';
 
   @override
+  String get diagnosticAiBanner =>
+      'Automatic AI analysis: confirm with an agricultural technician before any treatment.';
+
+  @override
   String get diagnosticProcessing => 'Analyzing…';
 
   @override
@@ -1834,6 +1838,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorQuotaExceededNoLimit => 'You have reached your plan limit.';
+
+  @override
+  String get errorInferenceUnavailable =>
+      'The analysis service is temporarily unavailable. Please try again later.';
+
+  @override
+  String get errorInferenceRateLimited =>
+      'The analysis service is temporarily overloaded. Please try again later.';
+
+  @override
+  String get errorInferenceInvalidResponse =>
+      'The analysis could not be interpreted. Please try again later.';
+
+  @override
+  String get errorInferenceNotAPlant =>
+      'Unusable photo: take a clear photo of a leaf.';
+
+  @override
+  String get errorInferenceDailyLimit =>
+      'The maximum number of automatic analyses for today has been reached. Please try again tomorrow.';
 
   @override
   String get errorSlowLoading => 'Taking longer than expected';

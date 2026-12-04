@@ -130,6 +130,26 @@ class StorageService:
 
         return await asyncio.to_thread(_read)
 
+    async def read_bytes(self, key: str) -> bytes:
+        def _read() -> bytes:
+            try:
+                response = self._internal().get_object(
+                    Bucket=settings.S3_BUCKET,
+                    Key=key,
+                )
+            except ClientError as exc:
+                code = exc.response.get("Error", {}).get("Code")
+                if code in ("404", "NoSuchKey", "NotFound"):
+                    return b""
+                raise
+            body = response["Body"]
+            try:
+                return body.read()
+            finally:
+                body.close()
+
+        return await asyncio.to_thread(_read)
+
     async def delete(self, key: str) -> None:
         def _delete() -> None:
             try:

@@ -45,6 +45,7 @@ os.environ["S3_PUBLIC_ENDPOINT_URL"] = os.environ.get(
 
 import asyncpg
 import boto3
+import httpx
 import pytest
 from botocore.exceptions import ClientError
 from httpx import ASGITransport, AsyncClient
@@ -127,6 +128,33 @@ def _empty_storage(client) -> None:
         if not response.get("IsTruncated"):
             break
         continuation = response.get("NextContinuationToken")
+
+
+@pytest.fixture(autouse=True)
+def block_gemini_network(monkeypatch: pytest.MonkeyPatch) -> None:
+    sync_handler = httpx.HTTPTransport.handle_request
+    async_handler = httpx.AsyncHTTPTransport.handle_async_request
+
+    def _sync_handle(transport, request):
+        if request.url.host == "generativelanguage.googleapis.com":
+            raise RuntimeError(
+                "Appel réseau réel à Gemini interdit pendant les tests."
+            )
+        return sync_handler(transport, request)
+
+    async def _async_handle(transport, request):
+        if request.url.host == "generativelanguage.googleapis.com":
+            raise RuntimeError(
+                "Appel réseau réel à Gemini interdit pendant les tests."
+            )
+        return await async_handler(transport, request)
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", _sync_handle)
+    monkeypatch.setattr(
+        httpx.AsyncHTTPTransport,
+        "handle_async_request",
+        _async_handle,
+    )
 
 
 @pytest.fixture(scope="session", autouse=True)

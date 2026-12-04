@@ -1,6 +1,6 @@
 from typing import Annotated, Any, Literal
 
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -80,8 +80,15 @@ class Settings(BaseSettings):
         "audio/aac",
     ]
 
-    INFERENCE_MODE: Literal["stub", "onnx"] = "stub"
+    INFERENCE_MODE: Literal["stub", "onnx", "gemini"] = "stub"
     MODEL_CACHE_DIR: str = "/tmp/smartagri_models"
+    GEMINI_API_KEY: SecretStr | None = None
+    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_TIMEOUT_SECONDS: float = 25
+    GEMINI_MAX_CONFIDENCE: float = 0.9
+    GEMINI_MAX_IMAGES: int = 3
+    INFERENCE_DAILY_LIMIT: int = 150
+    ALLOW_REAL_INFERENCE_OUTSIDE_PROD: bool = False
     DIAGNOSTIC_CONFIDENCE_THRESHOLD: float = 0.70
     DIAGNOSTIC_SEVERITY_HIGH_MIN: float = 0.85
     DIAGNOSTIC_SEVERITY_MEDIUM_MIN: float = 0.70
@@ -118,6 +125,29 @@ class Settings(BaseSettings):
     IDEMPOTENCY_TTL_SECONDS: int = 86400
     RATE_LIMIT_LOGIN_PER_MINUTE: int = 10
     RATE_LIMIT_DEFAULT_PER_MINUTE: int = 120
+
+    @model_validator(mode="after")
+    def validate_gemini_configuration(self) -> "Settings":
+        if self.INFERENCE_MODE == "gemini":
+            if (
+                self.APP_ENV not in ("staging", "production")
+                and not self.ALLOW_REAL_INFERENCE_OUTSIDE_PROD
+            ):
+                raise ValueError(
+                    "Le mode d'inférence gemini est réservé au staging et à la "
+                    "production. Définissez ALLOW_REAL_INFERENCE_OUTSIDE_PROD=true "
+                    "pour l'autoriser hors production."
+                )
+            key = (
+                self.GEMINI_API_KEY.get_secret_value()
+                if self.GEMINI_API_KEY is not None
+                else ""
+            )
+            if not key.strip():
+                raise ValueError(
+                    "GEMINI_API_KEY est obligatoire lorsque INFERENCE_MODE=gemini."
+                )
+        return self
 
     @field_validator(
         "CORS_ORIGINS",

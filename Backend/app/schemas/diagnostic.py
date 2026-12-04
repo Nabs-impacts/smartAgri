@@ -65,6 +65,8 @@ class DiagnosticResponse(BaseModel):
     id: uuid.UUID
     status: str
     error: str | None = None
+    error_code: str | None = None
+    inference_source: str | None = None
     confidence: Decimal | None = None
     severity: str | None = None
     crop_id: int | None = None

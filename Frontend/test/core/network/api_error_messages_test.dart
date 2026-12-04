@@ -99,6 +99,63 @@ void main() {
     );
   });
 
+  test('maps the inference error codes', () {
+    expect(
+      apiErrorMessage(
+        const ApiException(code: 'INFERENCE_UNAVAILABLE', message: ''),
+        strings,
+      ),
+      strings.errorInferenceUnavailable,
+    );
+    expect(
+      apiErrorMessage(
+        const ApiException(code: 'INFERENCE_RATE_LIMITED', message: ''),
+        strings,
+      ),
+      strings.errorInferenceRateLimited,
+    );
+    expect(
+      apiErrorMessage(
+        const ApiException(code: 'INFERENCE_INVALID_RESPONSE', message: ''),
+        strings,
+      ),
+      strings.errorInferenceInvalidResponse,
+    );
+    expect(
+      apiErrorMessage(
+        const ApiException(code: 'INFERENCE_NOT_A_PLANT', message: ''),
+        strings,
+      ),
+      strings.errorInferenceNotAPlant,
+    );
+    expect(
+      apiErrorMessage(
+        const ApiException(code: 'INFERENCE_DAILY_LIMIT', message: ''),
+        strings,
+      ),
+      strings.errorInferenceDailyLimit,
+    );
+    expect(
+      apiErrorMessage(
+        const ApiException(code: 'INFERENCE_NOT_A_PLANT', message: ''),
+        strings,
+      ),
+      'Photo non exploitable : prenez une photo nette d\'une feuille.',
+    );
+  });
+
+  test('localizes the inference error codes in English', () {
+    final AppLocalizations english = lookupAppLocalizations(const Locale('en'));
+    expect(
+      apiErrorMessage(
+        const ApiException(code: 'INFERENCE_DAILY_LIMIT', message: ''),
+        english,
+      ),
+      english.errorInferenceDailyLimit,
+    );
+    expect(english.errorInferenceDailyLimit, contains('tomorrow'));
+  });
+
   test('localizes the service unavailable message in English', () {
     final AppLocalizations english = lookupAppLocalizations(const Locale('en'));
     expect(

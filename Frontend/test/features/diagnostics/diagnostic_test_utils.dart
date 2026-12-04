@@ -53,6 +53,8 @@ Diagnostic sampleDiagnostic({
   double? confidence = 0.92,
   Severity? severity = Severity.high,
   String? error,
+  String? errorCode,
+  String? inferenceSource,
   List<DiagnosticMedia> medias = const <DiagnosticMedia>[],
   List<Prediction>? predictions,
   RecommendationInfo? recommendation,
@@ -67,6 +69,8 @@ Diagnostic sampleDiagnostic({
     confidence: confidence,
     severity: severity,
     error: error,
+    errorCode: errorCode,
+    inferenceSource: inferenceSource,
     medias: medias,
     predictions:
         predictions ??

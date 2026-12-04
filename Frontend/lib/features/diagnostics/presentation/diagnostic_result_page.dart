@@ -55,7 +55,9 @@ class _DiagnosticResultPageState extends ConsumerState<DiagnosticResultPage> {
     );
     final DiagnosticWatchState? state = watch.value;
     final Diagnostic? diagnostic = state?.diagnostic;
-    final bool demo = ref.watch(diagnosticDemoBannerProvider);
+    final String? inferenceSource = diagnostic?.inferenceSource;
+    final bool ai = inferenceSource != null && inferenceSource != 'stub';
+    final bool demo = !ai && ref.watch(diagnosticDemoBannerProvider);
     return Scaffold(
       backgroundColor: context.palette.background,
       appBar: AppScreenBar(
@@ -94,7 +96,13 @@ class _DiagnosticResultPageState extends ConsumerState<DiagnosticResultPage> {
             AppSpacing.xl,
           ),
           children: <Widget>[
-            if (demo) ...<Widget>[
+            if (ai) ...<Widget>[
+              _AiBanner(
+                key: const Key('diagnostic_ai_banner'),
+                strings: strings,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+            ] else if (demo) ...<Widget>[
               _DemoBanner(
                 key: const Key('diagnostic_demo_banner'),
                 strings: strings,
@@ -124,6 +132,7 @@ class _DiagnosticResultPageState extends ConsumerState<DiagnosticResultPage> {
               _FailureView(
                 strings: strings,
                 message: diagnostic.error,
+                errorCode: diagnostic.errorCode,
                 onRetry: _retry,
               )
             else
@@ -256,6 +265,44 @@ class _DemoBanner extends StatelessWidget {
               strings.diagnosticDemoBanner,
               style: AppTextStyles.body.copyWith(
                 color: context.palette.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AiBanner extends StatelessWidget {
+  const _AiBanner({required this.strings, super.key});
+
+  final AppLocalizations strings;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: context.palette.secondaryContainer,
+        borderRadius: AppRadii.smallBorder,
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(
+            AppIcons.info,
+            color: context.palette.secondary,
+            size: AppSizes.icon,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              strings.diagnosticAiBanner,
+              style: AppTextStyles.body.copyWith(
+                color: context.palette.secondary,
               ),
             ),
           ),
@@ -602,20 +649,29 @@ class _FailureView extends StatelessWidget {
     required this.onRetry,
     this.error,
     this.message,
+    this.errorCode,
   });
 
   final AppLocalizations strings;
   final Object? error;
   final String? message;
+  final String? errorCode;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final String? code = error is ApiException
+        ? (error! as ApiException).code
+        : errorCode;
+    final String? localized = code == null
+        ? null
+        : apiErrorMessageForCode(code, strings);
     final String text = error is ApiException
         ? apiErrorMessage(error! as ApiException, strings)
-        : message != null && message!.isNotEmpty
-        ? message!
-        : strings.diagnosticFailed;
+        : localized ??
+              (message != null && message!.isNotEmpty
+                  ? message!
+                  : strings.diagnosticFailed);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[

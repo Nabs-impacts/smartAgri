@@ -199,6 +199,8 @@ class Diagnostic(Base, UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin):
         Geography(geometry_type="POINT", srid=4326), nullable=True
     )
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error_code: Mapped[str | None] = mapped_column(String, nullable=True)
+    inference_source: Mapped[str | None] = mapped_column(String, nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

@@ -10,6 +10,8 @@ class Diagnostic {
     required this.status,
     required this.createdAt,
     this.error,
+    this.errorCode,
+    this.inferenceSource,
     this.confidence,
     this.severity,
     this.cropId,
@@ -24,6 +26,8 @@ class Diagnostic {
   final String id;
   final DiagnosticStatus status;
   final String? error;
+  final String? errorCode;
+  final String? inferenceSource;
   final double? confidence;
   final Severity? severity;
   final int? cropId;
@@ -44,6 +48,8 @@ class Diagnostic {
       id: json['id'] as String? ?? '',
       status: DiagnosticStatus.fromApi(json['status']),
       error: json['error'] as String?,
+      errorCode: json['error_code'] as String?,
+      inferenceSource: json['inference_source'] as String?,
       confidence: _double(json['confidence']),
       severity: Severity.fromApi(json['severity']),
       cropId: (json['crop_id'] as num?)?.toInt(),

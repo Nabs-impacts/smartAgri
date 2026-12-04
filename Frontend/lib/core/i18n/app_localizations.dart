@@ -1124,6 +1124,12 @@ abstract class AppLocalizations {
   /// **'Résultat de démonstration : l\'analyse est simulée.'**
   String get diagnosticDemoBanner;
 
+  /// No description provided for @diagnosticAiBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyse automatique par IA : à confirmer par un technicien agricole avant tout traitement.'**
+  String get diagnosticAiBanner;
+
   /// No description provided for @diagnosticProcessing.
   ///
   /// In fr, this message translates to:
@@ -3277,6 +3283,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous avez atteint la limite de votre formule.'**
   String get errorQuotaExceededNoLimit;
+
+  /// No description provided for @errorInferenceUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le service d\'analyse est momentanément indisponible. Réessayez plus tard.'**
+  String get errorInferenceUnavailable;
+
+  /// No description provided for @errorInferenceRateLimited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le service d\'analyse est momentanément saturé. Réessayez plus tard.'**
+  String get errorInferenceRateLimited;
+
+  /// No description provided for @errorInferenceInvalidResponse.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'analyse n\'a pas pu être interprétée. Réessayez plus tard.'**
+  String get errorInferenceInvalidResponse;
+
+  /// No description provided for @errorInferenceNotAPlant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo non exploitable : prenez une photo nette d\'une feuille.'**
+  String get errorInferenceNotAPlant;
+
+  /// No description provided for @errorInferenceDailyLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nombre maximal d\'analyses automatiques pour aujourd\'hui est atteint. Réessayez demain.'**
+  String get errorInferenceDailyLimit;
 
   /// No description provided for @errorSlowLoading.
   ///

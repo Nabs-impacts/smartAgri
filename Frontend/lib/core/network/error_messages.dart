@@ -28,6 +28,11 @@ const Set<String> knownApiErrorCodes = <String>{
   'IMAGE_COMPRESSION_TIMEOUT',
   'PHOTO_UPLOAD_FAILED',
   'ACCOUNT_OWNER_CONFLICT',
+  'INFERENCE_UNAVAILABLE',
+  'INFERENCE_RATE_LIMITED',
+  'INFERENCE_INVALID_RESPONSE',
+  'INFERENCE_NOT_A_PLANT',
+  'INFERENCE_DAILY_LIMIT',
 };
 
 String localizedErrorMessage(
@@ -121,6 +126,16 @@ String? apiErrorMessageForCode(
       return strings.diagnosticPhotoUploadFailed;
     case 'ACCOUNT_OWNER_CONFLICT':
       return strings.privacyOwnerConflict;
+    case 'INFERENCE_UNAVAILABLE':
+      return strings.errorInferenceUnavailable;
+    case 'INFERENCE_RATE_LIMITED':
+      return strings.errorInferenceRateLimited;
+    case 'INFERENCE_INVALID_RESPONSE':
+      return strings.errorInferenceInvalidResponse;
+    case 'INFERENCE_NOT_A_PLANT':
+      return strings.errorInferenceNotAPlant;
+    case 'INFERENCE_DAILY_LIMIT':
+      return strings.errorInferenceDailyLimit;
     default:
       return null;
   }

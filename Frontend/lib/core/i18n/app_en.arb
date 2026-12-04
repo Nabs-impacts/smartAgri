@@ -265,6 +265,7 @@
   "diagnosticExitConfirm": "Leave",
   "diagnosticResultTitle": "Diagnosis result",
   "diagnosticDemoBanner": "Demo result: the analysis is simulated.",
+  "diagnosticAiBanner": "Automatic AI analysis: confirm with an agricultural technician before any treatment.",
   "diagnosticProcessing": "Analyzing…",
   "diagnosticProcessingHint": "This takes a few seconds",
   "diagnosticOtherPossibilities": "Other possibilities",
@@ -824,6 +825,11 @@
   "month11": "November",
   "month12": "December",
   "errorQuotaExceededNoLimit": "You have reached your plan limit.",
+  "errorInferenceUnavailable": "The analysis service is temporarily unavailable. Please try again later.",
+  "errorInferenceRateLimited": "The analysis service is temporarily overloaded. Please try again later.",
+  "errorInferenceInvalidResponse": "The analysis could not be interpreted. Please try again later.",
+  "errorInferenceNotAPlant": "Unusable photo: take a clear photo of a leaf.",
+  "errorInferenceDailyLimit": "The maximum number of automatic analyses for today has been reached. Please try again tomorrow.",
   "errorSlowLoading": "Taking longer than expected",
   "diagnosticPhotoCompressionTimeout": "Processing this photo is taking too long. Please try again."
 }

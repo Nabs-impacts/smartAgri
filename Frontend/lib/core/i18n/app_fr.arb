@@ -265,6 +265,7 @@
   "diagnosticExitConfirm": "Quitter",
   "diagnosticResultTitle": "Résultat du diagnostic",
   "diagnosticDemoBanner": "Résultat de démonstration : l'analyse est simulée.",
+  "diagnosticAiBanner": "Analyse automatique par IA : à confirmer par un technicien agricole avant tout traitement.",
   "diagnosticProcessing": "Analyse en cours…",
   "diagnosticProcessingHint": "Cela prend quelques secondes",
   "diagnosticOtherPossibilities": "Autres possibilités",
@@ -824,6 +825,11 @@
   "month11": "novembre",
   "month12": "décembre",
   "errorQuotaExceededNoLimit": "Vous avez atteint la limite de votre formule.",
+  "errorInferenceUnavailable": "Le service d'analyse est momentanément indisponible. Réessayez plus tard.",
+  "errorInferenceRateLimited": "Le service d'analyse est momentanément saturé. Réessayez plus tard.",
+  "errorInferenceInvalidResponse": "L'analyse n'a pas pu être interprétée. Réessayez plus tard.",
+  "errorInferenceNotAPlant": "Photo non exploitable : prenez une photo nette d'une feuille.",
+  "errorInferenceDailyLimit": "Le nombre maximal d'analyses automatiques pour aujourd'hui est atteint. Réessayez demain.",
   "errorSlowLoading": "Ça prend plus de temps que prévu",
   "diagnosticPhotoCompressionTimeout": "Le traitement de cette photo prend trop de temps. Veuillez réessayer."
 }

@@ -617,6 +617,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Résultat de démonstration : l\'analyse est simulée.';
 
   @override
+  String get diagnosticAiBanner =>
+      'Analyse automatique par IA : à confirmer par un technicien agricole avant tout traitement.';
+
+  @override
   String get diagnosticProcessing => 'Analyse en cours…';
 
   @override
@@ -1857,6 +1861,26 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorQuotaExceededNoLimit =>
       'Vous avez atteint la limite de votre formule.';
+
+  @override
+  String get errorInferenceUnavailable =>
+      'Le service d\'analyse est momentanément indisponible. Réessayez plus tard.';
+
+  @override
+  String get errorInferenceRateLimited =>
+      'Le service d\'analyse est momentanément saturé. Réessayez plus tard.';
+
+  @override
+  String get errorInferenceInvalidResponse =>
+      'L\'analyse n\'a pas pu être interprétée. Réessayez plus tard.';
+
+  @override
+  String get errorInferenceNotAPlant =>
+      'Photo non exploitable : prenez une photo nette d\'une feuille.';
+
+  @override
+  String get errorInferenceDailyLimit =>
+      'Le nombre maximal d\'analyses automatiques pour aujourd\'hui est atteint. Réessayez demain.';
 
   @override
   String get errorSlowLoading => 'Ça prend plus de temps que prévu';

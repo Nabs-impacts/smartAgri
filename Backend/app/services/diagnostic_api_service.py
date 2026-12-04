@@ -66,6 +66,8 @@ def _diagnostic_to_response(diagnostic: Diagnostic) -> DiagnosticResponse:
         id=diagnostic.id,
         status=diagnostic.status,
         error=diagnostic.error,
+        error_code=diagnostic.error_code,
+        inference_source=diagnostic.inference_source,
         confidence=diagnostic.confidence,
         severity=diagnostic.severity,
         crop_id=diagnostic.crop_id,
@@ -603,6 +605,8 @@ class DiagnosticApiService:
             )
         diagnostic.status = "pending"
         diagnostic.error = None
+        diagnostic.error_code = None
+        diagnostic.inference_source = None
         diagnostic.completed_at = None
         await session.commit()
         await session.refresh(diagnostic)

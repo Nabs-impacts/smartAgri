@@ -324,6 +324,88 @@ void main() {
     expect(find.byKey(const Key('diagnostic_demo_banner')), findsNothing);
   });
 
+  testWidgets('shows the demo banner for a stub inference source', (
+    WidgetTester tester,
+  ) async {
+    await pumpResult(
+      tester,
+      state: DiagnosticWatchState(
+        diagnostic: sampleDiagnostic(inferenceSource: 'stub'),
+      ),
+      demo: true,
+    );
+
+    expect(find.byKey(const Key('diagnostic_demo_banner')), findsOneWidget);
+    expect(find.byKey(const Key('diagnostic_ai_banner')), findsNothing);
+  });
+
+  testWidgets('shows the AI banner for an automated inference source', (
+    WidgetTester tester,
+  ) async {
+    await pumpResult(
+      tester,
+      state: DiagnosticWatchState(
+        diagnostic: sampleDiagnostic(
+          inferenceSource: 'gemini:gemini-2.5-flash',
+        ),
+      ),
+      demo: true,
+    );
+
+    expect(find.byKey(const Key('diagnostic_ai_banner')), findsOneWidget);
+    expect(find.byKey(const Key('diagnostic_demo_banner')), findsNothing);
+    expect(
+      find.text(
+        'Analyse automatique par IA : à confirmer par un technicien agricole avant tout traitement.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows the AI banner even when the demo flag is disabled', (
+    WidgetTester tester,
+  ) async {
+    await pumpResult(
+      tester,
+      state: DiagnosticWatchState(
+        diagnostic: sampleDiagnostic(
+          inferenceSource: 'gemini:gemini-2.5-flash',
+        ),
+      ),
+      demo: false,
+    );
+
+    expect(find.byKey(const Key('diagnostic_ai_banner')), findsOneWidget);
+    expect(find.byKey(const Key('diagnostic_demo_banner')), findsNothing);
+  });
+
+  testWidgets('localizes an inference error code and keeps retry', (
+    WidgetTester tester,
+  ) async {
+    await pumpResult(
+      tester,
+      state: DiagnosticWatchState(
+        diagnostic: sampleDiagnostic(
+          status: DiagnosticStatus.failed,
+          error: 'Image inexploitable.',
+          errorCode: 'INFERENCE_NOT_A_PLANT',
+          inferenceSource: 'gemini:gemini-2.5-flash',
+          confidence: null,
+          severity: null,
+          predictions: const <Prediction>[],
+        ),
+      ),
+    );
+
+    expect(
+      find.text(
+        'Photo non exploitable : prenez une photo nette d\'une feuille.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('diagnostic_retry')), findsOneWidget);
+  });
+
   testWidgets('deletes the diagnosis after confirmation', (
     WidgetTester tester,
   ) async {
